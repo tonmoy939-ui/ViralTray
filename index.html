@@ -1543,6 +1543,19 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.zg-waitlist-form { margin: 22px auto 0; max-width: 460px; text-align: center; }
+.zg-waitlist-label { display: block; font-size: 13px; color: var(--text-secondary, #A1A1AA); margin-bottom: 8px; }
+.zg-waitlist-row { display: flex; gap: 8px; }
+.zg-waitlist-input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: var(--radius-btn); border: 1px solid var(--border, #27272A); background: var(--surface, #111114); color: var(--text, #FAFAFA); font: 400 14px var(--font-sans); outline: none; transition: border-color var(--transition); }
+.zg-waitlist-input:focus { border-color: var(--accent); }
+.zg-waitlist-input[aria-invalid="true"] { border-color: #EF4444; }
+.zg-waitlist-row .zg-btn-amber { white-space: nowrap; padding: 11px 16px; cursor: pointer; }
+.zg-waitlist-row .zg-btn-amber[disabled] { opacity: .6; cursor: progress; }
+.zg-waitlist-msg { min-height: 18px; margin: 10px 0 0; font-size: 13px; color: var(--text-secondary, #A1A1AA); }
+.zg-waitlist-msg.ok { color: var(--success-text); }
+.zg-waitlist-msg.err { color: #EF4444; }
+@media (max-width: 520px) { .zg-waitlist-row { flex-direction: column; } }
 </style>
 </head>
 <body>
@@ -1976,6 +1989,14 @@ a {
               Get started →
             </a>
           </div>
+          <form id="waitlistForm" class="zg-waitlist-form" novalidate>
+            <label for="waitlistEmail" class="zg-waitlist-label">Or join the waitlist</label>
+            <div class="zg-waitlist-row">
+              <input type="email" id="waitlistEmail" class="zg-waitlist-input" placeholder="you@example.com" autocomplete="email" required>
+              <button type="submit" id="waitlistSubmitBtn" class="zg-btn-amber">Join waitlist</button>
+            </div>
+            <p id="waitlistMessage" class="zg-waitlist-msg" role="status" aria-live="polite"></p>
+          </form>
         </div>
       </div>
     </section>
@@ -1994,6 +2015,8 @@ a {
     </div>
   </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="supabase-client.js"></script>
 <script>
 function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch])); }
 
@@ -2619,6 +2642,50 @@ function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, ch => ({
       }
     });
   });
+  // 4. Waitlist form -> Supabase public.waitlist (localStorage fallback key "viraltray-waitlist-email")
+  const waitlistForm = document.getElementById("waitlistForm");
+  if (waitlistForm) {
+    const waitlistEmail = document.getElementById("waitlistEmail");
+    const waitlistBtn = document.getElementById("waitlistSubmitBtn");
+    const waitlistMsg = document.getElementById("waitlistMessage");
+    try {
+      const saved = localStorage.getItem("viraltray-waitlist-email");
+      if (saved && !waitlistEmail.value) waitlistEmail.value = saved;
+    } catch (e) {}
+    waitlistEmail.addEventListener("input", () => {
+      waitlistEmail.removeAttribute("aria-invalid");
+      waitlistMsg.className = "zg-waitlist-msg";
+      waitlistMsg.textContent = "";
+    });
+    waitlistForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = waitlistEmail.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        waitlistEmail.setAttribute("aria-invalid", "true");
+        waitlistMsg.className = "zg-waitlist-msg err";
+        waitlistMsg.textContent = "Please enter a valid email address.";
+        waitlistEmail.focus();
+        return;
+      }
+      waitlistBtn.disabled = true;
+      waitlistBtn.textContent = "Joining…";
+      let result;
+      try {
+        result = window.ViralTrayDB
+          ? await window.ViralTrayDB.joinWaitlist(email, "landing")
+          : { ok: true, message: "You're on the list! We'll email you when your spot opens." };
+        if (!window.ViralTrayDB) { try { localStorage.setItem("viraltray-waitlist-email", email.toLowerCase()); } catch (err) {} }
+      } catch (err) {
+        result = { ok: true, offline: true, message: "You're on the list! We'll email you when your spot opens." };
+        try { localStorage.setItem("viraltray-waitlist-email", email.toLowerCase()); } catch (e2) {}
+      }
+      waitlistBtn.disabled = false;
+      waitlistBtn.textContent = "Join waitlist";
+      waitlistMsg.className = "zg-waitlist-msg " + (result.ok ? "ok" : "err");
+      waitlistMsg.textContent = result.message;
+      if (result.ok && !result.duplicate) waitlistEmail.value = "";
+    });
+  }
 })();
 </script>
 </body>

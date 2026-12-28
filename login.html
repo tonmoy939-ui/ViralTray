@@ -788,6 +788,10 @@ a {
         <p class="vt-trust-note">
           No X password or session cookies required. Zero auto-posting risk.
         </p>
+        <button type="button" class="vt-btn-secondary" id="demoModeBtn" style="margin-top:10px;">
+          Continue in Demo Mode →
+        </button>
+        <p class="vt-trust-note" id="authStatusNote" style="display:none;"></p>
       </section>
 
       <!-- STEP 2: CREATOR PROFILE & NICHE SETUP -->
@@ -894,6 +898,8 @@ a {
     </div>
   </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="supabase-client.js"></script>
 <script>
 /* ==========================================================================
    VIRALTRAY LOGIN & ONBOARDING CONTROLLER
@@ -1161,23 +1167,59 @@ a {
   });
 
   // Step 1 Submit
-  step1Form.addEventListener("submit", e => {
+  const demoModeBtn = document.getElementById("demoModeBtn");
+  const authStatusNote = document.getElementById("authStatusNote");
+  let authBusy = false;
+
+  function showStep1Error(msg, field) {
+    step1Error.textContent = msg;
+    step1Error.classList.add("show");
+    if (field) { field.setAttribute("aria-invalid", "true"); field.focus(); }
+  }
+
+  function friendlyAuthError(err) {
+    const m = String((err && err.message) || "").toLowerCase();
+    if (m.includes("invalid login credentials")) return "Email or password is incorrect.";
+    if (m.includes("already registered") || m.includes("already been registered")) return "This email already has an account. Switch to Log in.";
+    if (m.includes("email not confirmed")) return "Please confirm your email first. Check your inbox for the confirmation link.";
+    if (m.includes("password")) return err.message;
+    if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Please wait a minute and try again.";
+    return (err && err.message) || "Something went wrong. Please try again.";
+  }
+
+  async function syncLocalProfileFromDb(user) {
+    if (!user || !window.ViralTrayDB) return null;
+    const row = await window.ViralTrayDB.loadProfile(user.id);
+    let prev = null;
+    try { prev = JSON.parse(localStorage.getItem("viraltray-profile") || "null"); } catch (e) {}
+    if (row) {
+      const local = window.ViralTrayDB.profileRowToLocal(row, prev);
+      if (!local.email) local.email = user.email || "";
+      try {
+        localStorage.setItem("viraltray-profile", JSON.stringify(local));
+        if (local.email) localStorage.setItem("viraltray-waitlist-email", local.email);
+      } catch (e) {}
+      state.email = local.email || state.email;
+      state.handle = local.handle || state.handle;
+      state.platform = local.platform || state.platform;
+      if (Array.isArray(local.niches) && local.niches.length) state.niches = local.niches;
+      handleInput.value = state.handle;
+    }
+    return row;
+  }
+
+  step1Form.addEventListener("submit", async e => {
     e.preventDefault();
+    if (authBusy) return;
     const email = emailInput.value.trim();
     const pwd = passwordInput.value;
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      step1Error.textContent = "Please enter a valid email address (for example, you@viraltray.com).";
-      step1Error.classList.add("show");
-      emailInput.setAttribute("aria-invalid", "true");
-      emailInput.focus();
+      showStep1Error("Please enter a valid email address (for example, you@viraltray.com).", emailInput);
       return;
     }
     if (!pwd || pwd.length < 8) {
-      step1Error.textContent = "Please enter a password with at least 8 characters.";
-      step1Error.classList.add("show");
-      passwordInput.setAttribute("aria-invalid", "true");
-      passwordInput.focus();
+      showStep1Error("Please enter a password with at least 8 characters.", passwordInput);
       return;
     }
 
@@ -1185,15 +1227,60 @@ a {
     state.email = email;
     try {
       localStorage.setItem("viraltray-waitlist-email", email);
+      localStorage.removeItem("viraltray-demo-mode");
     } catch (err) {}
 
-    if (state.mode === "login" && state.handle) {
-      renderSummary();
-      showStep(3);
-    } else {
-      showStep(2);
-      setTimeout(() => handleInput.focus(), 40);
+    const db = window.ViralTrayDB;
+    if (!db || !db.client) {
+      showStep1Error("Sign-in service could not load. Check your connection, or use Continue in Demo Mode.");
+      return;
     }
+
+    authBusy = true;
+    const originalLabel = step1SubmitBtn.textContent;
+    step1SubmitBtn.disabled = true;
+    step1SubmitBtn.textContent = state.mode === "login" ? "Signing in…" : "Creating workspace…";
+
+    try {
+      if (state.mode === "signup") {
+        const { data, error } = await db.signUp(email, pwd);
+        if (error) { showStep1Error(friendlyAuthError(error)); return; }
+        // Supabase returns a user with empty identities when the email is already registered.
+        if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          showStep1Error("This email already has an account. Switch to Log in.");
+          return;
+        }
+        if (!data || !data.session) {
+          authStatusNote.style.display = "block";
+          authStatusNote.textContent = "Almost done! Check your inbox to confirm your email, then come back and log in.";
+          return;
+        }
+        await db.saveProfile(data.user.id, { email: email });
+        showStep(2);
+        setTimeout(() => handleInput.focus(), 40);
+      } else {
+        const { data, error } = await db.signIn(email, pwd);
+        if (error) { showStep1Error(friendlyAuthError(error)); return; }
+        const row = await syncLocalProfileFromDb(data.user);
+        if (row && row.onboarding_completed && row.x_handle) {
+          window.location.href = "workspace.html";
+        } else {
+          showStep(2);
+          setTimeout(() => handleInput.focus(), 40);
+        }
+      }
+    } catch (err) {
+      showStep1Error("Network error. Please try again.");
+    } finally {
+      authBusy = false;
+      step1SubmitBtn.disabled = false;
+      step1SubmitBtn.textContent = originalLabel;
+    }
+  });
+
+  demoModeBtn.addEventListener("click", () => {
+    try { localStorage.setItem("viraltray-demo-mode", "1"); } catch (e) {}
+    window.location.href = "workspace.html?demo=1";
   });
 
   document.getElementById("backToStep1Btn").addEventListener("click", () => {
@@ -1201,7 +1288,7 @@ a {
   });
 
   // Step 2 Submit
-  document.getElementById("step2Form").addEventListener("submit", e => {
+  document.getElementById("step2Form").addEventListener("submit", async e => {
     e.preventDefault();
     const cleaned = handleInput.value.trim().replace(/^@+/, "").replace(/[^a-zA-Z0-9._]/g, "");
     if (!cleaned) {
@@ -1222,6 +1309,7 @@ a {
       platform: state.platform,
       handle: state.handle,
       niches: state.niches,
+      creators: (function () { try { const p = JSON.parse(localStorage.getItem("viraltray-profile") || "null"); return p && Array.isArray(p.creators) && p.creators.length ? p.creators : ["@rauno", "@levelsio", "@gregisenberg"]; } catch (e) { return ["@rauno", "@levelsio", "@gregisenberg"]; } })(),
       updatedAt: new Date().toISOString()
     };
 
@@ -1229,6 +1317,26 @@ a {
       localStorage.setItem("viraltray-waitlist-email", state.email);
       localStorage.setItem("viraltray-profile", JSON.stringify(profilePayload));
     } catch (err) {}
+
+    const isDemo = (() => { try { return localStorage.getItem("viraltray-demo-mode") === "1"; } catch (e) { return false; } })();
+    if (!isDemo && window.ViralTrayDB && window.ViralTrayDB.client) {
+      const user = await window.ViralTrayDB.getUser();
+      if (user) {
+        let prevCreators = null;
+        try { const p = JSON.parse(localStorage.getItem("viraltray-profile") || "null"); prevCreators = p && Array.isArray(p.creators) ? p.creators : null; } catch (e) {}
+        const { error } = await window.ViralTrayDB.saveProfile(user.id, {
+          email: user.email || state.email,
+          x_handle: state.handle,
+          niche: state.niches.join(", "),
+          favorite_creators: prevCreators && prevCreators.length ? prevCreators : ["@rauno", "@levelsio", "@gregisenberg"],
+          onboarding_completed: true
+        });
+        if (error) {
+          step2Error.textContent = "Saved on this device, but syncing to your account failed: " + error.message;
+          step2Error.classList.add("show");
+        }
+      }
+    }
 
     renderSummary();
     showStep(3);
@@ -1238,7 +1346,8 @@ a {
     showStep(2);
   });
 
-  document.getElementById("signOutBtn").addEventListener("click", () => {
+  document.getElementById("signOutBtn").addEventListener("click", async () => {
+    await window.ViralTrayDB.signOut();
     try {
       localStorage.removeItem("viraltray-profile");
       localStorage.removeItem("viraltray-waitlist-email");
@@ -1250,43 +1359,6 @@ a {
     handleInput.value = "";
     activateMode("login");
     showStep(1);
-  });
-
-  // Step 2 Submit
-  document.getElementById("step2Form").addEventListener("submit", e => {
-    e.preventDefault();
-    let rawHandle = handleInput.value.trim();
-    if (!rawHandle) {
-      step2Error.textContent = "Please enter your creator handle (for example, @yourhandle).";
-      step2Error.classList.add("show");
-      handleInput.focus();
-      return;
-    }
-
-    step2Error.classList.remove("show");
-    if (!rawHandle.startsWith("@")) rawHandle = "@" + rawHandle;
-    state.handle = rawHandle;
-
-    const profilePayload = {
-      email: state.email,
-      plan: state.plan,
-      platform: state.platform,
-      handle: state.handle,
-      niches: state.niches,
-      updatedAt: new Date().toISOString()
-    };
-
-    try {
-      localStorage.setItem("viraltray-waitlist-email", state.email);
-      localStorage.setItem("viraltray-profile", JSON.stringify(profilePayload));
-    } catch (err) {}
-
-    renderSummary();
-    showStep(3);
-  });
-
-  document.getElementById("editProfileBtn").addEventListener("click", () => {
-    showStep(2);
   });
 
   function escapeHtml(str) {
@@ -1320,6 +1392,22 @@ a {
       </div>
     `;
   }
+  (async function resumeSession() {
+    if (!window.ViralTrayDB) return;
+    const session = await window.ViralTrayDB.getSession();
+    if (!session || !session.user) return;
+    state.email = session.user.email || state.email;
+    emailInput.value = state.email;
+    const row = await syncLocalProfileFromDb(session.user);
+    syncPlatformUI();
+    syncNicheUI();
+    if (row && row.onboarding_completed && row.x_handle) {
+      renderSummary();
+      showStep(3);
+    } else {
+      showStep(2);
+    }
+  })();
 })();
 </script>
 </body>
