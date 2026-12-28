@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViralTray — Sign in &amp; Creator Onboarding</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F59E0B'/%3E%3Crect x='5.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='5.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   VIRALTRAY DESIGN SYSTEM — EDITORIAL DARK & LIGHT TOKENS
+   ========================================================================== */
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --accent: #F59E0B;
+  --accent-hover: #D97706;
+  --accent-ink: #09090B;
+  --accent-soft: rgba(245, 158, 11, 0.12);
+
+  --success: #22C55E;
+  --success-bg: rgba(34, 197, 94, 0.12);
+  --success-text: #4ADE80;
+
+  --danger: #EF4444;
+  --danger-bg: rgba(239, 68, 68, 0.12);
+
+  --radius-card: 16px;
+  --radius-preview: 20px;
+  --radius-btn: 10px;
+  --radius-pill: 999px;
+
+  --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-theme="dark"] {
+  --bg: #09090B;
+  --surface: #111114;
+  --elevated: #18181B;
+  --border: #27272A;
+  --border-hover: #3F3F46;
+  --text: #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --nav-bg: rgba(9, 9, 11, 0.8);
+  --card-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --elevated: #F4F4F5;
+  --border: #E4E4E7;
+  --border-hover: #D4D4D8;
+  --text: #09090B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --nav-bg: rgba(250, 250, 250, 0.85);
+  --success-text: #16A34A;
+  --card-shadow: 0 20px 60px rgba(9, 9, 11, 0.08);
+  color-scheme: light;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.zg-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ==========================================================================
+   STICKY NAVBAR
+   ========================================================================== */
+.zg-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 64px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--border);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.zg-navbar-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.zg-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.zg-logo-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.zg-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.zg-theme-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: border-color var(--transition), color var(--transition), background-color var(--transition);
+}
+
+.zg-theme-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+  background: var(--elevated);
+}
+
+.zg-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.zg-back-link:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+  background: var(--elevated);
+}
+
+/* ==========================================================================
+   MAIN ONBOARDING / AUTH LAYOUT
+   ========================================================================== */
+.vt-main {
+  min-height: calc(100vh - 134px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px 64px;
+}
+
+.vt-shell {
+  width: 100%;
+  max-width: 520px;
+}
+
+.vt-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.vt-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.vt-step-pill.active {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.vt-step-pill.done {
+  border-color: rgba(34, 197, 94, 0.45);
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.vt-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-preview);
+  padding: 32px;
+  box-shadow: var(--card-shadow);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.vt-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.vt-mode-tab {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.vt-mode-tab[aria-selected="true"] {
+  background: var(--elevated);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.vt-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.vt-subtitle {
+  margin: 8px 0 24px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* Plan Selector */
+.vt-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.vt-plan-opt {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text);
+  transition: all var(--transition);
+}
+
+.vt-plan-opt:hover {
+  border-color: var(--border-hover);
+}
+
+.vt-plan-opt[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.vt-plan-opt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.vt-plan-price {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--accent);
+}
+
+.vt-plan-desc {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Form Controls */
+.vt-field {
+  margin-bottom: 16px;
+}
+
+.vt-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.vt-label-hint {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.vt-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.vt-input::placeholder {
+  color: var(--text-muted);
+}
+
+.vt-input:focus {
+  border-color: var(--accent);
+}
+
+.vt-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.vt-pwd-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.vt-pwd-wrap .vt-input {
+  padding-right: 68px;
+}
+
+.vt-pwd-toggle {
+  position: absolute;
+  right: 8px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.vt-pwd-toggle:hover {
+  color: var(--text);
+  border-color: var(--border-hover);
+}
+
+.vt-platform-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.vt-plat-btn {
+  padding: 9px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  transition: all var(--transition);
+}
+
+.vt-plat-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.vt-plat-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.vt-niche-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vt-niche-chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.vt-niche-chip:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.vt-niche-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.vt-custom-niche-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.vt-custom-niche-row .vt-input {
+  height: 38px;
+  font-size: 13.5px;
+}
+
+.vt-add-niche-btn {
+  flex-shrink: 0;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.vt-add-niche-btn:hover {
+  border-color: var(--border-hover);
+  background: var(--bg);
+}
+
+.vt-btn-amber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background-color var(--transition), transform 120ms ease;
+}
+
+.vt-btn-amber:hover {
+  background: var(--accent-hover);
+}
+
+.vt-btn-amber:active {
+  transform: scale(0.98);
+}
+
+.vt-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius-btn);
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.vt-btn-secondary:hover {
+  border-color: var(--border-hover);
+  background: var(--bg);
+}
+
+.vt-error {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13px;
+  display: none;
+}
+
+.vt-error.show {
+  display: block;
+}
+
+.vt-trust-note {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* Summary / Completed Onboarding Card */
+.vt-summary-box {
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 18px 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vt-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+}
+
+.vt-summary-row span:first-child {
+  color: var(--text-secondary);
+}
+
+.vt-summary-row strong {
+  color: var(--text);
+  font-weight: 600;
+  text-align: right;
+}
+
+.vt-success-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 14px;
+}
+
+/* Footer */
+.zg-footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 0;
+}
+
+.zg-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 560px) {
+  .zg-container {
+    padding: 0 16px;
+  }
+  .vt-card {
+    padding: 22px 18px;
+  }
+  .vt-plan-grid {
+    grid-template-columns: 1fr;
+  }
+  .vt-platform-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .vt-plat-btn,
+  .vt-niche-chip {
+    min-height: 38px;
+  }
+}
+</style>
+</head>
+<body>
+
+  <!-- ==================== STICKY NAVBAR ==================== -->
+  <header class="zg-navbar">
+    <div class="zg-container zg-navbar-inner">
+      <a href="index.html" class="zg-logo" aria-label="ViralTray Home">
+        <span class="zg-logo-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+            <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2"/>
+            <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2"/>
+            <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2"/>
+            <rect x="9" y="9" width="5.5" height="5.5" rx="1.2"/>
+          </svg>
+        </span>
+        <span>ViralTray</span>
+      </a>
+
+      <div class="zg-nav-right">
+        <button type="button" class="zg-theme-btn" id="themeToggle" aria-label="Toggle color theme" title="Toggle Light / Dark theme">
+          <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a href="index.html" class="zg-back-link">← Back to home</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== ONBOARDING / LOGIN SHELL ==================== -->
+  <main class="vt-main">
+    <div class="vt-shell">
+      <div class="vt-steps" aria-label="Onboarding steps">
+        <span class="vt-step-pill active" id="stepBadge1">01 · Account</span>
+        <span class="vt-step-pill" id="stepBadge2">02 · Creator Profile</span>
+        <span class="vt-step-pill" id="stepBadge3">03 · Ready</span>
+      </div>
+
+      <!-- STEP 1: ACCOUNT & PLAN -->
+      <section class="vt-card" id="step1Card">
+        <div class="vt-mode-tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" role="tab" class="vt-mode-tab" id="tabSignup" aria-selected="true" aria-controls="step1Form">Create workspace</button>
+          <button type="button" role="tab" class="vt-mode-tab" id="tabLogin" aria-selected="false" aria-controls="step1Form">Log in</button>
+        </div>
+
+        <h1 class="vt-title" id="authHeading">Set up your ViralTray</h1>
+        <p class="vt-subtitle" id="authSub">
+          Wake up to 10 scored post drafts and UI showcase boards tailored to your niche every morning at 6:00 AM.
+        </p>
+
+        <div id="planSelectorWrap">
+          <div class="vt-label">
+            <span>Selected plan</span>
+            <span class="vt-label-hint">Cancel anytime</span>
+          </div>
+          <div class="vt-plan-grid" role="radiogroup" aria-label="Plan selection">
+            <button type="button" role="radio" class="vt-plan-opt" data-plan="early-bird" aria-checked="true">
+              <div class="vt-plan-opt-top">
+                <span>Early Bird</span>
+                <span class="vt-plan-price">$5/mo</span>
+              </div>
+              <span class="vt-plan-desc">1 profile · Locked forever</span>
+            </button>
+            <button type="button" role="radio" class="vt-plan-opt" data-plan="pro" aria-checked="false">
+              <div class="vt-plan-opt-top">
+                <span>Creator Pro</span>
+                <span class="vt-plan-price">$10/mo</span>
+              </div>
+              <span class="vt-plan-desc">Up to 3 profiles · Priority refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="vt-error" id="step1Error" role="alert"></div>
+
+        <form id="step1Form" role="tabpanel" aria-labelledby="tabSignup" novalidate>
+          <div class="vt-field">
+            <label class="vt-label" for="emailInput">
+              <span>Work or creator email</span>
+            </label>
+            <input
+              type="email"
+              id="emailInput"
+              class="vt-input"
+              placeholder="you@viraltray.com"
+              autocomplete="email"
+              required
+            >
+          </div>
+
+          <div class="vt-field">
+            <label class="vt-label" for="passwordInput">
+              <span>Password</span>
+              <span class="vt-label-hint">8+ characters</span>
+            </label>
+            <div class="vt-pwd-wrap">
+              <input
+                type="password"
+                id="passwordInput"
+                class="vt-input"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                required
+              >
+              <button type="button" class="vt-pwd-toggle" id="togglePwdBtn" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" class="vt-btn-amber" id="step1SubmitBtn">
+            Continue to creator profile →
+          </button>
+        </form>
+
+        <p class="vt-trust-note">
+          No X password or session cookies required. Zero auto-posting risk.
+        </p>
+      </section>
+
+      <!-- STEP 2: CREATOR PROFILE & NICHE SETUP -->
+      <section class="vt-card" id="step2Card" style="display:none;">
+        <h2 class="vt-title">Configure your creator radar</h2>
+        <p class="vt-subtitle">
+          Tell ViralTray which handle and niche topics to study so your V1–V4 variants sound like you.
+        </p>
+
+        <div class="vt-error" id="step2Error" role="alert"></div>
+
+        <form id="step2Form" novalidate>
+          <div class="vt-field">
+            <div class="vt-label">
+              <span>Primary platform</span>
+            </div>
+            <div class="vt-platform-row" role="group" aria-label="Primary social platform">
+              <button type="button" class="vt-plat-btn" data-platform="X" aria-pressed="true">X</button>
+              <button type="button" class="vt-plat-btn" data-platform="LinkedIn" aria-pressed="false">LinkedIn</button>
+              <button type="button" class="vt-plat-btn" data-platform="Threads" aria-pressed="false">Threads</button>
+              <button type="button" class="vt-plat-btn" data-platform="Instagram" aria-pressed="false">Instagram</button>
+            </div>
+          </div>
+
+          <div class="vt-field">
+            <label class="vt-label" for="handleInput">
+              <span>Creator handle</span>
+              <span class="vt-label-hint">Public lookup only</span>
+            </label>
+            <input
+              type="text"
+              id="handleInput"
+              class="vt-input"
+              placeholder="@yourhandle"
+              required
+            >
+          </div>
+
+          <div class="vt-field">
+            <div class="vt-label">
+              <span>Niche focus</span>
+              <span class="vt-label-hint" id="nicheCountHint">2/3 selected</span>
+            </div>
+            <div class="vt-niche-wrap" id="nicheGroup">
+              <button type="button" class="vt-niche-chip" data-niche="AI Tools" aria-pressed="true">AI Tools</button>
+              <button type="button" class="vt-niche-chip" data-niche="UI/UX Design" aria-pressed="true">UI/UX Design</button>
+              <button type="button" class="vt-niche-chip" data-niche="SaaS & Startups" aria-pressed="false">SaaS &amp; Startups</button>
+              <button type="button" class="vt-niche-chip" data-niche="Marketing & Growth" aria-pressed="false">Marketing &amp; Growth</button>
+              <button type="button" class="vt-niche-chip" data-niche="Indie Hacking" aria-pressed="false">Indie Hacking</button>
+              <button type="button" class="vt-niche-chip" data-niche="Frontend Craft" aria-pressed="false">Frontend Craft</button>
+            </div>
+            <div class="vt-custom-niche-row">
+              <input type="text" id="customNicheInput" class="vt-input" placeholder="Add custom topic (e.g. Fintech, DevTools)" maxlength="28">
+              <button type="button" class="vt-add-niche-btn" id="addCustomNicheBtn">+ Add</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:22px;">
+            <button type="submit" class="vt-btn-amber">
+              Save ViralTray profile ✓
+            </button>
+            <button type="button" class="vt-btn-secondary" id="backToStep1Btn">
+              ← Back to account
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- STEP 3: WORKSPACE READY SUMMARY -->
+      <section class="vt-card" id="step3Card" style="display:none;">
+        <div class="vt-success-badge">
+          <span>Workspace active ✓</span>
+        </div>
+        <h2 class="vt-title">You're ready for tomorrow's 6:00 AM drop.</h2>
+        <p class="vt-subtitle" style="margin-bottom:0;">
+          Your ViralTray profile is saved locally and synced with the live workspace preview.
+        </p>
+
+        <div class="vt-summary-box" id="summaryBox"></div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <a href="workspace.html" class="vt-btn-amber">
+            Open ViralTray workspace preview →
+          </a>
+          <button type="button" class="vt-btn-secondary" id="editProfileBtn">
+            Edit creator profile
+          </button>
+          <button type="button" class="vt-btn-secondary" id="signOutBtn" style="color:var(--text-secondary);">
+            Sign out
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="zg-footer">
+    <div class="zg-container zg-footer-inner">
+      <div>© 2026 ViralTray. Built for creators who care about taste.</div>
+      <div style="display:flex;align-items:center;gap:20px;">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="index.html#faq">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+/* ==========================================================================
+   VIRALTRAY LOGIN & ONBOARDING CONTROLLER
+   ========================================================================== */
+(function () {
+  // 1. Theme Sync ("viraltray-theme")
+  const htmlEl = document.documentElement;
+  const themeToggle = document.getElementById("themeToggle");
+  const sunIcon = document.getElementById("themeIconSun");
+  const moonIcon = document.getElementById("themeIconMoon");
+
+  function setTheme(theme) {
+    const valid = theme === "light" ? "light" : "dark";
+    htmlEl.setAttribute("data-theme", valid);
+    sunIcon.style.display = valid === "dark" ? "block" : "none";
+    moonIcon.style.display = valid === "light" ? "block" : "none";
+    try {
+      localStorage.setItem("viraltray-theme", valid);
+    } catch (e) {}
+  }
+
+  let initialTheme = "dark";
+  try {
+    const stored = localStorage.getItem("viraltray-theme");
+    if (stored === "light" || stored === "dark") initialTheme = stored;
+  } catch (e) {}
+  setTheme(initialTheme);
+
+  themeToggle.addEventListener("click", () => {
+    const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    setTheme(next);
+  });
+
+  // 2. State & Query Parameter Hydration
+  const params = new URLSearchParams(window.location.search);
+  const queryPlan = params.get("plan");
+  const queryMode = params.get("mode");
+
+  let state = {
+    mode: queryMode === "login" ? "login" : "signup",
+    plan: queryPlan === "pro" ? "pro" : "early-bird",
+    email: "",
+    platform: "X",
+    handle: "",
+    niches: ["AI Tools", "UI/UX Design"]
+  };
+
+  try {
+    const savedEmail = localStorage.getItem("viraltray-waitlist-email");
+    if (savedEmail) state.email = savedEmail;
+
+    const rawProfile = localStorage.getItem("viraltray-profile");
+    if (rawProfile) {
+      const parsed = JSON.parse(rawProfile);
+      if (parsed && typeof parsed === "object") {
+        state = {
+          ...state,
+          email: parsed.email || state.email,
+          plan: queryPlan === "pro" || queryPlan === "early-bird" ? queryPlan : (parsed.plan || state.plan),
+          platform: parsed.platform || state.platform,
+          handle: parsed.handle || state.handle,
+          niches: Array.isArray(parsed.niches) && parsed.niches.length ? parsed.niches : state.niches
+        };
+      }
+    }
+  } catch (e) {}
+
+  // Elements
+  const step1Card = document.getElementById("step1Card");
+  const step2Card = document.getElementById("step2Card");
+  const step3Card = document.getElementById("step3Card");
+  const stepBadge1 = document.getElementById("stepBadge1");
+  const stepBadge2 = document.getElementById("stepBadge2");
+  const stepBadge3 = document.getElementById("stepBadge3");
+
+  const tabSignup = document.getElementById("tabSignup");
+  const tabLogin = document.getElementById("tabLogin");
+  const authHeading = document.getElementById("authHeading");
+  const authSub = document.getElementById("authSub");
+  const planSelectorWrap = document.getElementById("planSelectorWrap");
+  const step1SubmitBtn = document.getElementById("step1SubmitBtn");
+  const emailInput = document.getElementById("emailInput");
+  const passwordInput = document.getElementById("passwordInput");
+  const togglePwdBtn = document.getElementById("togglePwdBtn");
+  const handleInput = document.getElementById("handleInput");
+  const step1Error = document.getElementById("step1Error");
+  const step2Error = document.getElementById("step2Error");
+  const step1Form = document.getElementById("step1Form");
+  const nicheGroup = document.getElementById("nicheGroup");
+  const nicheCountHint = document.getElementById("nicheCountHint");
+  const customNicheInput = document.getElementById("customNicheInput");
+  const addCustomNicheBtn = document.getElementById("addCustomNicheBtn");
+
+  emailInput.value = state.email;
+  handleInput.value = state.handle;
+
+  // Password Show/Hide Toggle
+  togglePwdBtn.addEventListener("click", () => {
+    const isHidden = passwordInput.type === "password";
+    passwordInput.type = isHidden ? "text" : "password";
+    togglePwdBtn.textContent = isHidden ? "Hide" : "Show";
+    togglePwdBtn.setAttribute("aria-pressed", String(isHidden));
+    togglePwdBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+  });
+
+  // Clear validation errors immediately as user types
+  [emailInput, passwordInput].forEach(el => {
+    el.addEventListener("input", () => {
+      el.removeAttribute("aria-invalid");
+      step1Error.classList.remove("show");
+    });
+  });
+
+  handleInput.addEventListener("input", () => {
+    handleInput.removeAttribute("aria-invalid");
+    step2Error.classList.remove("show");
+  });
+
+  function showStep(stepNum) {
+    step1Card.style.display = stepNum === 1 ? "block" : "none";
+    step2Card.style.display = stepNum === 2 ? "block" : "none";
+    step3Card.style.display = stepNum === 3 ? "block" : "none";
+
+    stepBadge1.className = "vt-step-pill" + (stepNum === 1 ? " active" : " done");
+    stepBadge2.className = "vt-step-pill" + (stepNum === 2 ? " active" : (stepNum > 2 ? " done" : ""));
+    stepBadge3.className = "vt-step-pill" + (stepNum === 3 ? " active done" : "");
+  }
+
+  function syncPlanUI() {
+    document.querySelectorAll(".vt-plan-opt").forEach(btn => {
+      btn.setAttribute("aria-checked", String(btn.getAttribute("data-plan") === state.plan));
+    });
+  }
+
+  function syncPlatformUI() {
+    document.querySelectorAll(".vt-plat-btn").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-platform") === state.platform));
+    });
+  }
+
+  function syncNicheUI() {
+    // Ensure any custom saved niches are rendered as chips
+    state.niches.forEach(n => {
+      const exists = Array.from(nicheGroup.querySelectorAll(".vt-niche-chip")).some(
+        c => c.getAttribute("data-niche") === n
+      );
+      if (!exists) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "vt-niche-chip";
+        chip.setAttribute("data-niche", n);
+        chip.setAttribute("aria-pressed", "true");
+        chip.textContent = n;
+        chip.addEventListener("click", () => toggleNiche(n));
+        nicheGroup.appendChild(chip);
+      }
+    });
+
+    nicheGroup.querySelectorAll(".vt-niche-chip").forEach(chip => {
+      const n = chip.getAttribute("data-niche");
+      chip.setAttribute("aria-pressed", String(state.niches.includes(n)));
+    });
+
+    if (nicheCountHint) {
+      nicheCountHint.textContent = `${state.niches.length}/3 selected`;
+    }
+  }
+
+  function toggleNiche(n) {
+    if (state.niches.includes(n)) {
+      if (state.niches.length > 1) {
+        state.niches = state.niches.filter(x => x !== n);
+      }
+    } else {
+      if (state.niches.length >= 3) {
+        state.niches.shift();
+      }
+      state.niches.push(n);
+    }
+    syncNicheUI();
+  }
+
+  function activateMode(mode) {
+    state.mode = mode === "login" ? "login" : "signup";
+    const isSignup = state.mode === "signup";
+    tabSignup.setAttribute("aria-selected", String(isSignup));
+    tabLogin.setAttribute("aria-selected", String(!isSignup));
+    step1Form.setAttribute("aria-labelledby", isSignup ? "tabSignup" : "tabLogin");
+    authHeading.textContent = isSignup ? "Set up your ViralTray" : "Welcome back to ViralTray";
+    authSub.textContent = isSignup
+      ? "Wake up to 10 scored post drafts and UI showcase boards tailored to your niche every morning at 6:00 AM."
+      : "Sign in to review your daily post drafts, UI showcase board, and saved inspirations.";
+    planSelectorWrap.style.display = isSignup ? "block" : "none";
+    step1SubmitBtn.textContent = isSignup ? "Continue to creator profile →" : "Sign in to workspace →";
+    step1Error.classList.remove("show");
+  }
+
+  syncPlanUI();
+  syncPlatformUI();
+  syncNicheUI();
+  activateMode(state.mode);
+
+  // Mode Tabs (Create workspace vs Log in) + Arrow Key Navigation
+  tabSignup.addEventListener("click", () => activateMode("signup"));
+  tabLogin.addEventListener("click", () => activateMode("login"));
+
+  [tabSignup, tabLogin].forEach((tab, idx, arr) => {
+    tab.addEventListener("keydown", e => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const next = arr[(idx + 1) % arr.length];
+      next.focus();
+      next.click();
+    });
+  });
+
+  // Plan Selection + Arrow Key Navigation
+  const planButtons = Array.from(document.querySelectorAll(".vt-plan-opt"));
+  planButtons.forEach((btn, idx) => {
+    btn.addEventListener("click", () => {
+      state.plan = btn.getAttribute("data-plan");
+      syncPlanUI();
+    });
+    btn.addEventListener("keydown", e => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const next = planButtons[(idx + 1) % planButtons.length];
+      next.focus();
+      next.click();
+    });
+  });
+
+  // Platform Selection
+  document.querySelectorAll(".vt-plat-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.platform = btn.getAttribute("data-platform");
+      syncPlatformUI();
+    });
+  });
+
+  // Niche Multi-select (up to 3) + Custom Topic Adder
+  nicheGroup.querySelectorAll(".vt-niche-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      toggleNiche(chip.getAttribute("data-niche"));
+    });
+  });
+
+  function addCustomNiche() {
+    const val = customNicheInput.value.trim().replace(/\s+/g, " ");
+    if (!val) return;
+    if (!state.niches.includes(val)) {
+      if (state.niches.length >= 3) state.niches.shift();
+      state.niches.push(val);
+    }
+    customNicheInput.value = "";
+    syncNicheUI();
+  }
+
+  addCustomNicheBtn.addEventListener("click", addCustomNiche);
+  customNicheInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addCustomNiche();
+    }
+  });
+
+  // Step 1 Submit
+  step1Form.addEventListener("submit", e => {
+    e.preventDefault();
+    const email = emailInput.value.trim();
+    const pwd = passwordInput.value;
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      step1Error.textContent = "Please enter a valid email address (for example, you@viraltray.com).";
+      step1Error.classList.add("show");
+      emailInput.setAttribute("aria-invalid", "true");
+      emailInput.focus();
+      return;
+    }
+    if (!pwd || pwd.length < 8) {
+      step1Error.textContent = "Please enter a password with at least 8 characters.";
+      step1Error.classList.add("show");
+      passwordInput.setAttribute("aria-invalid", "true");
+      passwordInput.focus();
+      return;
+    }
+
+    step1Error.classList.remove("show");
+    state.email = email;
+    try {
+      localStorage.setItem("viraltray-waitlist-email", email);
+    } catch (err) {}
+
+    if (state.mode === "login" && state.handle) {
+      renderSummary();
+      showStep(3);
+    } else {
+      showStep(2);
+      setTimeout(() => handleInput.focus(), 40);
+    }
+  });
+
+  document.getElementById("backToStep1Btn").addEventListener("click", () => {
+    showStep(1);
+  });
+
+  // Step 2 Submit
+  document.getElementById("step2Form").addEventListener("submit", e => {
+    e.preventDefault();
+    const cleaned = handleInput.value.trim().replace(/^@+/, "").replace(/[^a-zA-Z0-9._]/g, "");
+    if (!cleaned) {
+      step2Error.textContent = "Please enter a valid creator handle using letters, numbers, dots, or underscores.";
+      step2Error.classList.add("show");
+      handleInput.setAttribute("aria-invalid", "true");
+      handleInput.focus();
+      return;
+    }
+
+    step2Error.classList.remove("show");
+    state.handle = "@" + cleaned;
+    handleInput.value = state.handle;
+
+    const profilePayload = {
+      email: state.email,
+      plan: state.plan,
+      platform: state.platform,
+      handle: state.handle,
+      niches: state.niches,
+      updatedAt: new Date().toISOString()
+    };
+
+    try {
+      localStorage.setItem("viraltray-waitlist-email", state.email);
+      localStorage.setItem("viraltray-profile", JSON.stringify(profilePayload));
+    } catch (err) {}
+
+    renderSummary();
+    showStep(3);
+  });
+
+  document.getElementById("editProfileBtn").addEventListener("click", () => {
+    showStep(2);
+  });
+
+  document.getElementById("signOutBtn").addEventListener("click", () => {
+    try {
+      localStorage.removeItem("viraltray-profile");
+      localStorage.removeItem("viraltray-waitlist-email");
+    } catch (err) {}
+    state.email = "";
+    state.handle = "";
+    emailInput.value = "";
+    passwordInput.value = "";
+    handleInput.value = "";
+    activateMode("login");
+    showStep(1);
+  });
+
+  // Step 2 Submit
+  document.getElementById("step2Form").addEventListener("submit", e => {
+    e.preventDefault();
+    let rawHandle = handleInput.value.trim();
+    if (!rawHandle) {
+      step2Error.textContent = "Please enter your creator handle (for example, @yourhandle).";
+      step2Error.classList.add("show");
+      handleInput.focus();
+      return;
+    }
+
+    step2Error.classList.remove("show");
+    if (!rawHandle.startsWith("@")) rawHandle = "@" + rawHandle;
+    state.handle = rawHandle;
+
+    const profilePayload = {
+      email: state.email,
+      plan: state.plan,
+      platform: state.platform,
+      handle: state.handle,
+      niches: state.niches,
+      updatedAt: new Date().toISOString()
+    };
+
+    try {
+      localStorage.setItem("viraltray-waitlist-email", state.email);
+      localStorage.setItem("viraltray-profile", JSON.stringify(profilePayload));
+    } catch (err) {}
+
+    renderSummary();
+    showStep(3);
+  });
+
+  document.getElementById("editProfileBtn").addEventListener("click", () => {
+    showStep(2);
+  });
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[ch]));
+  }
+
+  function renderSummary() {
+    const planText = state.plan === "pro" ? "Creator Pro ($10/mo)" : "Early Bird ($5/mo · Locked forever)";
+    document.getElementById("summaryBox").innerHTML = `
+      <div class="vt-summary-row">
+        <span>Account</span>
+        <strong>${escapeHtml(state.email)}</strong>
+      </div>
+      <div class="vt-summary-row">
+        <span>Creator profile</span>
+        <strong>${escapeHtml(state.handle)} · ${escapeHtml(state.platform)}</strong>
+      </div>
+      <div class="vt-summary-row">
+        <span>Plan</span>
+        <strong>${escapeHtml(planText)}</strong>
+      </div>
+      <div class="vt-summary-row">
+        <span>Radar topics</span>
+        <strong>${escapeHtml(state.niches.join(", "))}</strong>
+      </div>
+    `;
+  }
+})();
+</script>
+</body>
+</html>

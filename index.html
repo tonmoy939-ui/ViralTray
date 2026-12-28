@@ -1,0 +1,2624 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViralTray — Wake up to ready-to-post drafts, every morning.</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F59E0B'/%3E%3Crect x='5.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='5.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   VIRALTRAY DESIGN SYSTEM — EDITORIAL DARK & LIGHT TOKENS
+   ========================================================================== */
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --accent: #F59E0B;
+  --accent-hover: #D97706;
+  --accent-ink: #09090B;
+  --accent-soft: rgba(245, 158, 11, 0.12);
+
+  --success: #22C55E;
+  --success-bg: rgba(34, 197, 94, 0.12);
+  --success-text: #4ADE80;
+
+  --radius-card: 16px;
+  --radius-preview: 20px;
+  --radius-btn: 10px;
+  --radius-pill: 999px;
+
+  --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-theme="dark"] {
+  --bg: #09090B;
+  --surface: #111114;
+  --elevated: #18181B;
+  --border: #27272A;
+  --border-hover: #3F3F46;
+  --text: #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --nav-bg: rgba(9, 9, 11, 0.8);
+  --cta-white-bg: #FAFAFA;
+  --cta-white-ink: #09090B;
+  --cta-white-hover: #E4E4E7;
+  --preview-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --elevated: #F4F4F5;
+  --border: #E4E4E7;
+  --border-hover: #D4D4D8;
+  --text: #09090B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --nav-bg: rgba(250, 250, 250, 0.85);
+  --cta-white-bg: #09090B;
+  --cta-white-ink: #FAFAFA;
+  --cta-white-hover: #27272A;
+  --success-text: #16A34A;
+  --preview-shadow: 0 24px 70px rgba(9, 9, 11, 0.08);
+  --card-shadow: 0 1px 3px rgba(9, 9, 11, 0.04);
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   BASE RESET & TYPOGRAPHY
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.zg-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.zg-section {
+  padding: 96px 0;
+}
+
+.zg-h1 {
+  margin: 0;
+  font-size: 56px;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.zg-h2 {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.zg-meta {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   1. STICKY NAVBAR
+   ========================================================================== */
+.zg-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 64px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--border);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.zg-navbar-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.zg-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.zg-logo-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.zg-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.zg-nav-links a {
+  font-size: 14px;
+  color: var(--text-secondary);
+  transition: color var(--transition);
+}
+
+.zg-nav-links a:hover {
+  color: var(--text);
+}
+
+.zg-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.zg-theme-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: border-color var(--transition), color var(--transition), background-color var(--transition);
+}
+
+.zg-theme-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+  background: var(--elevated);
+}
+
+.zg-login-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 6px 4px;
+  transition: color var(--transition);
+}
+
+.zg-login-link:hover {
+  color: var(--text);
+}
+
+.zg-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cta-white-bg);
+  color: var(--cta-white-ink);
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color var(--transition), transform 120ms ease;
+}
+
+.zg-nav-cta:hover {
+  background: var(--cta-white-hover);
+}
+
+.zg-nav-cta:active {
+  transform: scale(0.98);
+}
+
+.zg-nav-profile-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color var(--transition);
+}
+
+.zg-nav-profile-badge:hover {
+  border-color: var(--accent);
+}
+
+.zg-mobile-menu-btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.zg-mobile-menu-btn:hover {
+  border-color: var(--border-hover);
+  background: var(--elevated);
+}
+
+.zg-mobile-drawer {
+  display: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  padding: 14px 16px 18px;
+}
+
+.zg-mobile-drawer.open {
+  display: block;
+}
+
+.zg-mobile-drawer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zg-mobile-drawer-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.zg-mobile-drawer-links a:hover {
+  background: var(--elevated);
+  color: var(--text);
+}
+
+.zg-mobile-drawer-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* ==========================================================================
+   2. HERO SECTION
+   ========================================================================== */
+.zg-hero {
+  padding-top: 112px;
+  padding-bottom: 64px;
+  text-align: center;
+}
+
+.zg-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 24px;
+}
+
+.zg-hero-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.zg-hero-title {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.zg-hero-sub {
+  max-width: 600px;
+  margin: 20px auto 32px;
+  color: var(--text-secondary);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.zg-hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.zg-btn-amber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background-color var(--transition), transform 120ms ease;
+}
+
+.zg-btn-amber:hover {
+  background: var(--accent-hover);
+}
+
+.zg-btn-amber:active {
+  transform: scale(0.98);
+}
+
+.zg-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius-btn);
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.zg-btn-secondary:hover {
+  border-color: var(--border-hover);
+  background: var(--surface);
+}
+
+.zg-hero-trust {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  margin: 16px 0 0;
+}
+
+/* ==========================================================================
+   3. INTERACTIVE WORKSPACE PREVIEW
+   ========================================================================== */
+.zg-workspace-sec {
+  padding-top: 16px;
+  padding-bottom: 96px;
+}
+
+.zg-preview-box {
+  max-width: 1040px;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-preview);
+  padding: 20px;
+  box-shadow: var(--preview-shadow);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.zg-preview-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.zg-profile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.zg-profile-avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zg-preview-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.zg-ptab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.zg-ptab:hover {
+  color: var(--text);
+}
+
+.zg-ptab[aria-selected="true"] {
+  background: var(--elevated);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.zg-ptab-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.zg-ptab[aria-selected="true"] .zg-ptab-count {
+  color: var(--accent);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.zg-score-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Tab 1: 2-Column Draft Cards */
+.zg-drafts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.zg-draft-card {
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  transition: border-color var(--transition);
+}
+
+.zg-draft-card:hover {
+  border-color: var(--border-hover);
+}
+
+.zg-draft-card.is-top-pick {
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.zg-draft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.zg-draft-meta-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.zg-slot-pill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.zg-variant-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zg-vpill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  transition: all var(--transition);
+}
+
+.zg-vpill:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.zg-vpill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.zg-card-score {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.zg-draft-copy {
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: var(--text);
+  white-space: pre-line;
+  margin: 0;
+  min-height: 116px;
+}
+
+.zg-draft-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.zg-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.zg-pick-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.zg-pick-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: var(--accent);
+}
+
+.zg-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.zg-copy-btn:hover {
+  border-color: var(--border-hover);
+  background: var(--bg);
+}
+
+.zg-copy-btn.copied {
+  background: var(--success-bg);
+  border-color: rgba(34, 197, 94, 0.4);
+  color: var(--success-text);
+}
+
+.zg-draft-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zg-post-x-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background-color var(--transition), transform 120ms ease;
+}
+
+.zg-post-x-btn:hover {
+  background: var(--accent-hover);
+}
+
+.zg-post-x-btn:active {
+  transform: scale(0.98);
+}
+
+/* Tab 2: UI Board 3-Column Grid */
+.zg-uiboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.zg-ui-card {
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color var(--transition);
+}
+
+.zg-ui-card:hover {
+  border-color: var(--border-hover);
+}
+
+.zg-ui-mockup {
+  height: 168px;
+  border-radius: 12px;
+  background: #09090B;
+  border: 1px solid #27272A;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Mini CSS-drawn UI 1: Dark SaaS Dashboard */
+.mock-dash-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mock-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.mock-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3F3F46;
+}
+
+.mock-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mock-kpi {
+  background: #111114;
+  border: 1px solid #27272A;
+  border-radius: 8px;
+  padding: 7px 9px;
+}
+
+.mock-kpi small {
+  display: block;
+  font-size: 9px;
+  color: #71717A;
+  font-family: var(--font-mono);
+}
+
+.mock-kpi strong {
+  font-size: 13px;
+  color: #FAFAFA;
+  font-family: var(--font-mono);
+}
+
+.mock-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 52px;
+  padding: 8px;
+  background: #111114;
+  border: 1px solid #27272A;
+  border-radius: 8px;
+}
+
+.mock-bars i {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: #27272A;
+  display: block;
+}
+
+.mock-bars i.hi {
+  background: #F59E0B;
+}
+
+/* Mini CSS-drawn UI 2: Mobile Pricing Sheet */
+.mock-sheet {
+  width: 82%;
+  margin: 0 auto;
+  height: 100%;
+  background: #111114;
+  border: 1px solid #27272A;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mock-sheet-pill {
+  width: 28px;
+  height: 3px;
+  border-radius: 999px;
+  background: #3F3F46;
+  margin: 0 auto 4px;
+}
+
+.mock-tier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #18181B;
+  border: 1px solid #27272A;
+  font-size: 10px;
+  color: #FAFAFA;
+}
+
+.mock-tier.active {
+  border-color: #F59E0B;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.mock-sheet-cta {
+  text-align: center;
+  background: #F59E0B;
+  color: #09090B;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 5px;
+  border-radius: 6px;
+}
+
+/* Mini CSS-drawn UI 3: Color Palette Strip */
+.mock-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  height: 100%;
+}
+
+.mock-swatch {
+  border-radius: 8px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.zg-ui-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.zg-ui-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.zg-ui-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.zg-ui-pill-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.zg-ui-captions-drawer {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.zg-ui-cap-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--elevated);
+}
+
+/* Tab 3: Inspirations 3-Column Grid */
+.zg-insp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.zg-insp-card {
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.zg-insp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zg-insp-handle {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.zg-quote-badge {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.zg-insp-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.zg-insp-why {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.zg-insp-why strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.zg-insp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+/* ==========================================================================
+   4. PROBLEM -> SOLUTION COMPARISON
+   ========================================================================== */
+.zg-sec-header {
+  max-width: 620px;
+  margin: 0 auto 48px;
+  text-align: center;
+}
+
+.zg-sec-sub {
+  margin: 14px 0 0;
+  color: var(--text-secondary);
+  font-size: 16px;
+}
+
+.zg-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.zg-compare-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 28px;
+  box-shadow: var(--card-shadow);
+}
+
+.zg-compare-card.zimgrid-way {
+  border-color: var(--accent);
+}
+
+.zg-compare-title {
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zg-compare-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.zg-compare-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.zg-compare-card.zimgrid-way .zg-compare-list li {
+  color: var(--text);
+}
+
+.zg-icon-x {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.zg-icon-check {
+  color: #22C55E;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+/* ==========================================================================
+   5. FEATURE GRID (6 CARDS)
+   ========================================================================== */
+.zg-features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.zg-feat-card {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+  transition: border-color var(--transition);
+}
+
+.zg-feat-card:hover {
+  border-color: var(--border-hover);
+}
+
+.zg-feat-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.zg-feat-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.zg-feat-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   6. PRICING SECTION ($5 EARLY BIRD & $10 CREATOR PRO)
+   ========================================================================== */
+.zg-pricing-grid {
+  max-width: 820px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.zg-price-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  box-shadow: var(--card-shadow);
+}
+
+.zg-price-card.early-bird {
+  border: 1.5px solid #F59E0B;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.08), 0 18px 44px rgba(245, 158, 11, 0.08);
+}
+
+.zg-price-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.zg-badge-early {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: #09090B;
+  background: #F59E0B;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.zg-badge-standard {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.zg-popular-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.zg-price-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.zg-price-amount {
+  margin: 12px 0 6px;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.zg-price-period {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.zg-price-sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.zg-price-bullets {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.zg-price-bullets li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.zg-price-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 12px 20px;
+  border-radius: var(--radius-btn);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-align: center;
+  transition: all var(--transition);
+}
+
+.zg-price-btn.early-bird {
+  background: #F59E0B;
+  border: 1px solid transparent;
+  color: #09090B;
+}
+
+.zg-price-btn.early-bird:hover {
+  background: #D97706;
+}
+
+.zg-price-btn.standard {
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.zg-price-btn.standard:hover {
+  border-color: var(--border-hover);
+  background: var(--bg);
+}
+
+/* ==========================================================================
+   7. FAQ ACCORDION
+   ========================================================================== */
+.zg-faq-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.zg-faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  transition: border-color var(--transition);
+}
+
+.zg-faq-item:hover {
+  border-color: var(--border-hover);
+}
+
+.zg-faq-trigger {
+  width: 100%;
+  padding: 20px 22px;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.zg-faq-chev {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform var(--transition), color var(--transition);
+}
+
+.zg-faq-item.open .zg-faq-chev {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+
+.zg-faq-panel {
+  display: none;
+  padding: 0 22px 20px;
+  color: var(--text-secondary);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.zg-faq-item.open .zg-faq-panel {
+  display: block;
+}
+
+/* ==========================================================================
+   8. FINAL CTA + FOOTER
+   ========================================================================== */
+.zg-final-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-preview);
+  padding: 48px 24px;
+  text-align: center;
+  box-shadow: var(--card-shadow);
+}
+
+.zg-final-actions {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.zg-footer {
+  border-top: 1px solid var(--border);
+  padding: 36px 0 48px;
+}
+
+.zg-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.zg-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.zg-footer-links a {
+  color: var(--text-secondary);
+  transition: color var(--transition);
+}
+
+.zg-footer-links a:hover {
+  color: var(--text);
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (DOWN TO 375PX MOBILE)
+   ========================================================================== */
+@media (max-width: 900px) {
+  .zg-uiboard-grid,
+  .zg-insp-grid,
+  .zg-features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .zg-container {
+    padding: 0 16px;
+  }
+
+  .zg-section {
+    padding: 64px 0;
+  }
+
+  .zg-h1 {
+    font-size: 36px;
+  }
+
+  .zg-h2 {
+    font-size: 28px;
+  }
+
+  .zg-nav-links {
+    display: none;
+  }
+
+  .zg-nav-right {
+    gap: 8px;
+  }
+
+  .zg-login-link {
+    display: none;
+  }
+
+  .zg-mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .zg-ptab,
+  .zg-vpill,
+  .zg-ui-pill-btn,
+  .zg-pick-btn,
+  .zg-copy-btn,
+  .zg-post-x-btn {
+    min-height: 36px;
+  }
+
+  .zg-hero {
+    padding-top: 72px;
+    padding-bottom: 48px;
+  }
+
+  .zg-hero-sub {
+    font-size: 16px;
+  }
+
+  .zg-workspace-sec {
+    padding-bottom: 64px;
+  }
+
+  .zg-preview-box {
+    padding: 14px;
+  }
+
+  .zg-drafts-grid,
+  .zg-uiboard-grid,
+  .zg-insp-grid,
+  .zg-compare-grid,
+  .zg-features-grid,
+  .zg-pricing-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>
+</head>
+<body>
+
+  <!-- ==================== 1. STICKY NAVBAR ==================== -->
+  <header class="zg-navbar">
+    <div class="zg-container zg-navbar-inner">
+      <a href="#" class="zg-logo" aria-label="ViralTray Home">
+        <span class="zg-logo-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+            <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2"/>
+            <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2"/>
+            <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2"/>
+            <rect x="9" y="9" width="5.5" height="5.5" rx="1.2"/>
+          </svg>
+        </span>
+        <span>ViralTray</span>
+      </a>
+
+      <nav class="zg-nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#workspace">Workspace</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="zg-nav-right">
+        <button type="button" class="zg-theme-btn" id="themeToggle" aria-label="Toggle color theme" title="Toggle Light / Dark theme">
+          <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a href="login.html?mode=login" class="zg-login-link" id="navLoginLink">Log in</a>
+        <a href="login.html" class="zg-nav-cta" id="navPrimaryCta">Get started</a>
+        <button type="button" class="zg-mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+          <svg id="menuIconOpen" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <svg id="menuIconClose" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none;">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="zg-mobile-drawer" id="mobileNavDrawer">
+      <div class="zg-mobile-drawer-links">
+        <a href="#features">Features</a>
+        <a href="#workspace">Workspace</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="zg-mobile-drawer-actions">
+        <a href="login.html?mode=login" class="zg-btn-secondary" style="padding:10px 14px;font-size:14px;" id="mobileLoginLink">Log in</a>
+        <a href="login.html" class="zg-btn-amber" style="padding:10px 14px;font-size:14px;" id="mobilePrimaryCta">Get started</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section class="zg-hero">
+      <div class="zg-container">
+        <div class="zg-hero-pill">
+          <span class="zg-hero-pill-dot" aria-hidden="true"></span>
+          <span>Built for X, LinkedIn, Threads &amp; Instagram</span>
+        </div>
+
+        <h1 class="zg-h1 zg-hero-title">
+          Wake up to ready-to-post drafts, every morning.
+        </h1>
+
+        <p class="zg-hero-sub">
+          ViralTray studies what is actually going viral in your niche, writes 4 scored variants for every post, and organizes your UI showcases and inspirations in one calm workspace.
+        </p>
+
+        <div class="zg-hero-actions">
+          <a href="login.html" class="zg-btn-amber">
+            Get started
+          </a>
+          <a href="#workspace" class="zg-btn-secondary">
+            See live workspace
+          </a>
+        </div>
+
+        <p class="zg-hero-trust">
+          No auto-posting bots. No account ban risk. You review, pick, and post.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 3. INTERACTIVE WORKSPACE PREVIEW ==================== -->
+    <section class="zg-workspace-sec" id="workspace" aria-label="Interactive Workspace Preview">
+      <div class="zg-container">
+        <div class="zg-preview-box">
+          <div class="zg-preview-topbar">
+            <div class="zg-profile-pill">
+              <span class="zg-profile-avatar" id="previewAvatarLetter">V</span>
+              <span id="previewProfileLabel">@zimgrids · X</span>
+            </div>
+
+            <div class="zg-preview-tabs" role="tablist" aria-label="Workspace tabs">
+              <button type="button" role="tab" id="tab-drafts" class="zg-ptab" data-tab="drafts" aria-selected="true" aria-controls="previewContent">
+                <span>Post Drafts</span>
+                <span class="zg-ptab-count">10</span>
+              </button>
+              <button type="button" role="tab" id="tab-uiboard" class="zg-ptab" data-tab="uiboard" aria-selected="false" aria-controls="previewContent">
+                <span>UI Board</span>
+                <span class="zg-ptab-count">8</span>
+              </button>
+              <button type="button" role="tab" id="tab-inspirations" class="zg-ptab" data-tab="inspirations" aria-selected="false" aria-controls="previewContent">
+                <span>Inspirations</span>
+                <span class="zg-ptab-count">24</span>
+              </button>
+            </div>
+
+            <div class="zg-score-badge" id="previewTopScore">
+              Slot 1 · 9.4/10
+            </div>
+          </div>
+
+          <div id="previewContent" role="tabpanel" aria-labelledby="tab-drafts">
+            <!-- Rendered and updated interactively by vanilla JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. PROBLEM -> SOLUTION COMPARISON ==================== -->
+    <section class="zg-section">
+      <div class="zg-container">
+        <div class="zg-sec-header">
+          <h2 class="zg-h2">Replace morning friction with a calm daily ritual.</h2>
+          <p class="zg-sec-sub">Stop wasting your best creative energy deciding what to write before you even start building.</p>
+        </div>
+
+        <div class="zg-compare-grid">
+          <article class="zg-compare-card">
+            <h3 class="zg-compare-title">The old way</h3>
+            <ul class="zg-compare-list">
+              <li>
+                <svg class="zg-icon-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                <span>Staring at a blank composer for 45 minutes</span>
+              </li>
+              <li>
+                <svg class="zg-icon-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                <span>Generic AI prompts that sound robotic</span>
+              </li>
+              <li>
+                <svg class="zg-icon-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                <span>Bookmarks scattered across 4 apps</span>
+              </li>
+              <li>
+                <svg class="zg-icon-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                <span>Risky auto-posters that get accounts locked</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="zg-compare-card zimgrid-way">
+            <h3 class="zg-compare-title">
+              <span>The ViralTray way</span>
+              <span class="zg-popular-badge">10 min / day</span>
+            </h3>
+            <ul class="zg-compare-list">
+              <li>
+                <svg class="zg-icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                <span>10 fresh niche drafts waiting before breakfast</span>
+              </li>
+              <li>
+                <svg class="zg-icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                <span>4 scored variants (V1–V4) modeled on real viral quotes</span>
+              </li>
+              <li>
+                <svg class="zg-icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                <span>Post Drafts, UI Board &amp; Inspirations in one clean tab</span>
+              </li>
+              <li>
+                <svg class="zg-icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                <span>100% safe: one-click copy or open in X yourself</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. FEATURE GRID ==================== -->
+    <section class="zg-section" id="features">
+      <div class="zg-container">
+        <div class="zg-sec-header">
+          <h2 class="zg-h2">Built for creators who value signal and craft.</h2>
+          <p class="zg-sec-sub">Every module is engineered to turn live niche momentum into high-taste posts and visuals.</p>
+        </div>
+
+        <div class="zg-features-grid">
+          <article class="zg-feat-card">
+            <div class="zg-feat-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 3v3M21 12h-3"/>
+              </svg>
+            </div>
+            <h3 class="zg-feat-title">Most-Quoted Radar</h3>
+            <p class="zg-feat-desc">Tracks the highest-quoted recent posts in your niche and studies the top 15 quotes' tone.</p>
+          </article>
+
+          <article class="zg-feat-card">
+            <div class="zg-feat-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l2.6 5.3L20.5 9l-4.2 4.1 1 5.8L12 16.2l-5.3 2.7 1-5.8L3.5 9l5.9-.7L12 3z"/>
+              </svg>
+            </div>
+            <h3 class="zg-feat-title">V1–V4 Scored Variants</h3>
+            <p class="zg-feat-desc">Every slot comes with 4 distinct angles scored out of 10 so you pick winners in seconds.</p>
+          </article>
+
+          <article class="zg-feat-card">
+            <div class="zg-feat-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <path d="M3 9h18M9 21V9"/>
+              </svg>
+            </div>
+            <h3 class="zg-feat-title">UI Showcase Board</h3>
+            <p class="zg-feat-desc">Organize carousels, zoom-check layouts, copy 3 short captions, and download all slides as a ZIP.</p>
+          </article>
+
+          <article class="zg-feat-card">
+            <div class="zg-feat-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="8" height="7" rx="1.5"/>
+                <rect x="14" y="4" width="8" height="7" rx="1.5"/>
+                <rect x="8" y="13" width="8" height="7" rx="1.5"/>
+              </svg>
+            </div>
+            <h3 class="zg-feat-title">Multi-Profile &amp; Multi-Platform</h3>
+            <p class="zg-feat-desc">Switch cleanly between X, LinkedIn, Threads, and Instagram profiles from one drawer.</p>
+          </article>
+
+          <article class="zg-feat-card">
+            <div class="zg-feat-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="17" rx="2.5"/>
+                <path d="M8 2v4M16 2v4M3 10h18"/>
+              </svg>
+            </div>
+            <h3 class="zg-feat-title">Permanent Daily Archive</h3>
+            <p class="zg-feat-desc">Jump between Today, past dates, or All without losing a single draft or top pick.</p>
+          </article>
+
+          <article class="zg-feat-card">
+            <div class="zg-feat-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
+            <h3 class="zg-feat-title">Zero Ban Risk</h3>
+            <p class="zg-feat-desc">Built for manual review and posting. No shady browser automation or stolen session cookies.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. PRICING SECTION ==================== -->
+    <section class="zg-section" id="pricing">
+      <div class="zg-container">
+        <div class="zg-sec-header">
+          <h2 class="zg-h2">Simple, transparent pricing.</h2>
+          <p class="zg-sec-sub">Lock in our Early Bird rate forever or scale across multiple creator brands.</p>
+        </div>
+
+        <div class="zg-pricing-grid">
+          <!-- CARD 1 — Early Bird -->
+          <article class="zg-price-card early-bird">
+            <div>
+              <div class="zg-price-top">
+                <span class="zg-badge-early">EARLY BIRD · LIMITED SPOTS</span>
+              </div>
+              <h3 class="zg-price-name">Early Bird</h3>
+              <div class="zg-price-amount">$5<span class="zg-price-period">/month</span></div>
+              <p class="zg-price-sub">Locked in forever for the first 100 creators.</p>
+              <ul class="zg-price-bullets">
+                <li>
+                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span>Daily 6:00 AM board: 10 X post &amp; quote drafts</span>
+                </li>
+                <li>
+                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span>10 UI showcase slots with 3 short captions + comment prompts</span>
+                </li>
+                <li>
+                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span>Multi-platform support (X, LinkedIn, Threads, Instagram)</span>
+                </li>
+                <li>
+                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span>Niche-filtered creator inspiration radar</span>
+                </li>
+                <li>
+                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span>One-click copy &amp; bulk ZIP downloads</span>
+                </li>
+              </ul>
+            </div>
+            <a href="login.html?plan=early-bird" class="zg-price-btn early-bird">
+              Claim $5 Early Bird →
+            </a>
+          </article>
+
+          <!-- CARD 2 — Creator Pro -->
+          <article class="zg-price-card">
+            <div>
+              <div class="zg-price-top">
+                <span class="zg-badge-standard">STANDARD</span>
+              </div>
+              <h3 class="zg-price-name">Creator Pro</h3>
+              <div class="zg-price-amount">$10<span class="zg-price-period">/month</span></div>
+              <p class="zg-price-sub">Standard pricing after Early Bird spots fill up.</p>
+              <ul class="zg-price-bullets">
+                <li>
+                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span>Everything in Early Bird</span>
+                </li>
+                <li>
+                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span>Up to 3 connected creator profiles / brands</span>
+                </li>
+                <li>
+                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span>Custom daily batch size &amp; delivery schedule</span>
+                </li>
+                <li>
+                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span>Priority trend &amp; quote-tweet refresh</span>
+                </li>
+                <li>
+                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span>Full archive &amp; Canvas export</span>
+                </li>
+              </ul>
+            </div>
+            <a href="login.html?plan=pro" class="zg-price-btn standard">
+              Start with Creator Pro
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. FAQ ACCORDION ==================== -->
+    <section class="zg-section" id="faq">
+      <div class="zg-container">
+        <div class="zg-sec-header">
+          <h2 class="zg-h2">Frequently asked questions</h2>
+          <p class="zg-sec-sub">Everything you need to know before joining ViralTray.</p>
+        </div>
+
+        <div class="zg-faq-wrap" id="faqAccordion">
+          <div class="zg-faq-item open">
+            <button type="button" class="zg-faq-trigger" id="faq-q-1" aria-expanded="true" aria-controls="faq-a-1">
+              <span>Does ViralTray auto-post to my X account?</span>
+              <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="zg-faq-panel" id="faq-a-1" role="region" aria-labelledby="faq-q-1">
+              No, ViralTray never asks for your password, session cookies, or automated posting permissions. You review your daily drafts in a calm workspace, copy your favorite variant in one click, and publish it directly yourself.
+            </div>
+          </div>
+
+          <div class="zg-faq-item">
+            <button type="button" class="zg-faq-trigger" id="faq-q-2" aria-expanded="false" aria-controls="faq-a-2">
+              <span>Can I use it for LinkedIn and Threads too?</span>
+              <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="zg-faq-panel" id="faq-a-2" role="region" aria-labelledby="faq-q-2">
+              Yes, ViralTray formats drafts and carousel captions specifically for X, LinkedIn, Threads, and Instagram. On Creator Pro ($10/month), you can manage up to 3 connected creator profiles or brands from a single drawer.
+            </div>
+          </div>
+
+          <div class="zg-faq-item">
+            <button type="button" class="zg-faq-trigger" id="faq-q-3" aria-expanded="false" aria-controls="faq-a-3">
+              <span>How are the V1–V4 variants written?</span>
+              <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="zg-faq-panel" id="faq-a-3" role="region" aria-labelledby="faq-q-3">
+              Our Most-Quoted Radar analyzes outlier viral posts and studies the top 15 quote-tweets to see what phrasing actually resonates. Each slot then generates four distinct structural angles—such as a sharp observation, tactical breakdown, or contrarian contrast—scored out of 10.
+            </div>
+          </div>
+
+          <div class="zg-faq-item">
+            <button type="button" class="zg-faq-trigger" id="faq-q-4" aria-expanded="false" aria-controls="faq-a-4">
+              <span>What happens to yesterday's drafts?</span>
+              <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="zg-faq-panel" id="faq-a-4" role="region" aria-labelledby="faq-q-4">
+              Every daily board is saved automatically in your permanent daily archive so nothing ever disappears. You can jump between Today, specific past dates, or view all your starred Top Picks in one place.
+            </div>
+          </div>
+
+          <div class="zg-faq-item">
+            <button type="button" class="zg-faq-trigger" id="faq-q-5" aria-expanded="false" aria-controls="faq-a-5">
+              <span>How does pricing work and can I cancel anytime?</span>
+              <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="zg-faq-panel" id="faq-a-5" role="region" aria-labelledby="faq-q-5">
+              ViralTray is $5/month for Early Bird and $10/month for Creator Pro. You can cancel or switch plans in one click from your workspace billing settings with zero lock-in, and your access continues through the end of your current billing period.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. FINAL CTA + FOOTER ==================== -->
+    <section class="zg-section" id="waitlist">
+      <div class="zg-container">
+        <div class="zg-final-box">
+          <h2 class="zg-h2">Stop starting from a blank page.</h2>
+          <p class="zg-sec-sub" style="max-width:520px;margin:14px auto 0;">
+            Get daily scored drafts, viral quote breakdowns, and UI showcase boards delivered to your workspace every morning.
+          </p>
+
+          <div class="zg-final-actions">
+            <a href="login.html" class="zg-btn-amber">
+              Get started →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="zg-footer">
+    <div class="zg-container zg-footer-inner">
+      <div>© 2026 ViralTray. Built for creators who care about taste.</div>
+      <div class="zg-footer-links">
+        <a href="#features">Features</a>
+        <a href="#workspace">Workspace</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="login.html?mode=login">Log in</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch])); }
+
+/* ==========================================================================
+   VIRALTRAY VANILLA JS — THEME, INTERACTIVE WORKSPACE & FAQ
+   ========================================================================== */
+(function () {
+  // 1. Theme Toggle (saved in localStorage key "viraltray-theme")
+  const htmlEl = document.documentElement;
+  const themeToggle = document.getElementById("themeToggle");
+  const sunIcon = document.getElementById("themeIconSun");
+  const moonIcon = document.getElementById("themeIconMoon");
+
+  function setTheme(theme) {
+    const valid = theme === "light" ? "light" : "dark";
+    htmlEl.setAttribute("data-theme", valid);
+    sunIcon.style.display = valid === "dark" ? "block" : "none";
+    moonIcon.style.display = valid === "light" ? "block" : "none";
+    try {
+      localStorage.setItem("viraltray-theme", valid);
+    } catch (e) {}
+  }
+
+  let initialTheme = "dark";
+  try {
+    const stored = localStorage.getItem("viraltray-theme");
+    if (stored === "light" || stored === "dark") initialTheme = stored;
+  } catch (e) {}
+  setTheme(initialTheme);
+
+  themeToggle.addEventListener("click", () => {
+    const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    setTheme(next);
+  });
+
+  // Mobile Navigation Drawer Controller
+  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+  const mobileNavDrawer = document.getElementById("mobileNavDrawer");
+  const menuIconOpen = document.getElementById("menuIconOpen");
+  const menuIconClose = document.getElementById("menuIconClose");
+
+  function setMobileMenu(open) {
+    mobileNavDrawer.classList.toggle("open", open);
+    mobileMenuBtn.setAttribute("aria-expanded", String(open));
+    menuIconOpen.style.display = open ? "none" : "block";
+    menuIconClose.style.display = open ? "block" : "none";
+  }
+
+  if (mobileMenuBtn && mobileNavDrawer) {
+    mobileMenuBtn.addEventListener("click", () => {
+      setMobileMenu(!mobileNavDrawer.classList.contains("open"));
+    });
+    mobileNavDrawer.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => setMobileMenu(false));
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && mobileNavDrawer.classList.contains("open")) {
+        setMobileMenu(false);
+        mobileMenuBtn.focus();
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 767 && mobileNavDrawer.classList.contains("open")) {
+        setMobileMenu(false);
+      }
+    });
+  }
+
+  // Sync saved creator profile pill & navbar session state if present in localStorage ("viraltray-profile")
+  try {
+    const rawProfile = localStorage.getItem("viraltray-profile");
+    if (rawProfile) {
+      const profile = JSON.parse(rawProfile);
+      if (profile && profile.handle) {
+        const cleanHandle = profile.handle.startsWith("@") ? profile.handle : "@" + profile.handle;
+        const platform = profile.platform || "X";
+        const labelEl = document.getElementById("previewProfileLabel");
+        const avatarEl = document.getElementById("previewAvatarLetter");
+        if (labelEl) labelEl.textContent = cleanHandle + " · " + platform;
+        if (avatarEl) avatarEl.textContent = cleanHandle.replace(/^@/, "").charAt(0).toUpperCase() || "V";
+
+        const navLoginLink = document.getElementById("navLoginLink");
+        const navPrimaryCta = document.getElementById("navPrimaryCta");
+        const mobileLoginLink = document.getElementById("mobileLoginLink");
+        const mobilePrimaryCta = document.getElementById("mobilePrimaryCta");
+        if (navLoginLink) {
+          navLoginLink.textContent = cleanHandle;
+          navLoginLink.href = "login.html";
+          navLoginLink.title = "Manage creator profile";
+        }
+        if (navPrimaryCta) {
+          navPrimaryCta.textContent = "Open workspace";
+          navPrimaryCta.href = "workspace.html";
+        }
+        if (mobileLoginLink) {
+          mobileLoginLink.textContent = cleanHandle;
+          mobileLoginLink.href = "login.html";
+        }
+        if (mobilePrimaryCta) {
+          mobilePrimaryCta.textContent = "Open workspace";
+          mobilePrimaryCta.href = "workspace.html";
+        }
+      }
+    }
+  } catch (e) {}
+
+  // Safe clipboard helper (works inside sandboxed iframes)
+  function copyToClipboard(text, onDone) {
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;opacity:0;pointer-events:none;";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      if (onDone) onDone();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => { if (onDone) onDone(); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  // 2. Interactive Workspace Preview Data & State
+  const DRAFT_CARDS = [
+    {
+      slot: "Slot 1",
+      activeVariant: "V1",
+      topPick: true,
+      variants: {
+        V1: {
+          score: "9.4/10",
+          text: "Most AI products fail on the landing page, not the model.\n\nIf a visitor needs 40 seconds to decode what your tool actually replaces, no gradient or 3D blob will save conversion.\n\nClarity beats cleverness every single time."
+        },
+        V2: {
+          score: "9.1/10",
+          text: "A 5-second audit I run on every SaaS hero section:\n\n1. Can I tell who it's for?\n2. Is the outcome concrete?\n3. Does the visual show real product UI?\n\nFix those three and signups jump without touching ad spend."
+        },
+        V3: {
+          score: "8.9/10",
+          text: "Stop writing \"Supercharge your workflow with AI\" on your homepage.\n\nTell me the exact 45-minute chore you eliminate before 9 AM."
+        },
+        V4: {
+          score: "9.2/10",
+          text: "Great design taste in 2026 isn't adding more motion.\n\nIt's removing 60% of the clutter so the primary action feels inevitable."
+        }
+      }
+    },
+    {
+      slot: "Slot 2",
+      activeVariant: "V1",
+      topPick: false,
+      variants: {
+        V1: {
+          score: "9.3/10",
+          text: "The best UI components never announce themselves.\n\nYou click once, the state updates in 16ms, and your brain stays completely inside the work.\n\nSpeed is an aesthetic."
+        },
+        V2: {
+          score: "9.0/10",
+          text: "Why Linear-style interfaces feel so calm:\n\n• 1px hairlines instead of heavy drop shadows\n• Monospace numbers for instant scanning\n• Zero decorative badges competing for attention"
+        },
+        V3: {
+          score: "8.8/10",
+          text: "Every great designer has a folder called \"v2_rejected_final\" with cleaner layouts than what actually shipped."
+        },
+        V4: {
+          score: "9.1/10",
+          text: "Before adding a new feature to your dashboard, ask: what can we delete so the core screen breathes again?"
+        }
+      }
+    }
+  ];
+
+  const UI_BOARD_CARDS = [
+    {
+      id: "dash",
+      title: "Dark SaaS Dashboard",
+      captions: [
+        "1px hairlines + warm amber highlights keep dense metrics readable at a glance.",
+        "Designing for speed: high-contrast KPI cards with zero decorative noise.",
+        "How I structure dark editorial dashboards so primary numbers pop in 0.5s."
+      ],
+      renderMockup: () => `
+        <div class="zg-ui-mockup">
+          <div class="mock-dash-top">
+            <div class="mock-dots"><span></span><span></span><span></span></div>
+            <span style="font-family:var(--font-mono);font-size:9px;color:#4ADE80;">+24.8% MRR</span>
+          </div>
+          <div class="mock-kpis">
+            <div class="mock-kpi"><small>ACTIVE SEATS</small><strong>2,840</strong></div>
+            <div class="mock-kpi"><small>RETENTION</small><strong>96.4%</strong></div>
+          </div>
+          <div class="mock-bars">
+            <i style="height:40%"></i>
+            <i style="height:58%"></i>
+            <i style="height:48%"></i>
+            <i style="height:75%"></i>
+            <i class="hi" style="height:95%"></i>
+            <i style="height:68%"></i>
+          </div>
+        </div>
+      `
+    },
+    {
+      id: "pricing",
+      title: "Mobile Pricing Sheet",
+      captions: [
+        "Mobile pricing shouldn't require horizontal scrolling. Stack tiers with clear contrast.",
+        "A thumb-friendly bottom sheet pricing layout that converts on iOS Safari.",
+        "Highlighting one recommended tier reduces decision fatigue by half."
+      ],
+      renderMockup: () => `
+        <div class="zg-ui-mockup">
+          <div class="mock-sheet">
+            <div class="mock-sheet-pill"></div>
+            <div class="mock-tier active"><span>Early Bird</span><span style="font-family:var(--font-mono);color:#F59E0B;">$5</span></div>
+            <div class="mock-tier"><span>Creator Pro</span><span style="font-family:var(--font-mono);color:#A1A1AA;">$10</span></div>
+            <div class="mock-sheet-cta">Claim $5 Early Bird</div>
+          </div>
+        </div>
+      `
+    },
+    {
+      id: "palette",
+      title: "Color Palette Strip",
+      captions: [
+        "My go-to dark editorial palette: #09090B obsidian base paired with #F59E0B amber.",
+        "Four tokens that carry an entire SaaS design system without muddy grays.",
+        "Save this swatch strip for your next dark-mode interface build."
+      ],
+      renderMockup: () => `
+        <div class="zg-ui-mockup">
+          <div class="mock-swatches">
+            <div class="mock-swatch" style="background:#09090B;color:#A1A1AA;">#09090B</div>
+            <div class="mock-swatch" style="background:#18181B;color:#FAFAFA;">#18181B</div>
+            <div class="mock-swatch" style="background:#F59E0B;color:#09090B;font-weight:700;">#F59E0B</div>
+            <div class="mock-swatch" style="background:#22C55E;color:#09090B;font-weight:700;">#22C55E</div>
+          </div>
+        </div>
+      `
+    }
+  ];
+
+  const INSPIRATION_CARDS = [
+    {
+      handle: "@hridoyreh",
+      quotes: "1,018 quotes",
+      text: "📂 SaaS Roadmap\n┣ 📂 Idea & Discovery\n┣ 📂 Landing Page Validation\n┗ 📂 Distribution Engine",
+      why: "ASCII folder checklists trigger reflexive bookmarks and quote-tweet additions from builders."
+    },
+    {
+      handle: "@elvin_not_11",
+      quotes: "642 quotes",
+      text: "It's wild that you can traverse 20 years of UI design history in 3 clicks inside legacy settings screens.",
+      why: "Deadpan 1-sentence UI observation invites designers to quote with their own screenshots."
+    },
+    {
+      handle: "@amananimates",
+      quotes: "419 quotes",
+      text: "AI made shipping UI 10x faster, which accidentally made real visual taste 10x more valuable.",
+      why: "Validates craft-focused builders and sparks high-signal debate in the quote-tweets."
+    }
+  ];
+
+  let activePreviewTab = "drafts";
+  let focusedCardIdx = 0;
+  let openCaptionCardId = null;
+  const previewContent = document.getElementById("previewContent");
+  const previewTopScore = document.getElementById("previewTopScore");
+
+  // Restore saved variant & Top Pick selections ("viraltray-preview-state")
+  function loadPreviewState() {
+    try {
+      const raw = localStorage.getItem("viraltray-preview-state");
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (Array.isArray(saved)) {
+        saved.forEach((item, idx) => {
+          if (DRAFT_CARDS[idx] && item) {
+            if (item.activeVariant && DRAFT_CARDS[idx].variants[item.activeVariant]) {
+              DRAFT_CARDS[idx].activeVariant = item.activeVariant;
+            }
+            if (typeof item.topPick === "boolean") {
+              DRAFT_CARDS[idx].topPick = item.topPick;
+            }
+          }
+        });
+      }
+    } catch (e) {}
+  }
+
+  function savePreviewState() {
+    try {
+      const payload = DRAFT_CARDS.map(c => ({
+        activeVariant: c.activeVariant,
+        topPick: c.topPick
+      }));
+      localStorage.setItem("viraltray-preview-state", JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  loadPreviewState();
+
+  function renderPreview() {
+    previewContent.setAttribute("aria-labelledby", "tab-" + activePreviewTab);
+
+    if (activePreviewTab === "drafts") {
+      const activeCard = DRAFT_CARDS[focusedCardIdx] || DRAFT_CARDS[0];
+      const leadScore = activeCard.variants[activeCard.activeVariant].score;
+      previewTopScore.textContent = activeCard.slot + " · " + leadScore;
+
+      previewContent.innerHTML = `
+        <div class="zg-drafts-grid">
+          ${DRAFT_CARDS.map((card, idx) => {
+            const current = card.variants[card.activeVariant];
+            const xIntentUrl = "https://x.com/intent/post?text=" + encodeURIComponent(current.text);
+            return `
+              <article class="zg-draft-card ${card.topPick ? "is-top-pick" : ""}" data-card-idx="${idx}">
+                <div>
+                  <div class="zg-draft-head">
+                    <div class="zg-draft-meta-left">
+                      <span class="zg-slot-pill">${card.slot}</span>
+                      <div class="zg-variant-pills" role="group" aria-label="Variants for ${card.slot}">
+                        ${["V1", "V2", "V3", "V4"].map(v => `
+                          <button type="button" class="zg-vpill ${card.activeVariant === v ? "active" : ""}" data-variant="${v}" data-card="${idx}" aria-pressed="${card.activeVariant === v}">
+                            ${v}
+                          </button>
+                        `).join("")}
+                      </div>
+                    </div>
+                    <span class="zg-card-score">${current.score}</span>
+                  </div>
+                  <p class="zg-draft-copy" style="margin-top:14px;">${escapeHtml(current.text)}</p>
+                </div>
+
+                <div class="zg-draft-foot">
+                  <button type="button" class="zg-pick-btn" aria-pressed="${card.topPick}" data-pick="${idx}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="${card.topPick ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    <span>Top Pick</span>
+                  </button>
+
+                  <div class="zg-draft-actions">
+                    <a href="${xIntentUrl}" target="_blank" rel="noopener noreferrer" class="zg-post-x-btn">
+                      <span>Post on X</span>
+                    </a>
+                    <button type="button" class="zg-copy-btn" data-copy="${idx}">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                      </svg>
+                      <span>Copy</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      // Bind V1-V4 pills
+      previewContent.querySelectorAll("[data-variant]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cIdx = Number(btn.getAttribute("data-card"));
+          const vKey = btn.getAttribute("data-variant");
+          focusedCardIdx = cIdx;
+          DRAFT_CARDS[cIdx].activeVariant = vKey;
+          savePreviewState();
+          renderPreview();
+        });
+      });
+
+      // Bind Top Pick star toggle
+      previewContent.querySelectorAll("[data-pick]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cIdx = Number(btn.getAttribute("data-pick"));
+          focusedCardIdx = cIdx;
+          DRAFT_CARDS[cIdx].topPick = !DRAFT_CARDS[cIdx].topPick;
+          savePreviewState();
+          renderPreview();
+        });
+      });
+
+      // Bind Copy button ("Copied ✓" for 1.5s)
+      previewContent.querySelectorAll("[data-copy]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cIdx = Number(btn.getAttribute("data-copy"));
+          focusedCardIdx = cIdx;
+          const card = DRAFT_CARDS[cIdx];
+          const text = card.variants[card.activeVariant].text;
+          copyToClipboard(text, () => {
+            btn.classList.add("copied");
+            btn.innerHTML = `<span>Copied ✓</span>`;
+            setTimeout(() => {
+              if (document.body.contains(btn)) {
+                btn.classList.remove("copied");
+                btn.innerHTML = `
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  <span>Copy</span>
+                `;
+              }
+            }, 1500);
+          });
+        });
+      });
+
+    } else if (activePreviewTab === "uiboard") {
+      previewTopScore.textContent = "Score 9.4/10";
+      previewContent.innerHTML = `
+        <div class="zg-uiboard-grid">
+          ${UI_BOARD_CARDS.map(item => `
+            <article class="zg-ui-card">
+              ${item.renderMockup()}
+              <h3 class="zg-ui-title">${escapeHtml(item.title)}</h3>
+              <div class="zg-ui-pills">
+                <button type="button" class="zg-ui-pill-btn" data-dl-png="${item.id}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                  </svg>
+                  <span>Download PNG</span>
+                </button>
+                <button type="button" class="zg-ui-pill-btn" data-toggle-cap="${item.id}">
+                  <span>3 short captions</span>
+                </button>
+              </div>
+              ${openCaptionCardId === item.id ? `
+                <div class="zg-ui-captions-drawer">
+                  ${item.captions.map((cap, ci) => `
+                    <div class="zg-ui-cap-item">
+                      <span>${escapeHtml(cap)}</span>
+                      <button type="button" class="zg-vpill" data-copy-cap="${item.id}:${ci}">Copy</button>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </article>
+          `).join("")}
+        </div>
+      `;
+
+      previewContent.querySelectorAll("[data-toggle-cap]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-toggle-cap");
+          openCaptionCardId = openCaptionCardId === id ? null : id;
+          renderPreview();
+        });
+      });
+
+      previewContent.querySelectorAll("[data-copy-cap]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [id, idxStr] = btn.getAttribute("data-copy-cap").split(":");
+          const found = UI_BOARD_CARDS.find(x => x.id === id);
+          if (!found) return;
+          copyToClipboard(found.captions[Number(idxStr)], () => {
+            btn.textContent = "Copied ✓";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+          });
+        });
+      });
+
+      previewContent.querySelectorAll("[data-dl-png]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-dl-png");
+          const found = UI_BOARD_CARDS.find(x => x.id === id);
+          if (!found) return;
+          exportMiniCardPng(found.title, id);
+          const span = btn.querySelector("span");
+          if (span) {
+            span.textContent = "Saved PNG ✓";
+            setTimeout(() => { span.textContent = "Download PNG"; }, 1500);
+          }
+        });
+      });
+
+    } else {
+      previewTopScore.textContent = "Radar · Top 3";
+      previewContent.innerHTML = `
+        <div class="zg-insp-grid">
+          ${INSPIRATION_CARDS.map((item, i) => `
+            <article class="zg-insp-card">
+              <div>
+                <div class="zg-insp-top">
+                  <span class="zg-insp-handle">${escapeHtml(item.handle)}</span>
+                  <span class="zg-quote-badge">${escapeHtml(item.quotes)}</span>
+                </div>
+                <p class="zg-insp-text" style="margin-top:12px;white-space:pre-line;">${escapeHtml(item.text)}</p>
+              </div>
+              <div>
+                <div class="zg-insp-why">
+                  <strong>Why it worked:</strong> ${escapeHtml(item.why)}
+                </div>
+                <div class="zg-insp-foot">
+                  <button type="button" class="zg-ui-pill-btn" data-copy-insp="${i}">
+                    <span>Copy example</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      `;
+
+      previewContent.querySelectorAll("[data-copy-insp]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-copy-insp"));
+          const item = INSPIRATION_CARDS[idx];
+          if (!item) return;
+          copyToClipboard(item.text, () => {
+            const span = btn.querySelector("span");
+            if (span) {
+              span.textContent = "Copied ✓";
+              setTimeout(() => { span.textContent = "Copy example"; }, 1500);
+            }
+          });
+        });
+      });
+    }
+  }
+
+  function exportMiniCardPng(title, slug) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 675;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.fillStyle = "#09090B";
+    ctx.fillRect(0, 0, 1200, 675);
+    ctx.strokeStyle = "#27272A";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(36, 36, 1128, 603);
+    ctx.fillStyle = "#F59E0B";
+    ctx.fillRect(72, 76, 32, 32);
+    ctx.fillStyle = "#FAFAFA";
+    ctx.font = "600 24px Inter, sans-serif";
+    ctx.fillText("ViralTray UI Board", 118, 100);
+    ctx.font = "700 44px Inter, sans-serif";
+    ctx.fillText(title, 72, 185);
+    ctx.fillStyle = "#A1A1AA";
+    ctx.font = "400 21px Inter, sans-serif";
+    ctx.fillText("Exported from ViralTray · X-safe 16:9 showcase frame", 72, 224);
+
+    if (slug === "dash") {
+      const heights = [110, 155, 130, 205, 265, 185];
+      heights.forEach((hVal, i) => {
+        ctx.fillStyle = i === 4 ? "#F59E0B" : "#27272A";
+        ctx.fillRect(72 + i * 175, 575 - hVal, 135, hVal);
+      });
+    } else if (slug === "pricing") {
+      ctx.fillStyle = "#18181B";
+      ctx.strokeStyle = "#F59E0B";
+      ctx.lineWidth = 3;
+      ctx.fillRect(72, 275, 490, 285);
+      ctx.strokeRect(72, 275, 490, 285);
+      ctx.fillStyle = "#F59E0B";
+      ctx.font = "700 32px Inter, sans-serif";
+      ctx.fillText("Early Bird · $5/mo", 104, 340);
+      ctx.fillStyle = "#18181B";
+      ctx.strokeStyle = "#27272A";
+      ctx.fillRect(598, 275, 490, 285);
+      ctx.strokeRect(598, 275, 490, 285);
+      ctx.fillStyle = "#FAFAFA";
+      ctx.fillText("Creator Pro · $10/mo", 630, 340);
+    } else {
+      const swatches = ["#09090B", "#18181B", "#F59E0B", "#22C55E"];
+      swatches.forEach((hex, i) => {
+        ctx.fillStyle = hex;
+        ctx.fillRect(72 + i * 268, 275, 244, 290);
+        ctx.strokeStyle = "#27272A";
+        ctx.strokeRect(72 + i * 268, 275, 244, 290);
+        ctx.fillStyle = i >= 2 ? "#09090B" : "#FAFAFA";
+        ctx.font = "600 22px monospace";
+        ctx.fillText(hex, 96 + i * 268, 535);
+      });
+    }
+
+    const link = document.createElement("a");
+    link.download = "viraltray-" + slug + ".png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  const previewTabs = Array.from(document.querySelectorAll(".zg-ptab"));
+  previewTabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => {
+      activePreviewTab = tab.getAttribute("data-tab");
+      previewTabs.forEach(t => {
+        t.setAttribute("aria-selected", String(t === tab));
+      });
+      renderPreview();
+    });
+
+    tab.addEventListener("keydown", e => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const dir = e.key === "ArrowRight" ? 1 : -1;
+      const nextTab = previewTabs[(index + dir + previewTabs.length) % previewTabs.length];
+      nextTab.focus();
+      nextTab.click();
+    });
+  });
+
+  renderPreview();
+
+  // 3. FAQ Accordion
+  document.querySelectorAll("#faqAccordion .zg-faq-trigger").forEach(trigger => {
+    trigger.addEventListener("click", () => {
+      const item = trigger.closest(".zg-faq-item");
+      const isOpen = item.classList.contains("open");
+      document.querySelectorAll("#faqAccordion .zg-faq-item").forEach(el => {
+        el.classList.remove("open");
+        el.querySelector(".zg-faq-trigger").setAttribute("aria-expanded", "false");
+      });
+      if (!isOpen) {
+        item.classList.add("open");
+        trigger.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

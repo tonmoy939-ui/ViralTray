@@ -1,0 +1,4421 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViralTray — Daily Creator Workspace</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F59E0B'/%3E%3Crect x='5.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='5.5' y='13.5' width='5' height='5' rx='1' fill='%23090B'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   1. DESIGN TOKENS & THEME SYSTEM (MATCHES INDEX.HTML & LOGIN.HTML)
+   ========================================================================== */
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --accent: #F59E0B;
+  --accent-hover: #D97706;
+  --accent-ink: #09090B;
+  --accent-soft: rgba(245, 158, 11, 0.12);
+
+  --success: #22C55E;
+  --success-bg: rgba(34, 197, 94, 0.12);
+  --success-text: #4ADE80;
+
+  --card-brightness: 1;
+  --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-theme="dark"] {
+  --bg: #09090B;
+  --surface: #111114;
+  --elevated: #18181B;
+  --border: #27272A;
+  --border-hover: #3F3F46;
+  --text: #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --float-shadow: 0 18px 48px rgba(0, 0, 0, 0.58);
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --elevated: #F4F4F5;
+  --border: #E4E4E7;
+  --border-hover: #D4D4D8;
+  --text: #09090B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --success-text: #16A34A;
+  --card-shadow: 0 2px 10px rgba(9, 9, 11, 0.05);
+  --float-shadow: 0 18px 44px rgba(9, 9, 11, 0.12);
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   2. BASE RESET & ACCESSIBILITY
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+button, input, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.vt-calibrated-card {
+  filter: brightness(var(--card-brightness));
+}
+
+/* ==========================================================================
+   3. FLOATING TOP CONTROLS & SLIDE-OVER LEFT NAVIGATION DRAWER
+   ========================================================================== */
+.vt-floating-left {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 90;
+}
+
+.vt-floating-right {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vt-menu-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-shadow: var(--card-shadow);
+  transition: border-color var(--transition), background-color var(--transition), transform 120ms ease;
+}
+
+.vt-menu-btn:hover {
+  border-color: var(--border-hover);
+  background: var(--elevated);
+}
+
+.vt-menu-btn:active {
+  transform: scale(0.97);
+}
+
+.vt-top-profile-pill {
+  height: 40px;
+  padding: 0 13px 0 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--card-shadow);
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.vt-top-profile-pill:hover {
+  border-color: var(--accent);
+  background: var(--elevated);
+}
+
+.vt-avatar-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vt-theme-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-shadow: var(--card-shadow);
+  transition: border-color var(--transition), color var(--transition), background-color var(--transition);
+}
+
+.vt-theme-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+  background: var(--elevated);
+}
+
+/* Backdrop & Left Slide-Over Drawer (280px) */
+.vt-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease, visibility 200ms ease;
+}
+
+.vt-drawer-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.vt-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 150;
+  width: 280px;
+  max-width: 86vw;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--float-shadow);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color var(--transition);
+}
+
+.vt-drawer.open {
+  transform: translateX(0);
+}
+
+.vt-drawer-head {
+  height: 64px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.vt-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.vt-drawer-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text-secondary);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.vt-drawer-close:hover {
+  color: var(--text);
+  border-color: var(--border-hover);
+}
+
+.vt-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.vt-drawer-sec-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 0 0 8px 6px;
+}
+
+.vt-drawer-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vt-drawer-tab-btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.vt-drawer-tab-btn:hover {
+  background: var(--elevated);
+  color: var(--text);
+}
+
+.vt-drawer-tab-btn.active {
+  background: rgba(245, 158, 11, 0.12);
+  color: #F59E0B;
+  font-weight: 600;
+}
+
+.vt-drawer-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--elevated);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.vt-drawer-tab-btn.active .vt-drawer-count {
+  color: #F59E0B;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.vt-date-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.vt-date-btn {
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: center;
+  transition: all var(--transition);
+}
+
+.vt-date-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.vt-date-btn.active {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #F59E0B;
+  font-weight: 600;
+}
+
+.vt-appearance-box {
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vt-theme-switch-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.vt-theme-opt {
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.vt-theme-opt.active {
+  background: var(--elevated);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.vt-slider-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vt-slider-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.vt-slider-label span:last-child {
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+.vt-range {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.vt-drawer-profile-card {
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vt-drawer-handle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vt-drawer-handle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.vt-plan-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.vt-pill-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.vt-mini-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.vt-drawer-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.vt-drawer-link-btn {
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.vt-drawer-link-btn:hover {
+  border-color: var(--border-hover);
+  background: var(--bg);
+}
+
+/* ==========================================================================
+   4. CENTERED MINIMAL HEADER, TIP BAR & HORIZONTAL TAB BAR
+   ========================================================================== */
+.vt-workspace-wrap {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 74px 20px 84px;
+  transition: max-width var(--transition);
+}
+
+.vt-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.vt-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.vt-brand-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.vt-batch-badge {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+/* Tip of the Day Bar */
+.vt-tip-bar {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  box-shadow: var(--card-shadow);
+}
+
+.vt-tip-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vt-tip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #F59E0B;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+  flex-shrink: 0;
+}
+
+.vt-tip-text {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.vt-tip-text strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.vt-tip-refresh {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+  transition: color var(--transition), border-color var(--transition), transform 180ms ease;
+}
+
+.vt-tip-refresh:hover {
+  color: var(--accent);
+  border-color: var(--border-hover);
+}
+
+/* Horizontal Tab Bar */
+.vt-tab-bar-wrap {
+  width: 100%;
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.vt-tab-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.vt-tab-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.vt-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.vt-tab-btn:hover {
+  color: var(--text);
+}
+
+.vt-tab-btn[aria-selected="true"] {
+  background: var(--elevated);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.vt-tab-pill-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.vt-tab-btn[aria-selected="true"] .vt-tab-pill-num {
+  color: var(--accent);
+  border-color: rgba(245, 158, 11, 0.38);
+}
+
+/* ==========================================================================
+   5. SHARED TOOLBARS, BUTTONS & TAB 1 — POST DRAFTS
+   ========================================================================== */
+.vt-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.vt-search-input {
+  flex: 1;
+  min-width: 210px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.vt-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.vt-search-input:focus {
+  border-color: var(--accent);
+}
+
+.vt-filter-toggle {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all var(--transition);
+}
+
+.vt-filter-toggle:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.vt-filter-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: var(--accent);
+}
+
+.vt-drafts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vt-draft-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--card-shadow);
+  transition: border-color var(--transition);
+}
+
+.vt-draft-card:hover {
+  border-color: var(--border-hover);
+}
+
+.vt-draft-card.starred {
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.vt-card-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.vt-meta-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vt-slot-tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.vt-format-tag {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.vt-score-pill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.vt-star-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.vt-star-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.vt-star-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: var(--accent);
+}
+
+/* Quoted Source Mini-Box */
+.vt-quote-source {
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 10px 13px;
+  margin-bottom: 14px;
+}
+
+.vt-quote-source-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.vt-quote-handle {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.vt-quote-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.vt-quote-snippet {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+/* Variant Switcher Pills */
+.vt-variant-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.vt-variant-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.vt-vpill {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text-secondary);
+  transition: all var(--transition);
+}
+
+.vt-vpill:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.vt-vpill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.vt-angle-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.vt-draft-editor {
+  width: 100%;
+  min-height: 104px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.55;
+  resize: vertical;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.vt-draft-editor:focus {
+  border-color: var(--accent);
+}
+
+.vt-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.vt-char-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.vt-char-count.over-limit {
+  color: #EF4444;
+  font-weight: 600;
+}
+
+.vt-footer-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vt-btn-outline {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.vt-btn-outline:hover {
+  border-color: var(--border-hover);
+  background: var(--bg);
+}
+
+.vt-btn-amber-sm {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color var(--transition), transform 120ms ease;
+}
+
+.vt-btn-amber-sm:hover {
+  background: var(--accent-hover);
+}
+
+.vt-btn-amber-sm:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================================================
+   6. TAB 2 — UI SHOWCASES & BESPOKE CSS/SVG MOCKUPS
+   ========================================================================== */
+.vt-zoom-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.vt-ui-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.vt-ui-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--card-shadow);
+  transition: border-color var(--transition);
+}
+
+.vt-ui-card:hover {
+  border-color: var(--border-hover);
+}
+
+.vt-ui-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vt-ui-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.vt-slide-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vt-slide-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text-secondary);
+  transition: all var(--transition);
+}
+
+.vt-slide-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* Pure CSS/SVG UI Mockup Frame */
+.vt-mockup-stage {
+  width: 100%;
+  border-radius: 12px;
+  background: #09090B;
+  border: 1px solid #27272A;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  color: #FAFAFA;
+}
+
+.mk-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mk-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.mk-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3F3F46;
+}
+
+.mk-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #18181B;
+  border: 1px solid #27272A;
+  color: #A1A1AA;
+}
+
+.mk-tag.amber {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #F59E0B;
+}
+
+.mk-tag.green {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.35);
+  color: #4ADE80;
+}
+
+.mk-panel {
+  background: #111114;
+  border: 1px solid #27272A;
+  border-radius: 9px;
+  padding: 9px 10px;
+}
+
+.mk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #18181B;
+  border: 1px solid #27272A;
+  font-size: 11px;
+  color: #FAFAFA;
+}
+
+.mk-row.hl {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.mk-mono {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #71717A;
+}
+
+.vt-ui-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vt-info-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: all var(--transition);
+}
+
+.vt-info-btn:hover {
+  border-color: var(--border-hover);
+}
+
+.vt-info-btn[aria-expanded="true"] {
+  background: var(--accent-soft);
+  border-color: rgba(245, 158, 11, 0.5);
+  color: var(--accent);
+}
+
+.vt-info-drawer {
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vt-info-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.vt-caption-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vt-caption-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.vt-prompt-box {
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 11px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   7. TAB 3 — REPLY TARGETS
+   ========================================================================== */
+.vt-reply-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.vt-reply-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--card-shadow);
+  transition: opacity var(--transition), border-color var(--transition);
+}
+
+.vt-reply-card.is-replied {
+  opacity: 0.56;
+}
+
+.vt-radar-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  color: #F59E0B;
+}
+
+.vt-target-post {
+  margin: 10px 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.vt-reply-draft-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.vt-btn-replied[aria-pressed="true"] {
+  background: var(--success-bg);
+  border-color: rgba(34, 197, 94, 0.4);
+  color: var(--success-text);
+}
+
+/* ==========================================================================
+   8. TAB 4 — INFINITE 2D FIGMA-STYLE CANVAS BOARD
+   ========================================================================== */
+.vt-workspace-wrap.is-canvas-mode {
+  max-width: 1240px;
+  padding-bottom: 24px;
+}
+
+.vt-canvas-stage {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 180px);
+  min-height: 540px;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  background-size: 24px 24px;
+  background-position: 0px 0px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  box-shadow: var(--card-shadow);
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+html[data-theme="dark"] .vt-canvas-stage {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+}
+
+html[data-theme="light"] .vt-canvas-stage {
+  background-image: radial-gradient(circle, rgba(9, 9, 11, 0.12) 1px, transparent 1px);
+}
+
+.vt-canvas-stage.is-grabbing {
+  cursor: grabbing;
+}
+
+.vt-canvas-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* Artboard Slot Group placed in 2D World Coordinates */
+.vt-board-group {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vt-board-slot-header {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  padding: 5px 10px;
+  margin-left: -6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: color var(--transition), background-color var(--transition), border-color var(--transition);
+}
+
+.vt-board-slot-header:hover {
+  color: #F59E0B;
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.vt-board-slot-header.all-selected {
+  color: #F59E0B;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.vt-board-slot-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  flex-shrink: 0;
+}
+
+.vt-board-slot-header.all-selected .vt-board-slot-dot {
+  background: #F59E0B;
+  border-color: #F59E0B;
+}
+
+.vt-board-slides-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+/* Individual Artboard Slide Frame */
+.vt-board-slide {
+  position: relative;
+  width: 300px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.vt-board-slide:hover {
+  border-color: var(--border-hover);
+}
+
+.vt-board-slide.selected {
+  border: 2px solid #F59E0B;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18), var(--card-shadow);
+}
+
+.vt-board-check {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 4;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(9, 9, 11, 0.78);
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  transition: all var(--transition);
+}
+
+.vt-board-slide.selected .vt-board-check {
+  background: #F59E0B;
+  border-color: #F59E0B;
+  color: #09090B;
+}
+
+.vt-board-slide-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.vt-board-slide-meta strong {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.vt-board-slide-meta span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Floating Bottom-Left Zoom Toolbar */
+.vt-canvas-zoom-bar {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--card-shadow);
+}
+
+.vt-zoom-btn {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.vt-zoom-btn:hover {
+  background: var(--elevated);
+  color: var(--text);
+}
+
+.vt-zoom-pct {
+  min-width: 44px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.vt-zoom-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  margin: 0 3px;
+}
+
+/* Floating Bulk Selection Pill (Bottom Center of Canvas) */
+.vt-canvas-bulk-pill {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateY(130%);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--elevated);
+  border: 1px solid #F59E0B;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease, visibility 180ms ease;
+}
+
+.vt-canvas-bulk-pill.visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.vt-bulk-count {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  padding-left: 4px;
+}
+
+.vt-pill-btn-amber {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 0;
+  background: #F59E0B;
+  color: #09090B;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition), transform 120ms ease;
+}
+
+.vt-pill-btn-amber:hover {
+  background: var(--accent-hover);
+}
+
+.vt-pill-btn-amber:active {
+  transform: scale(0.97);
+}
+
+.vt-pill-btn-ghost {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.vt-pill-btn-ghost:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+/* Floating Slide Inspector (Bottom-Right on Desktop, Bottom Sheet on Mobile) */
+.vt-canvas-inspector {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  z-index: 24;
+  width: 284px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--float-shadow);
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vt-canvas-inspector.open {
+  display: flex;
+}
+
+.vt-inspector-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vt-inspector-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.vt-inspector-sub {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.vt-inspector-close {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.vt-inspector-close:hover {
+  color: var(--text);
+  border-color: var(--border-hover);
+}
+
+.vt-inspector-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* ==========================================================================
+   9. TOAST NOTIFICATION
+   ========================================================================== */
+.vt-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 250;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--elevated);
+  border: 1px solid var(--border-hover);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--float-shadow);
+  transform: translateY(16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.vt-toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.vt-toast-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+/* ==========================================================================
+   10. RESPONSIVE MOBILE ADJUSTMENTS (375PX SAFE)
+   ========================================================================== */
+@media (max-width: 767px) {
+  .vt-workspace-wrap {
+    padding: 68px 14px 96px;
+  }
+
+  .vt-ui-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vt-canvas-stage {
+    height: calc(100vh - 205px);
+    min-height: 540px;
+  }
+
+  .vt-canvas-zoom-bar {
+    top: 12px;
+    left: 12px;
+    bottom: auto;
+  }
+
+  .vt-canvas-inspector {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+
+  .vt-canvas-bulk-pill {
+    bottom: 12px;
+    padding: 7px 12px;
+    gap: 8px;
+  }
+
+  .vt-canvas-stage.has-inspector .vt-canvas-bulk-pill.visible {
+    transform: translateX(-50%) translateY(-148px);
+  }
+
+  .vt-toast {
+    right: 12px;
+    left: 12px;
+    bottom: 84px;
+    justify-content: center;
+  }
+}
+</style>
+</head>
+<body>
+
+  <!-- ==================== FLOATING TOP CONTROLS ==================== -->
+  <div class="vt-floating-left">
+    <button
+      type="button"
+      class="vt-menu-btn"
+      id="drawerOpenBtn"
+      aria-label="Open workspace navigation"
+      aria-expanded="false"
+      aria-controls="vtNavDrawer"
+      title="Open workspace menu"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 7h16M4 12h16M4 17h16"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="vt-floating-right">
+    <button
+      type="button"
+      class="vt-top-profile-pill"
+      id="topProfilePill"
+      aria-label="Open profile and workspace drawer"
+      title="Workspace settings & profile"
+    >
+      <span class="vt-avatar-dot" id="topAvatarLetter">Z</span>
+      <span id="topHandleLabel">@zimgrids</span>
+    </button>
+
+    <button
+      type="button"
+      class="vt-theme-btn"
+      id="topThemeToggle"
+      aria-label="Toggle color theme"
+      title="Toggle Dark / Light theme"
+    >
+      <svg id="sunIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+      </svg>
+      <svg id="moonIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ==================== SLIDE-OVER LEFT NAVIGATION DRAWER ==================== -->
+  <div class="vt-drawer-backdrop" id="drawerBackdrop"></div>
+
+  <aside
+    class="vt-drawer"
+    id="vtNavDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="ViralTray Workspace Drawer"
+    aria-hidden="true"
+  >
+    <div class="vt-drawer-head">
+      <a href="index.html" class="vt-brand-lockup" aria-label="ViralTray Home">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#F59E0B"/>
+          <rect x="5.5" y="5.5" width="5" height="5" rx="1" fill="#09090B"/>
+          <rect x="13.5" y="5.5" width="5" height="5" rx="1" fill="#09090B"/>
+          <rect x="5.5" y="13.5" width="5" height="5" rx="1" fill="#09090B"/>
+          <rect x="13.5" y="13.5" width="5" height="5" rx="1" fill="#09090B"/>
+        </svg>
+        <span style="font-size:16px;letter-spacing:-0.02em;">ViralTray</span>
+      </a>
+      <button type="button" class="vt-drawer-close" id="drawerCloseBtn" aria-label="Close navigation drawer">×</button>
+    </div>
+
+    <div class="vt-drawer-body">
+      <!-- Section 1: Workspace Tabs -->
+      <div>
+        <div class="vt-drawer-sec-title">Workspace</div>
+        <div class="vt-drawer-nav-list" id="drawerTabList">
+          <button type="button" class="vt-drawer-tab-btn active" data-drawer-tab="drafts">
+            <span>Post Drafts</span>
+            <span class="vt-drawer-count">6</span>
+          </button>
+          <button type="button" class="vt-drawer-tab-btn" data-drawer-tab="showcases">
+            <span>UI Showcases</span>
+            <span class="vt-drawer-count">6</span>
+          </button>
+          <button type="button" class="vt-drawer-tab-btn" data-drawer-tab="replies">
+            <span>Reply Targets</span>
+            <span class="vt-drawer-count">6</span>
+          </button>
+          <button type="button" class="vt-drawer-tab-btn" data-drawer-tab="canvas">
+            <span>Canvas</span>
+            <span class="vt-drawer-count" id="drawerCanvasCount">10</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Section 2: Dates -->
+      <div>
+        <div class="vt-drawer-sec-title">Dates</div>
+        <div class="vt-date-grid" id="drawerDateGrid">
+          <button type="button" class="vt-date-btn active" data-date="Today (Dec 28)">Today (Dec 28)</button>
+          <button type="button" class="vt-date-btn" data-date="Dec 27">Dec 27</button>
+          <button type="button" class="vt-date-btn" data-date="Dec 26">Dec 26</button>
+          <button type="button" class="vt-date-btn" data-date="All Dates">All Dates</button>
+        </div>
+      </div>
+
+      <!-- Section 3: Appearance -->
+      <div>
+        <div class="vt-drawer-sec-title">Appearance</div>
+        <div class="vt-appearance-box">
+          <div class="vt-theme-switch-row" role="group" aria-label="Color theme">
+            <button type="button" class="vt-theme-opt active" data-set-theme="dark">Dark</button>
+            <button type="button" class="vt-theme-opt" data-set-theme="light">Light</button>
+          </div>
+
+          <div class="vt-slider-block">
+            <label class="vt-slider-label" for="brightnessSlider">
+              <span>Card Brightness</span>
+              <span id="brightnessValue">100%</span>
+            </label>
+            <input
+              type="range"
+              id="brightnessSlider"
+              class="vt-range"
+              min="85"
+              max="115"
+              step="1"
+              value="100"
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Your Profile -->
+      <div>
+        <div class="vt-drawer-sec-title">Your Profile</div>
+        <div class="vt-drawer-profile-card">
+          <div class="vt-drawer-handle-row">
+            <span class="vt-drawer-handle" id="drawerHandle">@zimgrids</span>
+            <span class="vt-plan-tag" id="drawerPlanTag">Early Bird</span>
+          </div>
+          <div class="vt-pill-cluster" id="drawerPlatforms"></div>
+          <div class="vt-pill-cluster" id="drawerNiches"></div>
+          <div class="vt-drawer-links">
+            <a href="login.html" class="vt-drawer-link-btn">Edit Profile</a>
+            <a href="index.html" class="vt-drawer-link-btn">Back to Home</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== CENTERED WORKSPACE CONTAINER ==================== -->
+  <main class="vt-workspace-wrap">
+    <header class="vt-header">
+      <div class="vt-title-row">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#F59E0B"/>
+          <rect x="5.5" y="5.5" width="5" height="5" rx="1" fill="#09090B"/>
+          <rect x="13.5" y="5.5" width="5" height="5" rx="1" fill="#09090B"/>
+          <rect x="5.5" y="13.5" width="5" height="5" rx="1" fill="#09090B"/>
+          <rect x="13.5" y="13.5" width="5" height="5" rx="1" fill="#09090B"/>
+        </svg>
+        <h1 class="vt-brand-title">ViralTray</h1>
+        <span class="vt-batch-badge" id="activeDateBadge">Today (Dec 28)</span>
+      </div>
+
+      <!-- Single-line Tip of the Day Bar -->
+      <div class="vt-tip-bar" role="region" aria-label="Tip of the day">
+        <div class="vt-tip-content">
+          <span class="vt-tip-dot" aria-hidden="true"></span>
+          <p class="vt-tip-text" id="tipOfDayText">
+            <strong>Tip of the day:</strong> Space 3–5 high-signal posts across the day and spend 15 minutes replying early to creators in your radar.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="vt-tip-refresh"
+          id="refreshTipBtn"
+          aria-label="Show next growth tip"
+          title="Next growth tip"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <path d="M21 3v6h-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Subtle Horizontal Tab Bar -->
+      <div class="vt-tab-bar-wrap">
+        <div class="vt-tab-bar" role="tablist" aria-label="Workspace sections">
+          <button type="button" role="tab" id="tab-btn-drafts" class="vt-tab-btn" data-tab="drafts" aria-selected="true" aria-controls="workspacePanel">
+            <span>Post Drafts</span>
+            <span class="vt-tab-pill-num">6</span>
+          </button>
+          <button type="button" role="tab" id="tab-btn-showcases" class="vt-tab-btn" data-tab="showcases" aria-selected="false" aria-controls="workspacePanel">
+            <span>UI Showcases</span>
+            <span class="vt-tab-pill-num">6</span>
+          </button>
+          <button type="button" role="tab" id="tab-btn-replies" class="vt-tab-btn" data-tab="replies" aria-selected="false" aria-controls="workspacePanel">
+            <span>Reply Targets</span>
+            <span class="vt-tab-pill-num">6</span>
+          </button>
+          <button type="button" role="tab" id="tab-btn-canvas" class="vt-tab-btn" data-tab="canvas" aria-selected="false" aria-controls="workspacePanel">
+            <span>Canvas</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Tab Panel -->
+    <section id="workspacePanel" role="tabpanel" aria-labelledby="tab-btn-drafts">
+      <!-- Rendered dynamically by JS -->
+    </section>
+  </main>
+
+  <!-- ==================== BOTTOM-RIGHT TOAST ==================== -->
+  <div class="vt-toast" id="vtToast" role="status" aria-live="polite">
+    <span class="vt-toast-dot" aria-hidden="true"></span>
+    <span id="vtToastMessage">Draft copied</span>
+  </div>
+
+<script>
+/* ==========================================================================
+   VIRALTRAY WORKSPACE APPLICATION — FULL STATE, RENDERERS & PNG EXPORTER
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------------
+     1. CURATED DATA: TIPS, 6 POST DRAFTS, 6 UI SHOWCASES, 6 REPLY TARGETS
+     ------------------------------------------------------------------------ */
+  const GROWTH_TIPS = [
+    "Space 3–5 high-signal posts across the day and spend 15 minutes replying early to creators in your radar.",
+    "Quote-tweet rising posts within their first 45 minutes with a concrete visual breakdown or counter-example.",
+    "Pair every UI showcase image with 3 tight lines: the design problem, the exact fix, and the prompt in replies.",
+    "Edit the opening hook of your draft to under 12 words so mobile readers stop scrolling mid-thumb.",
+    "Star your top 2 drafts each morning so you never lose momentum when publishing windows open.",
+    "Ask one sharp, specific question in replies to peers in your niche—curiosity outperforms generic praise."
+  ];
+
+  const POST_DRAFTS_DATA = [
+    {
+      id: "slot-01",
+      slot: "SLOT 01",
+      format: "Quote-Tweet",
+      dateTag: "Today (Dec 28)",
+      quoteSource: {
+        handle: "@rauno",
+        quotes: "1,280 quotes",
+        snippet: "Micro-interactions should feel physical: instant response on press, gentle settle on release."
+      },
+      variants: {
+        V1: {
+          score: "9.4/10",
+          angle: "Craft & Speed",
+          text: "Most web apps feel sluggish not because of backend latency, but because every click waits 250ms before giving visual feedback.\n\n120ms tactile press states + zero layout shift makes software feel like hardware."
+        },
+        V2: {
+          score: "9.1/10",
+          angle: "3-Rule Checklist",
+          text: "My 3 rules for tactile UI transitions:\n\n1. Never animate layout properties (width/height/top)\n2. Keep micro-interactions under 180ms\n3. Respect prefers-reduced-motion globally\n\nUsers feel the difference immediately."
+        },
+        V3: {
+          score: "8.9/10",
+          angle: "One-Liner Punch",
+          text: "Good motion explains where an element came from. Great motion gets out of the way before you notice it."
+        },
+        V4: {
+          score: "9.2/10",
+          angle: "Contrarian Contrast",
+          text: "Stop adding spring physics to every button.\n\nReserve motion for spatial orientation—drawers, modals, and state changes—so the rest of the screen stays calm."
+        }
+      }
+    },
+    {
+      id: "slot-02",
+      slot: "SLOT 02",
+      format: "Original Post",
+      dateTag: "Today (Dec 28)",
+      quoteSource: null,
+      variants: {
+        V1: {
+          score: "9.5/10",
+          angle: "Landing Page Tear-Down",
+          text: "Most AI tools lose 70% of visitors in the first 5 seconds.\n\nNot because the model is weak—because the hero headline sounds like a press release instead of showing the actual workspace.\n\nShow the real UI above the fold."
+        },
+        V2: {
+          score: "9.2/10",
+          angle: "Actionable Audit",
+          text: "Run this 10-second test on your SaaS homepage:\n\nCover your logo and headline.\nLook only at the product screenshot.\n\nCan a stranger tell what job your product finishes in 3 clicks?"
+        },
+        V3: {
+          score: "9.0/10",
+          angle: "Short Observation",
+          text: "Clarity converts better than gradients.\n\nTell me what chore disappears tomorrow morning if I sign up today."
+        },
+        V4: {
+          score: "9.3/10",
+          angle: "Builder Insight",
+          text: "The highest-converting SaaS pages in 2026 look like quiet editorial tools:\n\n• 1px hairline borders\n• Interactive live previews\n• Zero buzzwords"
+        }
+      }
+    },
+    {
+      id: "slot-03",
+      slot: "SLOT 03",
+      format: "Quote-Tweet",
+      dateTag: "Today (Dec 28)",
+      quoteSource: {
+        handle: "@levelsio",
+        quotes: "940 quotes",
+        snippet: "Ship the core loop in a weekend, talk to 20 users on Monday, delete half the settings by Friday."
+      },
+      variants: {
+        V1: {
+          score: "9.3/10",
+          angle: "Product Scope",
+          text: "Every unused settings toggle is a tax on your best users.\n\nOpinionated defaults + 3 essential controls beat a 40-option preferences panel every time."
+        },
+        V2: {
+          score: "9.0/10",
+          angle: "Indie Lesson",
+          text: "Why solo builders outship 20-person teams:\n\nNo committee meetings to justify deleting a feature nobody clicked in 30 days."
+        },
+        V3: {
+          score: "8.8/10",
+          angle: "Sharp Take",
+          text: "V1 is for discovering what users refuse to live without. V2 is for deleting everything else."
+        },
+        V4: {
+          score: "9.1/10",
+          angle: "Practical Workflow",
+          text: "Before building a new feature this week, ask:\n\nDoes this make the primary daily workflow 2x faster, or just add another tab to maintain?"
+        }
+      }
+    },
+    {
+      id: "slot-04",
+      slot: "SLOT 04",
+      format: "Original Post",
+      dateTag: "Dec 27",
+      quoteSource: null,
+      variants: {
+        V1: {
+          score: "9.2/10",
+          angle: "Dark Mode System",
+          text: "Why pure #000000 dark mode often strains your eyes:\n\n• Zero elevation depth between cards\n• Harsh halation on crisp white text\n\nStepping #09090B → #111114 → #18181B with 1px #27272A borders creates effortless hierarchy."
+        },
+        V2: {
+          score: "8.9/10",
+          angle: "Token Recipe",
+          text: "My go-to 4-token dark UI recipe:\n\nCanvas: #09090B\nSurface: #111114\nBorder: #27272A\nAccent: #F59E0B\n\nClean contrast without visual fatigue."
+        },
+        V3: {
+          score: "8.7/10",
+          angle: "Micro-Tip",
+          text: "In dark interfaces, borders do the work that drop shadows do in light mode. Keep them 1px and subtle."
+        },
+        V4: {
+          score: "9.0/10",
+          angle: "Design Critique",
+          text: "If your dark mode needs neon glow on every card to separate sections, your surface contrast steps are too close together."
+        }
+      }
+    },
+    {
+      id: "slot-05",
+      slot: "SLOT 05",
+      format: "Quote-Tweet",
+      dateTag: "Dec 27",
+      quoteSource: {
+        handle: "@gregisenberg",
+        quotes: "815 quotes",
+        snippet: "Unbundling bloated enterprise workflows into calm, single-purpose daily workspaces is the cleanest SaaS play right now."
+      },
+      variants: {
+        V1: {
+          score: "9.4/10",
+          angle: "Market Thesis",
+          text: "Creators don't want another 14-tab 'all-in-one' AI suite.\n\nThey want a calm 10-minute morning tray that prepares the raw material so they can focus on taste and publishing."
+        },
+        V2: {
+          score: "9.1/10",
+          angle: "Workflow Breakdown",
+          text: "The winning formula for vertical AI tools in 2026:\n\n1. Automate the 45-minute research chore\n2. Present 4 scored options\n3. Keep the human in full control of the final click"
+        },
+        V3: {
+          score: "8.9/10",
+          angle: "Concise Punch",
+          text: "Software that respects your attention span is the ultimate unfair advantage."
+        },
+        V4: {
+          score: "9.0/10",
+          angle: "Product Principle",
+          text: "Auto-posting bots optimize for volume. Calm human-in-the-loop workspaces optimize for reputation."
+        }
+      }
+    },
+    {
+      id: "slot-06",
+      slot: "SLOT 06",
+      format: "Original Post",
+      dateTag: "Dec 26",
+      quoteSource: null,
+      variants: {
+        V1: {
+          score: "9.1/10",
+          angle: "Typography Craft",
+          text: "Three typography details that make any dashboard look 2x more expensive:\n\n1. tabular-nums on every counter & price\n2. Tight -0.03em tracking on headings\n3. Monospace labels for metadata & timestamps"
+        },
+        V2: {
+          score: "8.8/10",
+          angle: "CSS Quick Win",
+          text: "One line of CSS every SaaS builder should add to metrics:\n\nfont-variant-numeric: tabular-nums;\n\nNo more jittering numbers when live counters update."
+        },
+        V3: {
+          score: "8.7/10",
+          angle: "Visual Hierarchy",
+          text: "Before changing fonts, fix your contrast hierarchy: primary text at 98%, secondary at 65%, metadata at 45%."
+        },
+        V4: {
+          score: "9.0/10",
+          angle: "Editorial Polish",
+          text: "Great UI typography isn't about rare typefaces. It's disciplined line-height, predictable scale, and generous breathing room."
+        }
+      }
+    }
+  ];
+
+  const UI_SHOWCASES_DATA = [
+    {
+      id: "ui-01",
+      slotLabel: "Slot 01",
+      title: "Linear-Style Dark Workspace",
+      dateTag: "Today (Dec 28)",
+      captions: [
+        "Designed a keyboard-first dark workspace with 1px hairlines and zero visual clutter.",
+        "Speed is an aesthetic: instant command filtering + crisp status pills in #09090B obsidian.",
+        "Swipe to see both the issue triage view and live sprint velocity heatmap."
+      ],
+      prompt: "Build a Linear-inspired dark mode issue workspace in HTML/CSS with #09090B canvas, #111114 surface cards, 1px #27272A borders, monospace issue IDs (VT-104), amber priority pills, and a keyboard shortcut bar (⌘K).",
+      slides: [
+        {
+          id: "ui-01-s1",
+          label: "Slide 1",
+          subtitle: "Issue Triage & Keyboard Bar",
+          renderHTML: () => `
+            <div class="mk-header">
+              <div class="mk-dots"><span></span><span></span><span></span></div>
+              <span class="mk-tag amber">⌘K Command Ready</span>
+            </div>
+            <div class="mk-panel" style="display:flex;flex-direction:column;gap:5px;">
+              <div class="mk-row hl">
+                <span><strong style="font-family:var(--font-mono);color:#F59E0B;">VT-104</strong> Ship V1–V4 variant scorer</span>
+                <span class="mk-mono">In Progress</span>
+              </div>
+              <div class="mk-row">
+                <span><strong style="font-family:var(--font-mono);color:#A1A1AA;">VT-105</strong> 1200×900 PNG canvas exporter</span>
+                <span class="mk-mono">Review</span>
+              </div>
+              <div class="mk-row">
+                <span><strong style="font-family:var(--font-mono);color:#71717A;">VT-106</strong> Radar creator badge sync</span>
+                <span class="mk-mono">Done</span>
+              </div>
+            </div>
+            <div class="mk-header">
+              <span class="mk-mono">3 active · 16ms render</span>
+              <span class="mk-tag green">99.9% Uptime</span>
+            </div>
+          `,
+          drawCanvas: (ctx) => {
+            drawCardHeader(ctx, "SLOT 01 · SLIDE 1 OF 2", "Linear-Style Dark Workspace", "Issue Triage & Keyboard Command Bar");
+            const rows = [
+              { id: "VT-104", title: "Ship V1–V4 variant scorer", status: "In Progress", hi: true },
+              { id: "VT-105", title: "1200×900 PNG canvas exporter", status: "Review", hi: false },
+              { id: "VT-106", title: "Radar creator badge sync", status: "Done", hi: false },
+              { id: "VT-107", title: "Keyboard shortcut navigation", status: "Queued", hi: false }
+            ];
+            rows.forEach((r, idx) => {
+              const y = 320 + idx * 105;
+              ctx.fillStyle = r.hi ? "rgba(245, 158, 11, 0.12)" : "#111114";
+              roundRect(ctx, 84, y, 1032, 84, 14);
+              ctx.fill();
+              ctx.strokeStyle = r.hi ? "#F59E0B" : "#27272A";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+
+              ctx.fillStyle = r.hi ? "#F59E0B" : "#A1A1AA";
+              ctx.font = "600 22px monospace";
+              ctx.fillText(r.id, 116, y + 50);
+
+              ctx.fillStyle = "#FAFAFA";
+              ctx.font = "500 24px Inter, sans-serif";
+              ctx.fillText(r.title, 235, y + 50);
+
+              ctx.fillStyle = r.hi ? "#F59E0B" : "#71717A";
+              ctx.font = "500 20px monospace";
+              ctx.fillText(r.status, 930, y + 50);
+            });
+          }
+        },
+        {
+          id: "ui-01-s2",
+          label: "Slide 2",
+          subtitle: "Cycle Velocity & Heatmap",
+          renderHTML: () => `
+            <div class="mk-header">
+              <span class="mk-mono">CYCLE 18 VELOCITY</span>
+              <span class="mk-tag green">+34% Shipped</span>
+            </div>
+            <div class="mk-panel" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:10px;">
+              ${[0.2,0.5,0.8,1,0.6,0.9,0.4,0.7,1,0.85,0.3,0.95,1,0.65].map(op => `
+                <div style="height:22px;border-radius:4px;background:${op > 0.75 ? "#F59E0B" : "#27272A"};opacity:${Math.max(0.35, op)};"></div>
+              `).join("")}
+            </div>
+            <div class="mk-header">
+              <span class="mk-mono">42 issues closed this week</span>
+              <span class="mk-tag">Cycle ends Fri</span>
+            </div>
+          `,
+          drawCanvas: (ctx) => {
+            drawCardHeader(ctx, "SLOT 01 · SLIDE 2 OF 2", "Linear-Style Dark Workspace", "Cycle Velocity & Contribution Heatmap");
+            const ops = [0.3,0.6,0.85,1,0.55,0.9,0.4, 0.75,1,0.9,0.35,0.95,1,0.7, 0.5,0.8,1,0.65,0.9,0.45,0.85];
+            for (let i = 0; i < ops.length; i++) {
+              const col = i % 7;
+              const row = Math.floor(i / 7);
+              const x = 84 + col * 149;
+              const y = 330 + row * 125;
+              ctx.fillStyle = ops[i] > 0.75 ? "#F59E0B" : "#18181B";
+              roundRect(ctx, x, y, 132, 102, 14);
+              ctx.fill();
+              ctx.strokeStyle = "#27272A";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            }
+          }
+        }
+      ]
+    },
+    {
+      id: "ui-02",
+      slotLabel: "Slot 02",
+      title: "AI Agent Command Palette",
+      dateTag: "Today (Dec 28)",
+      captions: [
+        "A calm AI command palette that shows exact token cost and latency before you run.",
+        "Stop hiding AI workflows behind chat bubbles—structured actions beat blank prompts.",
+        "2-slide breakdown: Command Router + Live Step Execution Trace."
+      ],
+      prompt: "Design a dark AI Agent Command Palette modal (560px wide) with an amber focus border, instant action shortcuts, model latency pills (140ms), and a step-by-step tool execution trace in JetBrains Mono.",
+      slides: [
+        {
+          id: "ui-02-s1",
+          label: "Slide 1",
+          subtitle: "Multi-Model Context Router",
+          renderHTML: () => `
+            <div class="mk-panel" style="border-color:rgba(245,158,11,0.5);">
+              <div class="mk-header">
+                <span style="font-size:11.5px;color:#FAFAFA;font-weight:500;">&gt; Rewrite draft as punchy quote-tweet...</span>
+                <span class="mk-tag amber">ESC</span>
+              </div>
+            </div>
+            <div class="mk-panel" style="display:flex;flex-direction:column;gap:4px;">
+              <div class="mk-row hl">
+                <span>⚡ Sharp Contrarian Hook</span>
+                <span class="mk-mono">140ms</span>
+              </div>
+              <div class="mk-row">
+                <span>📐 3-Step Tactical List</span>
+                <span class="mk-mono">165ms</span>
+              </div>
+            </div>
+            <div class="mk-header">
+              <span class="mk-mono">Context: 4 sources attached</span>
+              <span class="mk-tag">↵ Run Action</span>
+            </div>
+          `,
+          drawCanvas: (ctx) => {
+            drawCardHeader(ctx, "SLOT 02 · SLIDE 1 OF 2", "AI Agent Command Palette", "Multi-Model Context Router");
+            ctx.fillStyle = "#111114";
+            roundRect(ctx, 84, 320, 1032, 96, 16);
+            ctx.fill();
+            ctx.strokeStyle = "#F59E0B";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = "#FAFAFA";
+            ctx.font = "500 26px Inter, sans-serif";
+            ctx.fillText("> Rewrite draft as punchy quote-tweet...", 116, 378);
+
+            const items = [
+              { label: "Sharp Contrarian Hook", ms: "140ms", active: true },
+              { label: "3-Step Tactical List", ms: "165ms", active: false },
+              { label: "Curious Peer Question", ms: "120ms", active: false }
+            ];
+            items.forEach((it, i) => {
+              const y = 445 + i * 96;
+              ctx.fillStyle = it.active ? "rgba(245, 158, 11, 0.14)" : "#18181B";
+              roundRect(ctx, 84, y, 1032, 78, 12);
+              ctx.fill();
+              ctx.fillStyle = "#FAFAFA";
+              ctx.font = "500 23px Inter, sans-serif";
+              ctx.fillText(it.label, 116, y + 48);
+              ctx.fillStyle = it.active ? "#F59E0B" : "#71717A";
+              ctx.font = "500 20px monospace";
+              ctx.fillText(it.ms, 995, y + 48);
+            });
+          }
+        },
+        {
+          id: "ui-02-s2",
+          label: "Slide 2",
+          subtitle: "Live Tool Execution Trace",
+          renderHTML: () => `
+            <div class="mk-header">
+              <span class="mk-tag green">● Pipeline Complete</span>
+              <span class="mk-mono">Total: 0.42s</span>
+            </div>
+            <div class="mk-panel" style="display:flex;flex-direction:column;gap:5px;font-family:var(--font-mono);font-size:10px;">
+              <div style="color:#4ADE80;">✓ fetch_viral_quotes(niche="UI/UX")</div>
+              <div style="color:#4ADE80;">✓ score_hook_clarity(variants=4)</div>
+              <div style="color:#F59E0B;">★ top_variant: V1 (9.4/10)</div>
+            </div>
+            <div class="mk-header">
+              <span class="mk-mono">Zero external auto-post</span>
+              <span class="mk-tag amber">Ready to copy</span>
+            </div>
+          `,
+          drawCanvas: (ctx) => {
+            drawCardHeader(ctx, "SLOT 02 · SLIDE 2 OF 2", "AI Agent Command Palette", "Live Tool Execution Trace");
+            const steps = [
+              { text: "✓ fetch_viral_quotes(niche='UI/UX')", color: "#4ADE80" },
+              { text: "✓ extract_top_angles(samples=15)", color: "#4ADE80" },
+              { text: "✓ score_hook_clarity(variants=4)", color: "#4ADE80" },
+              { text: "★ selected_winner: Variant V1 (9.4/10)", color: "#F59E0B" }
+            ];
+            steps.forEach((st, i) => {
+              const y = 325 + i * 105;
+              ctx.fillStyle = "#111114";
+              roundRect(ctx, 84, y, 1032, 84, 14);
+              ctx.fill();
+              ctx.strokeStyle = "#27272A";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+              ctx.fillStyle = st.color;
+              ctx.font = "500 24px monospace";
+              ctx.fillText(st.text, 118, y + 51);
+            });
+          }
+        }
+      ]
+    },
+    {
+      id: "ui-03",
+      slotLabel: "Slot 03",
+      title: "SaaS Revenue Bento Card",
+      dateTag: "Today (Dec 28)",
+      captions: [
+        "Bento metric cards work best when only ONE number carries the accent color.",
+        "Clean MRR + Net Dollar Retention layout with tabular monospace numbers.",
+        "2 slides: Executive MRR Bento + Monthly Expansion Bars."
+      ],
+      prompt: "Create a 2-slide dark SaaS Revenue Bento Grid component using CSS Grid, tabular-nums monospace metrics ($48,920 MRR, 108.4% NDR), subtle 1px borders, and an amber highlight bar chart.",
+      slides: [
+        {
+          id: "ui-03-s1",
+          label: "Slide 1",
+          subtitle: "MRR & Net Retention Grid",
+          renderHTML: () => `
+            <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;height:100%;">
+              <div class="mk-panel" style="display:flex;flex-direction:column;justify-content:space-between;">
+                <span class="mk-mono">NET MRR</span>
+                <strong style="font-family:var(--font-mono);font-size:22px;color:#FAFAFA;">$48,920</strong>
+                <span class="mk-tag green" style="align-self:flex-start;">+18.4% MoM</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="mk-panel" style="flex:1;">
+                  <div class="mk-mono">NDR</div>
+                  <strong style="font-family:var(--font-mono);font-size:15px;color:#F59E0B;">108.4%</strong>
+                </div>
+                <div class="mk-panel" style="flex:1;">
+                  <div class="mk-mono">CHURN</div>
+                  <strong style="font-family:var(--font-mono);font-size:15px;color:#FAFAFA;">1.1%</strong>
+                </div>
+              </div>
+            </div>
+          `,
+          drawCanvas: (ctx) => {
+            drawCardHeader(ctx, "SLOT 03 · SLIDE 1 OF 2", "SaaS Revenue Bento Card", "MRR & Net Dollar Retention Grid");
+            ctx.fillStyle = "#111114";
+            roundRect(ctx, 84, 320, 580, 420, 20);
+            ctx.fill();
+            ctx.strokeStyle = "#27272A";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = "#71717A";
+            ctx.font = "500 22px monospace";
+            ctx.fillText("NET MONTHLY RECURRING REVENUE", 120, 378);
+            ctx.fillStyle = "#FAFAFA";
+            ctx.font = "700 72px monospace";
+            ctx.fillText("$48,920", 120, 495);
+            ctx.fillStyle = "#4ADE80";
+            ctx.font = "600 26px monospace";
+            ctx.fillText("+18.4% vs last 30 days", 120, 680);
+
+            ctx.fillStyle = "#111114";
+            roundRect(ctx, 690, 320, 426, 198, 20);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#71717A";
+            ctx.font = "500 20px monospace";
+            ctx.fillText("NET DOLLAR RETENTION", 724, 372);
+            ctx.fillStyle = "#F59E0B";
+            ctx.font = "700 54px monospace";
+            ctx.fillText("108.4%", 724, 462);
+
+            ctx.fillStyle = "#111114";
+            roundRect(ctx, 690, 542, 426, 198, 20);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#71717A";
+            ctx.font = "500 20px monospace";
+            ctx.fillText("LOGO CHURN", 724, 594);
+            ctx.fillStyle = "#FAFAFA";
+            ctx.font = "700 54px monospace";
+            ctx.fillText("1.10%", 724, 684);
+          }
+        },
+        {
+          id: "ui-03-s2",
+          label: "Slide 2",
+          subtitle: "6-Month Expansion Bars",
+          renderHTML: () => `
+            <div class="mk-header">
+              <span class="mk-mono">EXPANSION COHORT</span>
+              <span class="mk-tag amber">Q4 Peak</span>
+            </div>
+            <div class="mk-panel" style="display:flex;align-items:flex-end;gap:8px;height:112px;padding:12px;">
+              ${[38, 52, 49, 68, 82, 100].map((h, i) => `
+                <div style="flex:1;height:${h}%;border-radius:5px 5px 0 0;background:${i === 5 ? "#F59E0B" : "#27272A"};"></div>
+              `).join("")}
+            </div>
+            <div class="mk-header">
+              <span class="mk-mono">Jul → Dec 2026</span>
+              <span class="mk-mono">ARPU $19.40</span>
+            </div>
+          `,
+          drawCanvas: (ctx) => {
+            drawCardHeader(ctx, "SLOT 03 · SLIDE 2 OF 2", "SaaS Revenue Bento Card", "6-Month Expansion Cohort");
+            const bars = [140, 195, 180, 260, 320, 395];
+            const labels = ["JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+            bars.forEach((h, i) => {
+              const x = 110 + i * 168;
+              const y = 720 - h;
+              ctx.fillStyle = i === 5 ? "#F59E0B" : "#27272A";
+              roundRect(ctx, x, y, 124, h, 12);
+              ctx.fill();
+              ctx.fillStyle = "#A1A1AA";
+              ctx.font = "500 20px monospace";
+              ctx.fillText(labels[i], x + 36, 760);
+            });
+          }
+        }
+      ]
+    },
+    {
+      id: "ui-04",
+      slotLabel: "Slot 04",
+      title: "Minimal Pricing Matrix",
+      dateTag: "Dec 27",
+      captions: [
+        "Two clear tiers convert better than a 4-column comparison table.",
+        "Using an amber 1.5px border on the recommended plan guides the eye effortlessly.",
+        "Clean $5 Early Bird vs $10 Creator Pro card layout."
+      ],
+      prompt: "Build a 2-column dark pricing card grid with #111114 surfaces, a 1.5px #F59E0B highlighted Early Bird card ($5/mo), green checkmarks, and a high-contrast #F59E0B CTA button.",
+      slides: [
+        {
+          id: "ui-04-s1",
+          label: "Slide 1",
+          subtitle: "2-Tier High-Contrast Matrix",
+          renderHTML: () => `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;height:100%;">
+              <div class="mk-panel" style="border-color:#F59E0B;display:flex;flex-direction:column;justify-content:space-between;">
+                <div>
+                  <span class="mk-tag amber">EARLY BIRD</span>
+                  <div style="font-size:18px;font-weight:700;color:#FAFAFA;margin-top:6px;">$5<span style="font-size:11px;color:#71717A;">/mo</span></div>
+                </div>
+                <div style="background:#F59E0B;color:#09090B;font-size:10px;font-weight:700;text-align:center;padding:5px;border-radius:6px;">Claim Spot</div>
+              </div>
+              <div class="mk-panel" style="display:flex;flex-direction:column;justify-content:space-between;">
+                <div>
+                  <span class="mk-tag">CREATOR PRO</span>
+                  <div style="font-size:18px;font-weight:700;color:#FAFAFA;margin-top:6px;">$10<span style="font-size:11px;color:#71717A;">/mo</span></div>
+                </div>
+                <div style="background:#18181B;border:1px solid #27272A;color:#FAFAFA;font-size:10px;font-weight:600;text-align:center;padding:5px;border-radius:6px;">Select Pro</div>
+              </div>
+            </div>
+          `,
+          drawCanvas: (ctx) => {
+            drawCardHeader(ctx, "SLOT 04 · SINGLE SLIDE", "Minimal Pricing Matrix", "2-Tier High-Contrast Conversion Sheet");
+            ctx.fillStyle = "#111114";
+            roundRect(ctx, 84, 320, 492, 430, 20);
+            ctx.fill();
+            ctx.strokeStyle = "#F59E0B";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = "#F59E0B";
+            ctx.font = "600 20px monospace";
+            ctx.fillText("EARLY BIRD · LOCKED FOREVER", 120, 376);
+            ctx.fillStyle = "#FAFAFA";
+            ctx.font = "700 68px Inter, sans-serif";
+            ctx.fillText("$5 / mo", 120, 468);
+            ctx.fillStyle = "#F59E0B";
+            roundRect(ctx, 120, 646, 420, 68, 12);
+            ctx.fill();
+            ctx.fillStyle = "#09090B";
+            ctx.font = "700 24px Inter, sans-serif";
+            ctx.fillText("Claim $5 Early Bird →", 198, 689);
+
+            ctx.fillStyle = "#111114";
+            roundRect(ctx, 624, 320, 492, 430, 20);
+            ctx.fill();
+            ctx.strokeStyle = "#27272A";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = "#A1A1AA";
+            ctx.font = "600 20px monospace";
+            ctx.fillText("STANDARD · MULTI-BRAND", 660, 376);
+            ctx.fillStyle = "#FAFAFA";
+            ctx.font = "700 68px Inter, sans-serif";
+            ctx.fillText("$10 / mo", 660, 468);
+            ctx.fillStyle = "#18181B";
+            roundRect(ctx, 660, 646, 420, 68, 12);
+            ctx.fill();
+            ctx.strokeStyle = "#3F3F46";
+            ctx.stroke();
+            ctx.fillStyle = "#FAFAFA";
+            ctx.font = "600 24px Inter, sans-serif";
+            ctx.fillText("Start Creator Pro", 765, 689);
+          }
+        }
+      ]
+    },
+    {
+      id: "ui-05",
+      slotLabel: "Slot 05",
+      title: "Mobile Habit Tracker",
+      dateTag: "Dec 27",
+      captions: [
+        "Designed a thumb-friendly daily creator habit tracker with SVG progress rings.",
+        "One primary streak ring + 3 daily micro-habits keeps mobile screens calm.",
+        "2 slides: Daily Focus Ring + 90-Day Streak Grid."
+      ],
+      prompt: "Design a mobile dark mode creator habit card with an SVG circular progress ring (#F59E0B stroke on #27272A track), monospace streak counter (28 DAYS), and 3 interactive check rows.",
+      slides: [
+        {
+          id: "ui-05-s1",
+          label: "Slide 1",
+          subtitle: "Daily Streak Rings & Focus",
+          renderHTML: () => `
+            <div style="display:flex;align-items:center;gap:14px;height:100%;">
+              <svg width="86" height="86" viewBox="0 0 86 86" style="flex-shrink:0;">
+                <circle cx="43" cy="43" r="34" fill="none" stroke="#27272A" stroke-width="8"/>
+                <circle cx="43" cy="43" r="34" fill="none" stroke="#F59E0B" stroke-width="8" stroke-dasharray="172 214" stroke-linecap="round" transform="rotate(-90 43 43)"/>
+                <text x="43" y="47" text-anchor="middle" fill="#FAFAFA" font-family="monospace" font-size="14" font-weight="700">80%</text>
+              </svg>
+              <div style="flex:1;display:flex;flex-direction:column;gap:5px;">
+                <div class="mk-row hl"><span>✓ Ship 1 UI card</span><span class="mk-mono">28d</span></div>
+                <div class="mk-row hl"><span>✓ Reply to 6 peers</span><span class="mk-mono">14d</span></div>
+                <div class="mk-row"><span>○ Review radar</span><span class="mk-mono">Due</span></div>
+              </div>
+            </div>
+          `,
+          drawCanvas: (ctx) => {
+            drawCardHeader(ctx, "SLOT 05 · SLIDE 1 OF 2", "Mobile Habit Tracker", "Daily Streak Rings & Focus Timer");
+            ctx.beginPath();
+            ctx.arc(280, 535, 145, 0, Math.PI * 2);
+            ctx.strokeStyle = "#27272A";
+            ctx.lineWidth = 26;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(280, 535, 145, -Math.PI / 2, Math.PI * 1.15);
+            ctx.strokeStyle = "#F59E0B";
+            ctx.lineWidth = 26;
+            ctx.lineCap = "round";
+            ctx.stroke();
+
+            ctx.fillStyle = "#FAFAFA";
+            ctx.font = "700 46px monospace";
+            ctx.fillText("80%", 234, 550);
+
+            const habits = ["✓ Ship 1 UI card (28d streak)", "✓ Reply to 6 creators (14d)", "○ Review morning radar"];
+            habits.forEach((hb, i) => {
+              const y = 370 + i * 115;
+              ctx.fillStyle = i < 2 ? "rgba(245, 158, 11, 0.14)" : "#111114";
+              roundRect(ctx, 510, y, 606, 88, 14);
+              ctx.fill();
+              ctx.strokeStyle = i < 2 ? "#F59E0B" : "#27272A";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+              ctx.fillStyle = "#FAFAFA";
+              ctx.font = "500 24px Inter, sans-serif";
+              ctx.fillText(hb, 544, y + 53);
+            });
+          }
+        },
+        {
+          id: "ui-05-s2",
+          label: "Slide 2",
+          subtitle: "90-Day Consistency Grid",
+          renderHTML: () => `
+            <div class="mk-header">
+              <span class="mk-tag amber">28-DAY STREAK</span>
+              <span class="mk-mono">94% Consistency</span>
+            </div>
+            <div class="mk-panel" style="display:grid;grid-template-columns:repeat(10,1fr);gap:5px;">
+              ${Array.from({ length: 30 }).map((_, idx) => `
+                <div style="height:16px;border-radius:4px;background:${idx % 7 === 4 ? "#27272A" : "#F59E0B"};opacity:${idx % 3 === 0 ? 1 : 0.7};"></div>
+              `).join("")}
+            </div>
+            <div class="mk-header">
+              <span class="mk-mono">Best streak: 41 days</span>
+              <span class="mk-tag green">On Track</span>
+            </div>
+          `,
+          drawCanvas: (ctx) => {
+            drawCardHeader(ctx, "SLOT 05 · SLIDE 2 OF 2", "Mobile Habit Tracker", "90-Day Consistency Heatmap");
+            for (let i = 0; i < 30; i++) {
+              const col = i % 10;
+              const row = Math.floor(i / 10);
+              const x = 90 + col * 103;
+              const y = 340 + row * 125;
+              ctx.fillStyle = i % 7 === 4 ? "#18181B" : "#F59E0B";
+              roundRect(ctx, x, y, 86, 102, 12);
+              ctx.fill();
+            }
+          }
+        }
+      ]
+    },
+    {
+      id: "ui-06",
+      slotLabel: "Slot 06",
+      title: "Glassmorphic Audio Player",
+      dateTag: "Dec 26",
+      captions: [
+        "Minimalist dark audio player with a crisp SVG waveform and amber playhead.",
+        "Good media controls stay legible without overwhelming the artwork.",
+        "Pure CSS/SVG audio widget built with zero external icon libraries."
+      ],
+      prompt: "Build a dark glassmorphic podcast/audio player card with an SVG vertical bar waveform, amber progress playhead, monospace timecode (01:42 / 04:15), and tactile transport buttons.",
+      slides: [
+        {
+          id: "ui-06-s1",
+          label: "Slide 1",
+          subtitle: "Spatial Waveform & Stem Mixer",
+          renderHTML: () => `
+            <div class="mk-header">
+              <span style="font-size:12px;font-weight:600;color:#FAFAFA;">04 · Designing Calm Software</span>
+              <span class="mk-mono">01:42 / 04:15</span>
+            </div>
+            <div class="mk-panel" style="display:flex;align-items:center;gap:4px;height:66px;padding:10px 12px;">
+              ${[35,60,85,50,95,70,45,80,100,65,40,75,90,55,45,70,85,60,40,55,75,45].map((h, i) => `
+                <div style="flex:1;height:${h}%;border-radius:999px;background:${i < 11 ? "#F59E0B" : "#3F3F46"};"></div>
+              `).join("")}
+            </div>
+            <div class="mk-header">
+              <span class="mk-tag">1.25× Speed</span>
+              <span class="mk-tag amber">▶ Playing</span>
+            </div>
+          `,
+          drawCanvas: (ctx) => {
+            drawCardHeader(ctx, "SLOT 06 · SINGLE SLIDE", "Glassmorphic Audio Player", "Spatial Waveform & Stem Mixer");
+            ctx.fillStyle = "#111114";
+            roundRect(ctx, 84, 320, 1032, 420, 22);
+            ctx.fill();
+            ctx.strokeStyle = "#27272A";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = "#FAFAFA";
+            ctx.font = "600 30px Inter, sans-serif";
+            ctx.fillText("04 · Designing Calm Software", 130, 392);
+            ctx.fillStyle = "#A1A1AA";
+            ctx.font = "500 22px monospace";
+            ctx.fillText("01:42 / 04:15", 905, 392);
+
+            const heights = [70,120,170,100,195,145,90,160,205,135,85,155,180,115,90,145,175,120,80,115,150,90];
+            heights.forEach((h, i) => {
+              const x = 132 + i * 42;
+              const y = 550 - h / 2;
+              ctx.fillStyle = i < 11 ? "#F59E0B" : "#3F3F46";
+              roundRect(ctx, x, y, 22, h, 11);
+              ctx.fill();
+            });
+          }
+        }
+      ]
+    }
+  ];
+
+  const REPLY_TARGETS_DATA = [
+    {
+      id: "rep-01",
+      name: "Rauno Freiberg",
+      handle: "@rauno",
+      time: "18m ago",
+      metrics: "142 replies · 1.8K likes",
+      postText: "The difference between a good interface and a memorable one is usually 3 milliseconds of response and 4 fewer borders.",
+      drafts: {
+        sharp: "100%. Every border you remove forces you to solve hierarchy with spacing and contrast instead—which always ages cleaner.",
+        question: "Do you usually start a new component with zero borders and add them only when contrast fails, or strip them back during polish?"
+      }
+    },
+    {
+      id: "rep-02",
+      name: "Pieter Levels",
+      handle: "@levelsio",
+      time: "34m ago",
+      metrics: "318 replies · 4.2K likes",
+      postText: "Still amazed how many startups spend 4 months building custom auth & billing before talking to a single paying customer.",
+      drafts: {
+        sharp: "A single-file MVP + Stripe link on day one tells you more in 48 hours than 4 months of architecture diagrams.",
+        question: "At what MRR milestone do you finally justify refactoring a quick prototype into a proper multi-service setup?"
+      }
+    },
+    {
+      id: "rep-03",
+      name: "Greg Isenberg",
+      handle: "@gregisenberg",
+      time: "51m ago",
+      metrics: "209 replies · 2.4K likes",
+      postText: "The best micro-SaaS ideas in 2026 live inside existing daily habits: take a messy 30-minute morning routine and turn it into a calm 5-minute tray.",
+      drafts: {
+        sharp: "Human-in-the-loop trays beat noisy auto-bots every time. People want leverage over their morning routine without losing control of their voice.",
+        question: "Which daily creator chore do you think is still massively underserved by calm, single-screen tools?"
+      }
+    },
+    {
+      id: "rep-04",
+      name: "Emil Kowalski",
+      handle: "@emilkowalski_",
+      time: "1h ago",
+      metrics: "94 replies · 1.3K likes",
+      postText: "Never animate a drawer or modal with a linear easing curve. An exponential ease-out makes the UI feel immediately responsive to your cursor.",
+      drafts: {
+        sharp: "cubic-bezier(0.2, 0.8, 0.2, 1) at 180ms is the sweet spot—fast start so it feels instant, soft landing so it never feels jarring.",
+        question: "Have you found a custom cubic-bezier curve that works well across both mobile touch drawers and desktop popovers?"
+      }
+    },
+    {
+      id: "rep-05",
+      name: "Guillermo Rauch",
+      handle: "@rauchg",
+      time: "2h ago",
+      metrics: "276 replies · 3.6K likes",
+      postText: "AI is collapsing the cost of generating UI code to near zero. Taste, latency, and end-to-end product coherence are the new moat.",
+      drafts: {
+        sharp: "When anyone can generate 10 components in 10 seconds, knowing which 8 to delete becomes the core engineering skill.",
+        question: "How are you evaluating design taste and sub-100ms latency internally when shipping new AI-assisted workflows?"
+      }
+    },
+    {
+      id: "rep-06",
+      name: "swyx",
+      handle: "@swyx",
+      time: "3h ago",
+      metrics: "118 replies · 1.5K likes",
+      postText: "Prompt engineering is evolving into context engineering: curating the exact 3 examples and constraints that prevent generic output.",
+      drafts: {
+        sharp: "Feeding real outlier examples from a user's actual niche beats a 500-word system prompt every single time.",
+        question: "What's your favorite way to structure few-shot examples without blowing up context window latency?"
+      }
+    }
+  ];
+
+  /* ------------------------------------------------------------------------
+     2. SHARED LOCALSTORAGE STATE HYDRATION
+     ------------------------------------------------------------------------ */
+  const DEFAULT_PROFILE = {
+    handle: "@zimgrids",
+    platforms: ["X"],
+    niches: ["UI/UX Design", "AI Tools"],
+    creators: ["@rauno", "@levelsio", "@gregisenberg"],
+    plan: "Early Bird"
+  };
+
+  let profile = { ...DEFAULT_PROFILE };
+  try {
+    const rawProfile = localStorage.getItem("viraltray-profile");
+    if (rawProfile) {
+      const parsed = JSON.parse(rawProfile);
+      if (parsed && typeof parsed === "object") {
+        const normalizedPlatforms = Array.isArray(parsed.platforms) && parsed.platforms.length
+          ? parsed.platforms
+          : (parsed.platform ? [parsed.platform] : DEFAULT_PROFILE.platforms);
+        const normalizedNiches = Array.isArray(parsed.niches) && parsed.niches.length
+          ? parsed.niches
+          : DEFAULT_PROFILE.niches;
+        const normalizedCreators = Array.isArray(parsed.creators) && parsed.creators.length
+          ? parsed.creators
+          : DEFAULT_PROFILE.creators;
+        const rawHandle = parsed.handle ? String(parsed.handle).trim() : DEFAULT_PROFILE.handle;
+        profile = {
+          handle: rawHandle.startsWith("@") ? rawHandle : "@" + rawHandle,
+          platforms: normalizedPlatforms,
+          niches: normalizedNiches,
+          creators: normalizedCreators,
+          plan: parsed.plan === "pro" ? "Creator Pro" : (parsed.plan === "early-bird" ? "Early Bird" : (parsed.plan || "Early Bird"))
+        };
+      }
+    }
+  } catch (e) {}
+
+  let wsState = {
+    activeTab: "drafts",
+    activeDate: "Today (Dec 28)",
+    tipIndex: 0,
+    brightness: 100,
+    uiZoom: 210,
+    starredIds: ["slot-01", "slot-02"],
+    selectedVariants: {
+      "slot-01": "V1",
+      "slot-02": "V1",
+      "slot-03": "V1",
+      "slot-04": "V1",
+      "slot-05": "V1",
+      "slot-06": "V1"
+    },
+    editedDrafts: {},
+    draftSearch: "",
+    starredOnly: false,
+    activeSlides: {},
+    openInfoIds: {},
+    replyTabs: {},
+    completedReplies: [],
+    replyPendingOnly: false,
+    canvasSelectedSlides: [],
+    canvasInspectedSlideId: null,
+    canvasCamera: null
+  };
+
+  try {
+    const rawWs = localStorage.getItem("viraltray-workspace-state");
+    if (rawWs) {
+      const parsedWs = JSON.parse(rawWs);
+      if (parsedWs && typeof parsedWs === "object") {
+        wsState = {
+          ...wsState,
+          ...parsedWs,
+          selectedVariants: { ...wsState.selectedVariants, ...(parsedWs.selectedVariants || {}) },
+          editedDrafts: parsedWs.editedDrafts || {},
+          activeSlides: parsedWs.activeSlides || {},
+          openInfoIds: parsedWs.openInfoIds || {},
+          replyTabs: parsedWs.replyTabs || {},
+          starredIds: Array.isArray(parsedWs.starredIds) ? parsedWs.starredIds : wsState.starredIds,
+          completedReplies: Array.isArray(parsedWs.completedReplies) ? parsedWs.completedReplies : [],
+          canvasSelectedSlides: Array.isArray(parsedWs.canvasSelectedSlides) ? parsedWs.canvasSelectedSlides : [],
+          canvasInspectedSlideId: typeof parsedWs.canvasInspectedSlideId === "string" ? parsedWs.canvasInspectedSlideId : null,
+          canvasCamera: parsedWs.canvasCamera && typeof parsedWs.canvasCamera === "object" ? parsedWs.canvasCamera : null
+        };
+      }
+    }
+  } catch (e) {}
+
+  function saveWorkspaceState() {
+    try {
+      localStorage.setItem("viraltray-workspace-state", JSON.stringify(wsState));
+    } catch (e) {}
+  }
+
+  /* ------------------------------------------------------------------------
+     3. UTILITY HELPERS: ESCAPE HTML, CLIPBOARD, TOAST & 1200x900 PNG EXPORT
+     ------------------------------------------------------------------------ */
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[ch]));
+  }
+
+  function copyToClipboard(text, message) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+    } catch (e) {}
+    document.body.removeChild(ta);
+    showToast(message || "Copied to clipboard");
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const toastEl = document.getElementById("vtToast");
+    const msgEl = document.getElementById("vtToastMessage");
+    if (!toastEl || !msgEl) return;
+    msgEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove("show");
+    }, 2200);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function drawCardHeader(ctx, kicker, title, subtitle) {
+    // Obsidian background & outer border
+    ctx.fillStyle = "#09090B";
+    ctx.fillRect(0, 0, 1200, 900);
+
+    ctx.strokeStyle = "#27272A";
+    ctx.lineWidth = 3;
+    roundRect(ctx, 36, 36, 1128, 828, 28);
+    ctx.stroke();
+
+    // Amber ViralTray 2x2 brand mark
+    ctx.fillStyle = "#F59E0B";
+    roundRect(ctx, 84, 78, 34, 34, 8);
+    ctx.fill();
+    ctx.fillStyle = "#09090B";
+    roundRect(ctx, 91, 85, 8, 8, 2);
+    ctx.fill();
+    roundRect(ctx, 103, 85, 8, 8, 2);
+    ctx.fill();
+    roundRect(ctx, 91, 97, 8, 8, 2);
+    ctx.fill();
+    roundRect(ctx, 103, 97, 8, 8, 2);
+    ctx.fill();
+
+    // Brand name & kicker
+    ctx.fillStyle = "#FAFAFA";
+    ctx.font = "600 22px Inter, sans-serif";
+    ctx.fillText("ViralTray", 130, 103);
+
+    ctx.fillStyle = "#F59E0B";
+    ctx.font = "600 18px monospace";
+    ctx.fillText(kicker, 900, 102);
+
+    // Main title & subtitle
+    ctx.fillStyle = "#FAFAFA";
+    ctx.font = "700 48px Inter, sans-serif";
+    ctx.fillText(title, 84, 192);
+
+    ctx.fillStyle = "#A1A1AA";
+    ctx.font = "400 24px Inter, sans-serif";
+    ctx.fillText(subtitle, 84, 236);
+
+    // Footer watermark
+    ctx.fillStyle = "#71717A";
+    ctx.font = "500 18px monospace";
+    ctx.fillText("1200 × 900 · Exported from ViralTray Workspace", 84, 824);
+  }
+
+  function exportSlideToPng(slot, slide) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 900;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    if (typeof slide.drawCanvas === "function") {
+      slide.drawCanvas(ctx);
+    } else {
+      drawCardHeader(ctx, slot.slotLabel.toUpperCase(), slot.title, slide.subtitle || slide.label);
+    }
+
+    const link = document.createElement("a");
+    const slug = `${slot.id}-${slide.id}`.toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+    link.download = `viraltray-${slug}.png`;
+    link.href = canvas.toDataURL("image/png");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  /* ------------------------------------------------------------------------
+     4. THEME SYNC ("viraltray-theme") & CARD BRIGHTNESS
+     ------------------------------------------------------------------------ */
+  const htmlEl = document.documentElement;
+  const sunIcon = document.getElementById("sunIcon");
+  const moonIcon = document.getElementById("moonIcon");
+  const drawerThemeOpts = Array.from(document.querySelectorAll("[data-set-theme]"));
+
+  function applyTheme(theme, persist) {
+    const valid = theme === "light" ? "light" : "dark";
+    htmlEl.setAttribute("data-theme", valid);
+    if (sunIcon) sunIcon.style.display = valid === "dark" ? "block" : "none";
+    if (moonIcon) moonIcon.style.display = valid === "light" ? "block" : "none";
+
+    drawerThemeOpts.forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-set-theme") === valid);
+    });
+
+    if (persist) {
+      try {
+        localStorage.setItem("viraltray-theme", valid);
+      } catch (e) {}
+    }
+  }
+
+  let savedTheme = "dark";
+  try {
+    const t = localStorage.getItem("viraltray-theme");
+    if (t === "light" || t === "dark") savedTheme = t;
+  } catch (e) {}
+  applyTheme(savedTheme, false);
+
+  document.getElementById("topThemeToggle").addEventListener("click", () => {
+    const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next, true);
+  });
+
+  drawerThemeOpts.forEach(btn => {
+    btn.addEventListener("click", () => {
+      applyTheme(btn.getAttribute("data-set-theme"), true);
+    });
+  });
+
+  const brightnessSlider = document.getElementById("brightnessSlider");
+  const brightnessValue = document.getElementById("brightnessValue");
+
+  function applyBrightness(val) {
+    const clamped = Math.min(115, Math.max(85, Number(val) || 100));
+    wsState.brightness = clamped;
+    htmlEl.style.setProperty("--card-brightness", (clamped / 100).toFixed(2));
+    if (brightnessSlider) brightnessSlider.value = String(clamped);
+    if (brightnessValue) brightnessValue.textContent = `${clamped}%`;
+  }
+
+  applyBrightness(wsState.brightness);
+  if (brightnessSlider) {
+    brightnessSlider.addEventListener("input", () => {
+      applyBrightness(brightnessSlider.value);
+      saveWorkspaceState();
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     5. HYDRATE LIVE PROFILE PILL & DRAWER PROFILE CARD
+     ------------------------------------------------------------------------ */
+  function hydrateProfileUI() {
+    const handle = profile.handle || "@zimgrids";
+    const initial = handle.replace(/^@/, "").charAt(0).toUpperCase() || "V";
+
+    const topAvatar = document.getElementById("topAvatarLetter");
+    const topHandle = document.getElementById("topHandleLabel");
+    const drawerHandle = document.getElementById("drawerHandle");
+    const drawerPlan = document.getElementById("drawerPlanTag");
+    const drawerPlatforms = document.getElementById("drawerPlatforms");
+    const drawerNiches = document.getElementById("drawerNiches");
+
+    if (topAvatar) topAvatar.textContent = initial;
+    if (topHandle) topHandle.textContent = handle;
+    if (drawerHandle) drawerHandle.textContent = handle;
+    if (drawerPlan) drawerPlan.textContent = profile.plan || "Early Bird";
+
+    if (drawerPlatforms) {
+      drawerPlatforms.innerHTML = (profile.platforms || ["X"]).map(p =>
+        `<span class="vt-mini-badge">${escapeHtml(p)}</span>`
+      ).join("");
+    }
+    if (drawerNiches) {
+      drawerNiches.innerHTML = (profile.niches || ["UI/UX Design", "AI Tools"]).map(n =>
+        `<span class="vt-mini-badge">${escapeHtml(n)}</span>`
+      ).join("");
+    }
+  }
+  hydrateProfileUI();
+
+  /* ------------------------------------------------------------------------
+     6. LEFT NAVIGATION DRAWER & DATE FILTER CONTROLS
+     ------------------------------------------------------------------------ */
+  const drawerEl = document.getElementById("vtNavDrawer");
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const drawerOpenBtn = document.getElementById("drawerOpenBtn");
+  const drawerCloseBtn = document.getElementById("drawerCloseBtn");
+  const topProfilePill = document.getElementById("topProfilePill");
+
+  function setDrawerOpen(open) {
+    drawerEl.classList.toggle("open", open);
+    drawerBackdrop.classList.toggle("open", open);
+    drawerEl.setAttribute("aria-hidden", String(!open));
+    drawerOpenBtn.setAttribute("aria-expanded", String(open));
+    if (open) {
+      drawerCloseBtn.focus();
+    } else {
+      drawerOpenBtn.focus();
+    }
+  }
+
+  drawerOpenBtn.addEventListener("click", () => setDrawerOpen(true));
+  topProfilePill.addEventListener("click", () => setDrawerOpen(true));
+  drawerCloseBtn.addEventListener("click", () => setDrawerOpen(false));
+  drawerBackdrop.addEventListener("click", () => setDrawerOpen(false));
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && drawerEl.classList.contains("open")) {
+      setDrawerOpen(false);
+    }
+  });
+
+  const dateButtons = Array.from(document.querySelectorAll("[data-date]"));
+  const activeDateBadge = document.getElementById("activeDateBadge");
+
+  function applyDateSelection(dateStr, persist) {
+    wsState.activeDate = dateStr || "Today (Dec 28)";
+    if (activeDateBadge) activeDateBadge.textContent = wsState.activeDate;
+    dateButtons.forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-date") === wsState.activeDate);
+    });
+    if (persist) {
+      saveWorkspaceState();
+      renderWorkspace();
+    }
+  }
+
+  applyDateSelection(wsState.activeDate, false);
+  dateButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      applyDateSelection(btn.getAttribute("data-date"), true);
+      showToast(`Viewing batch: ${wsState.activeDate}`);
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     7. TIP OF THE DAY ROTATOR
+     ------------------------------------------------------------------------ */
+  const tipTextEl = document.getElementById("tipOfDayText");
+  const refreshTipBtn = document.getElementById("refreshTipBtn");
+
+  function renderTip() {
+    const idx = ((wsState.tipIndex % GROWTH_TIPS.length) + GROWTH_TIPS.length) % GROWTH_TIPS.length;
+    if (tipTextEl) {
+      tipTextEl.innerHTML = `<strong>Tip of the day:</strong> ${escapeHtml(GROWTH_TIPS[idx])}`;
+    }
+  }
+  renderTip();
+
+  refreshTipBtn.addEventListener("click", () => {
+    wsState.tipIndex = (wsState.tipIndex + 1) % GROWTH_TIPS.length;
+    saveWorkspaceState();
+    renderTip();
+  });
+
+  /* ------------------------------------------------------------------------
+     8. TAB NAVIGATION SYNC (TOP HORIZONTAL BAR + LEFT DRAWER)
+     ------------------------------------------------------------------------ */
+  const workspaceMainWrap = document.querySelector(".vt-workspace-wrap");
+  const workspacePanel = document.getElementById("workspacePanel");
+  const topTabButtons = Array.from(document.querySelectorAll(".vt-tab-btn"));
+  const drawerTabButtons = Array.from(document.querySelectorAll("[data-drawer-tab]"));
+
+  function switchTab(tabKey) {
+    if (tabKey === "canvas") {
+      window.location.href = "canvas.html";
+      return;
+    }
+
+    wsState.activeTab = tabKey;
+    saveWorkspaceState();
+
+    if (workspaceMainWrap) {
+      workspaceMainWrap.classList.toggle("is-canvas-mode", tabKey === "canvas");
+    }
+
+    topTabButtons.forEach(btn => {
+      const active = btn.getAttribute("data-tab") === tabKey;
+      btn.setAttribute("aria-selected", String(active));
+    });
+
+    drawerTabButtons.forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-drawer-tab") === tabKey);
+    });
+
+    workspacePanel.setAttribute("aria-labelledby", "tab-btn-" + tabKey);
+    renderWorkspace();
+  }
+
+  topTabButtons.forEach((btn, idx) => {
+    btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    btn.addEventListener("keydown", e => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const dir = e.key === "ArrowRight" ? 1 : -1;
+      const next = topTabButtons[(idx + dir + topTabButtons.length) % topTabButtons.length];
+      next.focus();
+      next.click();
+    });
+  });
+
+  drawerTabButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      switchTab(btn.getAttribute("data-drawer-tab"));
+      setDrawerOpen(false);
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     9. TAB 1 RENDERER — POST DRAFTS (6 CARDS)
+     ------------------------------------------------------------------------ */
+  function renderDraftsTab() {
+    const query = (wsState.draftSearch || "").trim().toLowerCase();
+    const filtered = POST_DRAFTS_DATA.filter(item => {
+      if (wsState.starredOnly && !wsState.starredIds.includes(item.id)) return false;
+      if (query) {
+        const activeV = wsState.selectedVariants[item.id] || "V1";
+        const editKey = `${item.id}:${activeV}`;
+        const body = (wsState.editedDrafts[editKey] ?? item.variants[activeV].text).toLowerCase();
+        const src = item.quoteSource ? `${item.quoteSource.handle} ${item.quoteSource.snippet}`.toLowerCase() : "";
+        const hay = `${item.slot} ${item.format} ${body} ${src}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    workspacePanel.innerHTML = `
+      <div class="vt-toolbar">
+        <input
+          type="search"
+          id="draftSearchInput"
+          class="vt-search-input"
+          placeholder="Filter drafts by topic, @handle, or format..."
+          value="${escapeHtml(wsState.draftSearch)}"
+          aria-label="Filter post drafts"
+        >
+        <button
+          type="button"
+          id="starredOnlyBtn"
+          class="vt-filter-toggle"
+          aria-pressed="${wsState.starredOnly}"
+        >
+          <span>★ Starred Only (${wsState.starredIds.length})</span>
+        </button>
+      </div>
+
+      ${filtered.length === 0 ? `
+        <div class="vt-draft-card" style="text-align:center;padding:36px 20px;">
+          <p style="margin:0 0 12px;color:var(--text-secondary);">No post drafts match your current filter.</p>
+          <button type="button" class="vt-btn-outline" id="resetDraftFiltersBtn">Reset filters</button>
+        </div>
+      ` : `
+        <div class="vt-drafts-stack">
+          ${filtered.map(item => {
+            const activeV = wsState.selectedVariants[item.id] || "V1";
+            const variantObj = item.variants[activeV] || item.variants.V1;
+            const editKey = `${item.id}:${activeV}`;
+            const currentText = wsState.editedDrafts[editKey] !== undefined
+              ? wsState.editedDrafts[editKey]
+              : variantObj.text;
+            const isStarred = wsState.starredIds.includes(item.id);
+            const charLen = currentText.length;
+            const xUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(currentText)}`;
+
+            return `
+              <article class="vt-draft-card vt-calibrated-card ${isStarred ? "starred" : ""}" data-draft-card="${item.id}">
+                <div class="vt-card-meta-row">
+                  <div class="vt-meta-badges">
+                    <span class="vt-slot-tag">${escapeHtml(item.slot)}</span>
+                    <span class="vt-format-tag">${escapeHtml(item.format)}</span>
+                    <span class="vt-score-pill">${escapeHtml(variantObj.score)}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="vt-star-btn"
+                    data-star-draft="${item.id}"
+                    aria-pressed="${isStarred}"
+                    title="Toggle Top Pick"
+                  >
+                    <span>${isStarred ? "★ Top Pick" : "☆ Star"}</span>
+                  </button>
+                </div>
+
+                ${item.quoteSource ? `
+                  <div class="vt-quote-source">
+                    <div class="vt-quote-source-top">
+                      <span class="vt-quote-handle">${escapeHtml(item.quoteSource.handle)}</span>
+                      <span class="vt-quote-count">${escapeHtml(item.quoteSource.quotes)}</span>
+                    </div>
+                    <p class="vt-quote-snippet">${escapeHtml(item.quoteSource.snippet)}</p>
+                  </div>
+                ` : ""}
+
+                <div class="vt-variant-row">
+                  <div class="vt-variant-pills" role="group" aria-label="Variants for ${escapeHtml(item.slot)}">
+                    ${["V1", "V2", "V3", "V4"].map(v => `
+                      <button
+                        type="button"
+                        class="vt-vpill ${activeV === v ? "active" : ""}"
+                        data-select-variant="${item.id}:${v}"
+                        aria-pressed="${activeV === v}"
+                      >${v}</button>
+                    `).join("")}
+                  </div>
+                  <span class="vt-angle-label">Angle: ${escapeHtml(variantObj.angle)}</span>
+                </div>
+
+                <textarea
+                  class="vt-draft-editor"
+                  data-edit-draft="${editKey}"
+                  aria-label="Editable draft copy for ${escapeHtml(item.slot)} ${activeV}"
+                >${escapeHtml(currentText)}</textarea>
+
+                <div class="vt-card-footer">
+                  <span class="vt-char-count ${charLen > 280 ? "over-limit" : ""}" data-char-counter="${item.id}">${charLen} / 280</span>
+
+                  <div class="vt-footer-actions">
+                    <button type="button" class="vt-btn-outline" data-copy-draft="${item.id}">
+                      Copy Draft
+                    </button>
+                    <a
+                      href="${xUrl}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="vt-btn-amber-sm"
+                      data-post-x-link="${item.id}"
+                    >
+                      Post on X →
+                    </a>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `}
+    `;
+
+    const searchInput = document.getElementById("draftSearchInput");
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        wsState.draftSearch = searchInput.value;
+        saveWorkspaceState();
+        renderDraftsTab();
+        const nextInput = document.getElementById("draftSearchInput");
+        if (nextInput) {
+          nextInput.focus();
+          nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+        }
+      });
+    }
+
+    const starredOnlyBtn = document.getElementById("starredOnlyBtn");
+    if (starredOnlyBtn) {
+      starredOnlyBtn.addEventListener("click", () => {
+        wsState.starredOnly = !wsState.starredOnly;
+        saveWorkspaceState();
+        renderDraftsTab();
+      });
+    }
+
+    const resetBtn = document.getElementById("resetDraftFiltersBtn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        wsState.draftSearch = "";
+        wsState.starredOnly = false;
+        saveWorkspaceState();
+        renderDraftsTab();
+      });
+    }
+
+    workspacePanel.querySelectorAll("[data-star-draft]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-star-draft");
+        if (wsState.starredIds.includes(id)) {
+          wsState.starredIds = wsState.starredIds.filter(x => x !== id);
+          showToast("Removed from Top Picks");
+        } else {
+          wsState.starredIds.push(id);
+          showToast("Saved to Top Picks ★");
+        }
+        saveWorkspaceState();
+        renderDraftsTab();
+      });
+    });
+
+    workspacePanel.querySelectorAll("[data-select-variant]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [id, v] = btn.getAttribute("data-select-variant").split(":");
+        wsState.selectedVariants[id] = v;
+        saveWorkspaceState();
+        renderDraftsTab();
+      });
+    });
+
+    workspacePanel.querySelectorAll("[data-edit-draft]").forEach(textarea => {
+      textarea.addEventListener("input", () => {
+        const key = textarea.getAttribute("data-edit-draft");
+        const id = key.split(":")[0];
+        wsState.editedDrafts[key] = textarea.value;
+        saveWorkspaceState();
+
+        const counter = workspacePanel.querySelector(`[data-char-counter="${id}"]`);
+        if (counter) {
+          const len = textarea.value.length;
+          counter.textContent = `${len} / 280`;
+          counter.classList.toggle("over-limit", len > 280);
+        }
+
+        const xLink = workspacePanel.querySelector(`[data-post-x-link="${id}"]`);
+        if (xLink) {
+          xLink.setAttribute("href", `https://x.com/intent/tweet?text=${encodeURIComponent(textarea.value)}`);
+        }
+      });
+    });
+
+    workspacePanel.querySelectorAll("[data-copy-draft]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-copy-draft");
+        const item = POST_DRAFTS_DATA.find(x => x.id === id);
+        if (!item) return;
+        const activeV = wsState.selectedVariants[id] || "V1";
+        const editKey = `${id}:${activeV}`;
+        const text = wsState.editedDrafts[editKey] !== undefined
+          ? wsState.editedDrafts[editKey]
+          : item.variants[activeV].text;
+        copyToClipboard(text, "Draft copied");
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     10. TAB 2 RENDERER — UI SHOWCASES (6 SLOTS + 1200x900 PNG EXPORT)
+     ------------------------------------------------------------------------ */
+  function renderShowcasesTab() {
+    const zoomHeight = Math.min(280, Math.max(165, Number(wsState.uiZoom) || 210));
+
+    workspacePanel.innerHTML = `
+      <div class="vt-toolbar">
+        <div class="vt-zoom-control">
+          <span>Compact</span>
+          <input
+            type="range"
+            id="uiZoomSlider"
+            class="vt-range"
+            style="width:120px;"
+            min="165"
+            max="280"
+            step="5"
+            value="${zoomHeight}"
+            aria-label="UI showcase preview size"
+          >
+          <span>Large</span>
+        </div>
+
+        <span class="vt-batch-badge">6 UI Showcases · 10 Slides</span>
+      </div>
+
+      <div class="vt-ui-grid">
+        ${UI_SHOWCASES_DATA.map(slot => {
+          const activeSlideIdx = Math.min(slot.slides.length - 1, Math.max(0, Number(wsState.activeSlides[slot.id]) || 0));
+          const currentSlide = slot.slides[activeSlideIdx];
+          const isInfoOpen = Boolean(wsState.openInfoIds[slot.id]);
+          const isMulti = slot.slides.length > 1;
+
+          return `
+            <article class="vt-ui-card vt-calibrated-card">
+              <div class="vt-ui-card-head">
+                <div>
+                  <span class="vt-mono-kicker" style="font-family:var(--font-mono);font-size:11px;color:var(--accent);">${escapeHtml(slot.slotLabel)}</span>
+                  <h2 class="vt-ui-card-title">${escapeHtml(slot.title)}</h2>
+                </div>
+
+                ${isMulti ? `
+                  <div class="vt-slide-pills" role="group" aria-label="Slides for ${escapeHtml(slot.title)}">
+                    ${slot.slides.map((sl, si) => `
+                      <button
+                        type="button"
+                        class="vt-slide-pill ${si === activeSlideIdx ? "active" : ""}"
+                        data-ui-slide="${slot.id}:${si}"
+                        aria-pressed="${si === activeSlideIdx}"
+                      >${escapeHtml(sl.label)}</button>
+                    `).join("")}
+                  </div>
+                ` : `<span class="vt-slot-tag">Single</span>`}
+              </div>
+
+              <div class="vt-mockup-stage" style="height:${zoomHeight}px;">
+                ${currentSlide.renderHTML()}
+              </div>
+
+              <div class="vt-ui-actions">
+                <button
+                  type="button"
+                  class="vt-info-btn"
+                  data-toggle-info="${slot.id}"
+                  aria-expanded="${isInfoOpen}"
+                  aria-label="Toggle captions and build prompt for ${escapeHtml(slot.title)}"
+                  title="Captions & Comment Prompt"
+                >i</button>
+
+                <div class="vt-footer-actions">
+                  <button type="button" class="vt-btn-outline" data-dl-single="${slot.id}:${activeSlideIdx}">
+                    Download PNG
+                  </button>
+                  ${isMulti ? `
+                    <button type="button" class="vt-btn-amber-sm" data-dl-all="${slot.id}">
+                      Download All (${slot.slides.length})
+                    </button>
+                  ` : ""}
+                </div>
+              </div>
+
+              ${isInfoOpen ? `
+                <div class="vt-info-drawer">
+                  <div>
+                    <div class="vt-info-label">3 Short X Captions</div>
+                    <div class="vt-caption-list">
+                      ${slot.captions.map((cap, ci) => `
+                        <div class="vt-caption-item">
+                          <span>${escapeHtml(cap)}</span>
+                          <button type="button" class="vt-vpill" data-copy-caption="${slot.id}:${ci}">Copy</button>
+                        </div>
+                      `).join("")}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                      <span class="vt-info-label" style="margin:0;">Prompt for Comments</span>
+                      <button type="button" class="vt-vpill" data-copy-prompt="${slot.id}">Copy Prompt</button>
+                    </div>
+                    <div class="vt-prompt-box">${escapeHtml(slot.prompt)}</div>
+                  </div>
+                </div>
+              ` : ""}
+            </article>
+          `;
+        }).join("")}
+      </div>
+    `;
+
+    const zoomSlider = document.getElementById("uiZoomSlider");
+    if (zoomSlider) {
+      zoomSlider.addEventListener("input", () => {
+        wsState.uiZoom = Number(zoomSlider.value);
+        saveWorkspaceState();
+        workspacePanel.querySelectorAll(".vt-mockup-stage").forEach(stage => {
+          stage.style.height = `${wsState.uiZoom}px`;
+        });
+      });
+    }
+
+    workspacePanel.querySelectorAll("[data-ui-slide]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [slotId, idxStr] = btn.getAttribute("data-ui-slide").split(":");
+        wsState.activeSlides[slotId] = Number(idxStr);
+        saveWorkspaceState();
+        renderShowcasesTab();
+      });
+    });
+
+    workspacePanel.querySelectorAll("[data-toggle-info]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const slotId = btn.getAttribute("data-toggle-info");
+        wsState.openInfoIds[slotId] = !wsState.openInfoIds[slotId];
+        saveWorkspaceState();
+        renderShowcasesTab();
+      });
+    });
+
+    workspacePanel.querySelectorAll("[data-copy-caption]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [slotId, ciStr] = btn.getAttribute("data-copy-caption").split(":");
+        const slot = UI_SHOWCASES_DATA.find(s => s.id === slotId);
+        if (!slot) return;
+        copyToClipboard(slot.captions[Number(ciStr)], "Caption copied");
+      });
+    });
+
+    workspacePanel.querySelectorAll("[data-copy-prompt]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const slotId = btn.getAttribute("data-copy-prompt");
+        const slot = UI_SHOWCASES_DATA.find(s => s.id === slotId);
+        if (!slot) return;
+        copyToClipboard(slot.prompt, "Comment prompt copied");
+      });
+    });
+
+    workspacePanel.querySelectorAll("[data-dl-single]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [slotId, siStr] = btn.getAttribute("data-dl-single").split(":");
+        const slot = UI_SHOWCASES_DATA.find(s => s.id === slotId);
+        if (!slot) return;
+        const slide = slot.slides[Number(siStr)] || slot.slides[0];
+        exportSlideToPng(slot, slide);
+        showToast(`Downloaded ${slot.slotLabel} ${slide.label} PNG`);
+      });
+    });
+
+    workspacePanel.querySelectorAll("[data-dl-all]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const slotId = btn.getAttribute("data-dl-all");
+        const slot = UI_SHOWCASES_DATA.find(s => s.id === slotId);
+        if (!slot) return;
+        showToast(`Downloading ${slot.slides.length} slides for ${slot.slotLabel}...`);
+        slot.slides.forEach((slide, i) => {
+          setTimeout(() => {
+            exportSlideToPng(slot, slide);
+            if (i === slot.slides.length - 1) {
+              showToast(`Downloaded all ${slot.slides.length} PNGs`);
+            }
+          }, i * 240);
+        });
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     11. TAB 3 RENDERER — REPLY TARGETS (6 CREATOR POSTS + RADAR MATCHING)
+     ------------------------------------------------------------------------ */
+  function renderRepliesTab() {
+    const radarCreators = (profile.creators || []).map(c => c.trim().toLowerCase());
+    const repliedCount = REPLY_TARGETS_DATA.filter(r => wsState.completedReplies.includes(r.id)).length;
+    const list = wsState.replyPendingOnly
+      ? REPLY_TARGETS_DATA.filter(r => !wsState.completedReplies.includes(r.id))
+      : REPLY_TARGETS_DATA;
+
+    workspacePanel.innerHTML = `
+      <div class="vt-toolbar">
+        <div class="vt-reply-progress">
+          <span style="color:var(--success);font-weight:700;">●</span>
+          <span>${repliedCount} / ${REPLY_TARGETS_DATA.length} replied today</span>
+        </div>
+
+        <button
+          type="button"
+          id="replyPendingOnlyBtn"
+          class="vt-filter-toggle"
+          aria-pressed="${wsState.replyPendingOnly}"
+        >
+          <span>Hide Replied</span>
+        </button>
+      </div>
+
+      <div class="vt-drafts-stack">
+        ${list.map(item => {
+          const inRadar = radarCreators.includes(item.handle.toLowerCase());
+          const isReplied = wsState.completedReplies.includes(item.id);
+          const activeAngle = wsState.replyTabs[item.id] === "question" ? "question" : "sharp";
+          const activeReplyText = item.drafts[activeAngle];
+
+          return `
+            <article class="vt-reply-card vt-calibrated-card ${isReplied ? "is-replied" : ""}">
+              <div class="vt-card-meta-row" style="margin-bottom:0;">
+                <div class="vt-meta-badges">
+                  <strong style="font-size:14px;color:var(--text);">${escapeHtml(item.name)}</strong>
+                  <span style="font-family:var(--font-mono);font-size:12.5px;color:var(--text-secondary);">${escapeHtml(item.handle)}</span>
+                  <span style="font-size:12px;color:var(--text-muted);">· ${escapeHtml(item.time)}</span>
+                  ${inRadar ? `<span class="vt-radar-badge">In Your Radar</span>` : ""}
+                </div>
+                <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);">${escapeHtml(item.metrics)}</span>
+              </div>
+
+              <div class="vt-target-post">${escapeHtml(item.postText)}</div>
+
+              <div class="vt-variant-row">
+                <div class="vt-variant-pills" role="group" aria-label="Reply angles for ${escapeHtml(item.handle)}">
+                  <button
+                    type="button"
+                    class="vt-vpill ${activeAngle === "sharp" ? "active" : ""}"
+                    data-reply-angle="${item.id}:sharp"
+                    aria-pressed="${activeAngle === "sharp"}"
+                  >Sharp Take</button>
+                  <button
+                    type="button"
+                    class="vt-vpill ${activeAngle === "question" ? "active" : ""}"
+                    data-reply-angle="${item.id}:question"
+                    aria-pressed="${activeAngle === "question"}"
+                  >Curious Question</button>
+                </div>
+              </div>
+
+              <div class="vt-reply-draft-box">${escapeHtml(activeReplyText)}</div>
+
+              <div class="vt-card-footer">
+                <span class="vt-char-count">${activeReplyText.length} / 280</span>
+                <div class="vt-footer-actions">
+                  <button type="button" class="vt-btn-outline" data-copy-reply="${item.id}">
+                    Copy Reply
+                  </button>
+                  <button
+                    type="button"
+                    class="vt-btn-outline vt-btn-replied"
+                    data-toggle-replied="${item.id}"
+                    aria-pressed="${isReplied}"
+                  >
+                    ${isReplied ? "Replied ✓" : "Mark Replied ✓"}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("")}
+      </div>
+    `;
+
+    const pendingBtn = document.getElementById("replyPendingOnlyBtn");
+    if (pendingBtn) {
+      pendingBtn.addEventListener("click", () => {
+        wsState.replyPendingOnly = !wsState.replyPendingOnly;
+        saveWorkspaceState();
+        renderRepliesTab();
+      });
+    }
+
+    workspacePanel.querySelectorAll("[data-reply-angle]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [id, angle] = btn.getAttribute("data-reply-angle").split(":");
+        wsState.replyTabs[id] = angle;
+        saveWorkspaceState();
+        renderRepliesTab();
+      });
+    });
+
+    workspacePanel.querySelectorAll("[data-copy-reply]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-copy-reply");
+        const item = REPLY_TARGETS_DATA.find(x => x.id === id);
+        if (!item) return;
+        const angle = wsState.replyTabs[id] === "question" ? "question" : "sharp";
+        copyToClipboard(item.drafts[angle], "Reply copied");
+      });
+    });
+
+    workspacePanel.querySelectorAll("[data-toggle-replied]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-toggle-replied");
+        if (wsState.completedReplies.includes(id)) {
+          wsState.completedReplies = wsState.completedReplies.filter(x => x !== id);
+        } else {
+          wsState.completedReplies.push(id);
+          showToast("Marked as replied ✓");
+        }
+        saveWorkspaceState();
+        renderRepliesTab();
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     12. TAB 4 RENDERER — INFINITE 2D FIGMA-STYLE CANVAS BOARD
+     ------------------------------------------------------------------------ */
+  function renderCanvasTab() {
+    // 2 rows x 3 slot groups in 2D world coordinates (80px gap between groups, 20px between slides)
+    const BOARD_LAYOUT = [
+      { slotIdx: 0, x: 64,   y: 64 },
+      { slotIdx: 1, x: 764,  y: 64 },
+      { slotIdx: 2, x: 1464, y: 64 },
+      { slotIdx: 3, x: 64,   y: 440 },
+      { slotIdx: 4, x: 444,  y: 440 },
+      { slotIdx: 5, x: 1144, y: 440 }
+    ];
+
+    const WORLD_BOUNDS = {
+      minX: 40,
+      minY: 40,
+      maxX: 2110,
+      maxY: 760
+    };
+
+    const slideLookup = new Map();
+    UI_SHOWCASES_DATA.forEach(slot => {
+      slot.slides.forEach(slide => {
+        slideLookup.set(slide.id, { slot, slide });
+      });
+    });
+
+    wsState.canvasSelectedSlides = wsState.canvasSelectedSlides.filter(id => slideLookup.has(id));
+    if (wsState.canvasInspectedSlideId && !slideLookup.has(wsState.canvasInspectedSlideId)) {
+      wsState.canvasInspectedSlideId = null;
+    }
+
+    workspacePanel.innerHTML = `
+      <div class="vt-canvas-stage" id="canvasStage" role="region" aria-label="Infinite 2D UI Artboard Canvas">
+        <div class="vt-canvas-world" id="canvasWorld">
+          ${BOARD_LAYOUT.map(pos => {
+            const slot = UI_SHOWCASES_DATA[pos.slotIdx];
+            if (!slot) return "";
+            const countText = slot.slides.length === 1 ? "1 slide" : `${slot.slides.length} slides`;
+            return `
+              <div class="vt-board-group" style="left:${pos.x}px;top:${pos.y}px;" data-board-group="${slot.id}">
+                <button
+                  type="button"
+                  class="vt-board-slot-header"
+                  data-board-slot-header="${slot.id}"
+                  title="Click to select or deselect all slides in ${escapeHtml(slot.title)}"
+                >
+                  <span class="vt-board-slot-dot" aria-hidden="true"></span>
+                  <span>${escapeHtml(slot.slotLabel)} · ${escapeHtml(slot.title)} (${countText})</span>
+                </button>
+
+                <div class="vt-board-slides-row">
+                  ${slot.slides.map(slide => `
+                    <div
+                      role="button"
+                      tabindex="0"
+                      class="vt-board-slide vt-calibrated-card"
+                      data-board-slide="${slide.id}"
+                      aria-label="${escapeHtml(slot.title)} ${escapeHtml(slide.label)}: ${escapeHtml(slide.subtitle)}"
+                      aria-pressed="false"
+                    >
+                      <span class="vt-board-check" aria-hidden="true">✓</span>
+                      <div class="vt-mockup-stage" style="height:196px;pointer-events:none;">
+                        ${slide.renderHTML()}
+                      </div>
+                      <div class="vt-board-slide-meta">
+                        <strong>${escapeHtml(slide.label)}</strong>
+                        <span>${escapeHtml(slide.subtitle)}</span>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <!-- Floating Bottom-Left Zoom Toolbar -->
+        <div class="vt-canvas-zoom-bar" id="canvasZoomBar" role="toolbar" aria-label="Canvas zoom controls">
+          <button type="button" class="vt-zoom-btn" id="canvasZoomOutBtn" aria-label="Zoom out" title="Zoom out">−</button>
+          <span class="vt-zoom-pct" id="canvasZoomPct" aria-live="polite">100%</span>
+          <button type="button" class="vt-zoom-btn" id="canvasZoomInBtn" aria-label="Zoom in" title="Zoom in">+</button>
+          <span class="vt-zoom-sep" aria-hidden="true"></span>
+          <button type="button" class="vt-zoom-btn" id="canvasFitBtn" title="Fit all artboards in view">Fit</button>
+          <button type="button" class="vt-zoom-btn" id="canvasResetBtn" title="Reset zoom to 100%">Reset</button>
+        </div>
+
+        <!-- Floating Bulk Selection Pill -->
+        <div class="vt-canvas-bulk-pill" id="canvasBulkPill" role="region" aria-label="Bulk slide actions">
+          <span class="vt-bulk-count" id="canvasBulkCount">0 slides selected</span>
+          <button type="button" class="vt-pill-btn-amber" id="canvasBulkDownloadBtn">Download All (0)</button>
+          <button type="button" class="vt-pill-btn-ghost" id="canvasBulkClearBtn">Clear</button>
+        </div>
+
+        <!-- Floating Slide Inspector Pill / Drawer -->
+        <aside class="vt-canvas-inspector" id="canvasInspector" aria-label="Selected slide inspector">
+          <div class="vt-inspector-top">
+            <div style="min-width:0;">
+              <h2 class="vt-inspector-title" id="inspectorTitle">Slide</h2>
+              <div class="vt-inspector-sub" id="inspectorSub">1200 × 900 px · PNG</div>
+            </div>
+            <button type="button" class="vt-inspector-close" id="inspectorCloseBtn" aria-label="Close inspector">×</button>
+          </div>
+          <div class="vt-inspector-actions">
+            <button type="button" class="vt-btn-amber-sm" style="width:100%;" id="inspectorDownloadBtn">Download PNG</button>
+            <button type="button" class="vt-btn-outline" style="width:100%;display:none;" id="inspectorSelectGroupBtn">Select all slides</button>
+          </div>
+        </aside>
+      </div>
+    `;
+
+    const stage = document.getElementById("canvasStage");
+    const world = document.getElementById("canvasWorld");
+    const zoomPctEl = document.getElementById("canvasZoomPct");
+    const bulkPill = document.getElementById("canvasBulkPill");
+    const bulkCountEl = document.getElementById("canvasBulkCount");
+    const bulkDownloadBtn = document.getElementById("canvasBulkDownloadBtn");
+    const bulkClearBtn = document.getElementById("canvasBulkClearBtn");
+    const inspectorEl = document.getElementById("canvasInspector");
+    const inspectorTitleEl = document.getElementById("inspectorTitle");
+    const inspectorSubEl = document.getElementById("inspectorSub");
+    const inspectorDownloadBtn = document.getElementById("inspectorDownloadBtn");
+    const inspectorSelectGroupBtn = document.getElementById("inspectorSelectGroupBtn");
+    const inspectorCloseBtn = document.getElementById("inspectorCloseBtn");
+
+    const MIN_ZOOM = 0.35;
+    const MAX_ZOOM = 2.2;
+
+    let cam = {
+      zoom: 1,
+      tx: 0,
+      ty: 0
+    };
+
+    function clampZoom(z) {
+      return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
+    }
+
+    function applyCamera(persist) {
+      world.style.transform = `translate(${cam.tx}px, ${cam.ty}px) scale(${cam.zoom})`;
+      const gridStep = 24 * cam.zoom;
+      stage.style.backgroundSize = `${gridStep}px ${gridStep}px`;
+      stage.style.backgroundPosition = `${cam.tx}px ${cam.ty}px`;
+      zoomPctEl.textContent = `${Math.round(cam.zoom * 100)}%`;
+
+      if (persist) {
+        wsState.canvasCamera = { zoom: cam.zoom, tx: cam.tx, ty: cam.ty };
+        saveWorkspaceState();
+      }
+    }
+
+    function fitToViewport(persist) {
+      const rect = stage.getBoundingClientRect();
+      const vw = rect.width || 920;
+      const vh = rect.height || 580;
+      const worldW = WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX;
+      const worldH = WORLD_BOUNDS.maxY - WORLD_BOUNDS.minY;
+      const padX = vw < 640 ? 28 : 64;
+      const padY = vw < 640 ? 72 : 64;
+
+      const rawZoom = Math.min((vw - padX * 2) / worldW, (vh - padY * 2) / worldH);
+      const nextZoom = clampZoom(rawZoom);
+      const worldCenterX = (WORLD_BOUNDS.minX + WORLD_BOUNDS.maxX) / 2;
+      const worldCenterY = (WORLD_BOUNDS.minY + WORLD_BOUNDS.maxY) / 2;
+
+      cam.zoom = nextZoom;
+      cam.tx = vw / 2 - worldCenterX * nextZoom;
+      cam.ty = vh / 2 - worldCenterY * nextZoom;
+      applyCamera(persist);
+    }
+
+    function resetCamera(persist) {
+      const rect = stage.getBoundingClientRect();
+      const vw = rect.width || 920;
+      const vh = rect.height || 580;
+      cam.zoom = 1;
+      cam.tx = Math.max(24, (vw - 1400) / 2);
+      cam.ty = Math.max(24, (vh - 680) / 2);
+      applyCamera(persist);
+    }
+
+    function zoomAroundPoint(targetZoom, cx, cy, persist) {
+      const nextZoom = clampZoom(targetZoom);
+      if (nextZoom === cam.zoom) return;
+      const ratio = nextZoom / cam.zoom;
+      cam.tx = cx - (cx - cam.tx) * ratio;
+      cam.ty = cy - (cy - cam.ty) * ratio;
+      cam.zoom = nextZoom;
+      applyCamera(persist);
+    }
+
+    if (
+      wsState.canvasCamera &&
+      typeof wsState.canvasCamera.zoom === "number" &&
+      typeof wsState.canvasCamera.tx === "number" &&
+      typeof wsState.canvasCamera.ty === "number"
+    ) {
+      cam = {
+        zoom: clampZoom(wsState.canvasCamera.zoom),
+        tx: wsState.canvasCamera.tx,
+        ty: wsState.canvasCamera.ty
+      };
+      applyCamera(false);
+    } else {
+      requestAnimationFrame(() => fitToViewport(true));
+    }
+
+    function syncCanvasSelectionUI() {
+      const selectedSet = new Set(wsState.canvasSelectedSlides);
+
+      stage.querySelectorAll("[data-board-slide]").forEach(el => {
+        const sId = el.getAttribute("data-board-slide");
+        const isSel = selectedSet.has(sId);
+        el.classList.toggle("selected", isSel);
+        el.setAttribute("aria-pressed", String(isSel));
+      });
+
+      stage.querySelectorAll("[data-board-slot-header]").forEach(btn => {
+        const slotId = btn.getAttribute("data-board-slot-header");
+        const slot = UI_SHOWCASES_DATA.find(s => s.id === slotId);
+        if (!slot) return;
+        const allSelected = slot.slides.every(s => selectedSet.has(s.id));
+        btn.classList.toggle("all-selected", allSelected);
+      });
+
+      const count = selectedSet.size;
+      bulkCountEl.textContent = `${count} ${count === 1 ? "slide" : "slides"} selected`;
+      bulkDownloadBtn.textContent = `Download All (${count})`;
+      bulkPill.classList.toggle("visible", count > 0);
+
+      const inspectedEntry = wsState.canvasInspectedSlideId ? slideLookup.get(wsState.canvasInspectedSlideId) : null;
+      if (inspectedEntry) {
+        const { slot, slide } = inspectedEntry;
+        inspectorTitleEl.textContent = `${slot.title} · ${slide.label}`;
+        inspectorSubEl.textContent = `${slide.subtitle} · 1200 × 900`;
+        if (slot.slides.length > 1) {
+          inspectorSelectGroupBtn.style.display = "inline-flex";
+          inspectorSelectGroupBtn.textContent = `Select all ${slot.slides.length} slides`;
+        } else {
+          inspectorSelectGroupBtn.style.display = "none";
+        }
+        inspectorEl.classList.add("open");
+        stage.classList.add("has-inspector");
+      } else {
+        inspectorEl.classList.remove("open");
+        stage.classList.remove("has-inspector");
+      }
+    }
+
+    syncCanvasSelectionUI();
+
+    const activePointers = new Map();
+    let pointerStart = null;
+    let isDragging = false;
+    let suppressNextClick = false;
+    let lastPinchDist = null;
+    let lastPinchMid = null;
+    let persistTimer = null;
+
+    function scheduleCameraPersist() {
+      clearTimeout(persistTimer);
+      persistTimer = setTimeout(() => {
+        wsState.canvasCamera = { zoom: cam.zoom, tx: cam.tx, ty: cam.ty };
+        saveWorkspaceState();
+      }, 220);
+    }
+
+    stage.addEventListener("pointerdown", e => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      if (e.target.closest("#canvasZoomBar, #canvasBulkPill, #canvasInspector")) return;
+
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1) {
+        pointerStart = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY };
+        isDragging = false;
+        lastPinchDist = null;
+        lastPinchMid = null;
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        lastPinchMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        isDragging = true;
+      }
+    });
+
+    stage.addEventListener("pointermove", e => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1 && pointerStart) {
+        const movedFromOrigin = Math.hypot(e.clientX - pointerStart.x, e.clientY - pointerStart.y);
+        if (!isDragging && movedFromOrigin > 4) {
+          isDragging = true;
+          stage.classList.add("is-grabbing");
+          try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        if (isDragging) {
+          const dx = e.clientX - pointerStart.lastX;
+          const dy = e.clientY - pointerStart.lastY;
+          cam.tx += dx;
+          cam.ty += dy;
+          pointerStart.lastX = e.clientX;
+          pointerStart.lastY = e.clientY;
+          applyCamera(false);
+          scheduleCameraPersist();
+        }
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+
+        if (lastPinchDist && lastPinchMid && dist > 10) {
+          const rect = stage.getBoundingClientRect();
+          const cx = mid.x - rect.left;
+          const cy = mid.y - rect.top;
+
+          cam.tx += mid.x - lastPinchMid.x;
+          cam.ty += mid.y - lastPinchMid.y;
+
+          const scaleFactor = dist / lastPinchDist;
+          zoomAroundPoint(cam.zoom * scaleFactor, cx, cy, false);
+          scheduleCameraPersist();
+        }
+        lastPinchDist = dist;
+        lastPinchMid = mid;
+      }
+    });
+
+    function endPointer(e) {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.delete(e.pointerId);
+
+      if (activePointers.size < 2) {
+        lastPinchDist = null;
+        lastPinchMid = null;
+      }
+
+      if (activePointers.size === 0) {
+        if (isDragging) {
+          suppressNextClick = true;
+          setTimeout(() => { suppressNextClick = false; }, 50);
+          applyCamera(true);
+        }
+        isDragging = false;
+        pointerStart = null;
+        stage.classList.remove("is-grabbing");
+        try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
+      } else if (activePointers.size === 1) {
+        const remaining = Array.from(activePointers.values())[0];
+        pointerStart = { x: remaining.x, y: remaining.y, lastX: remaining.x, lastY: remaining.y };
+      }
+    }
+
+    stage.addEventListener("pointerup", endPointer);
+    stage.addEventListener("pointercancel", endPointer);
+
+    stage.addEventListener("wheel", e => {
+      e.preventDefault();
+      const rect = stage.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      const sensitivity = e.ctrlKey ? 0.01 : 0.0018;
+      const factor = Math.exp(-e.deltaY * sensitivity);
+      zoomAroundPoint(cam.zoom * factor, cx, cy, false);
+      scheduleCameraPersist();
+    }, { passive: false });
+
+    stage.addEventListener("click", e => {
+      if (suppressNextClick) return;
+      if (e.target === stage || e.target === world) {
+        if (wsState.canvasSelectedSlides.length > 0 || wsState.canvasInspectedSlideId) {
+          wsState.canvasSelectedSlides = [];
+          wsState.canvasInspectedSlideId = null;
+          saveWorkspaceState();
+          syncCanvasSelectionUI();
+        }
+      }
+    });
+
+    stage.querySelectorAll("[data-board-slot-header]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        if (suppressNextClick) return;
+        const slotId = btn.getAttribute("data-board-slot-header");
+        const slot = UI_SHOWCASES_DATA.find(s => s.id === slotId);
+        if (!slot) return;
+
+        const slotIds = slot.slides.map(s => s.id);
+        const currentSet = new Set(wsState.canvasSelectedSlides);
+        const allSelected = slotIds.every(id => currentSet.has(id));
+
+        if (allSelected) {
+          slotIds.forEach(id => currentSet.delete(id));
+          if (slotIds.includes(wsState.canvasInspectedSlideId)) {
+            wsState.canvasInspectedSlideId = null;
+          }
+        } else {
+          slotIds.forEach(id => currentSet.add(id));
+          wsState.canvasInspectedSlideId = slotIds[0];
+        }
+
+        wsState.canvasSelectedSlides = Array.from(currentSet);
+        saveWorkspaceState();
+        syncCanvasSelectionUI();
+      });
+    });
+
+    stage.querySelectorAll("[data-board-slide]").forEach(card => {
+      const handleSlideActivate = e => {
+        e.stopPropagation();
+        if (suppressNextClick) return;
+        const slideId = card.getAttribute("data-board-slide");
+        const currentSet = new Set(wsState.canvasSelectedSlides);
+
+        if (e.shiftKey) {
+          if (currentSet.has(slideId)) {
+            currentSet.delete(slideId);
+            if (wsState.canvasInspectedSlideId === slideId) {
+              const remaining = Array.from(currentSet);
+              wsState.canvasInspectedSlideId = remaining.length ? remaining[remaining.length - 1] : null;
+            }
+          } else {
+            currentSet.add(slideId);
+            wsState.canvasInspectedSlideId = slideId;
+          }
+        } else {
+          currentSet.clear();
+          currentSet.add(slideId);
+          wsState.canvasInspectedSlideId = slideId;
+        }
+
+        wsState.canvasSelectedSlides = Array.from(currentSet);
+        saveWorkspaceState();
+        syncCanvasSelectionUI();
+      };
+
+      card.addEventListener("click", handleSlideActivate);
+      card.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleSlideActivate(e);
+        }
+      });
+    });
+
+    document.getElementById("canvasZoomOutBtn").addEventListener("click", e => {
+      e.stopPropagation();
+      const rect = stage.getBoundingClientRect();
+      zoomAroundPoint(cam.zoom / 1.2, rect.width / 2, rect.height / 2, true);
+    });
+
+    document.getElementById("canvasZoomInBtn").addEventListener("click", e => {
+      e.stopPropagation();
+      const rect = stage.getBoundingClientRect();
+      zoomAroundPoint(cam.zoom * 1.2, rect.width / 2, rect.height / 2, true);
+    });
+
+    document.getElementById("canvasFitBtn").addEventListener("click", e => {
+      e.stopPropagation();
+      fitToViewport(true);
+    });
+
+    document.getElementById("canvasResetBtn").addEventListener("click", e => {
+      e.stopPropagation();
+      resetCamera(true);
+    });
+
+    inspectorDownloadBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      const entry = wsState.canvasInspectedSlideId ? slideLookup.get(wsState.canvasInspectedSlideId) : null;
+      if (!entry) return;
+      exportSlideToPng(entry.slot, entry.slide);
+      showToast(`Downloaded ${entry.slot.slotLabel} ${entry.slide.label} PNG`);
+    });
+
+    inspectorSelectGroupBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      const entry = wsState.canvasInspectedSlideId ? slideLookup.get(wsState.canvasInspectedSlideId) : null;
+      if (!entry) return;
+      const currentSet = new Set(wsState.canvasSelectedSlides);
+      entry.slot.slides.forEach(s => currentSet.add(s.id));
+      wsState.canvasSelectedSlides = Array.from(currentSet);
+      saveWorkspaceState();
+      syncCanvasSelectionUI();
+    });
+
+    inspectorCloseBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      wsState.canvasInspectedSlideId = null;
+      saveWorkspaceState();
+      syncCanvasSelectionUI();
+    });
+
+    bulkClearBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      wsState.canvasSelectedSlides = [];
+      wsState.canvasInspectedSlideId = null;
+      saveWorkspaceState();
+      syncCanvasSelectionUI();
+    });
+
+    bulkDownloadBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      const selectedIds = [...wsState.canvasSelectedSlides];
+      if (!selectedIds.length) return;
+
+      const queue = [];
+      UI_SHOWCASES_DATA.forEach(slot => {
+        slot.slides.forEach(slide => {
+          if (selectedIds.includes(slide.id)) {
+            queue.push({ slot, slide });
+          }
+        });
+      });
+
+      showToast(`Downloading ${queue.length} PNG ${queue.length === 1 ? "slide" : "slides"}...`);
+      queue.forEach((item, idx) => {
+        setTimeout(() => {
+          exportSlideToPng(item.slot, item.slide);
+          if (idx === queue.length - 1) {
+            showToast(`Downloaded all ${queue.length} PNG ${queue.length === 1 ? "slide" : "slides"}`);
+          }
+        }, idx * 240);
+      });
+    });
+  }
+
+  function renderWorkspace() {
+    if (wsState.activeTab === "drafts") renderDraftsTab();
+    else if (wsState.activeTab === "showcases") renderShowcasesTab();
+    else if (wsState.activeTab === "replies") renderRepliesTab();
+    else renderCanvasTab();
+  }
+
+  // Initial boot
+  switchTab(wsState.activeTab || "drafts");
+})();
+</script>
+</body>
+</html>
