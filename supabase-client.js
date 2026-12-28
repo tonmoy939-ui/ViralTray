@@ -110,6 +110,18 @@
     signOut: signOut,
     loadProfile: loadProfile,
     saveProfile: saveProfile,
-    profileRowToLocal: profileRowToLocal
+    profileRowToLocal: profileRowToLocal,
+    isDemoMode: function () {
+      try {
+        if (new URLSearchParams(location.search).get("demo") === "1") return true;
+        return localStorage.getItem("viraltray-demo-mode") === "1";
+      } catch (e) { return false; }
+    },
+    todayISO: function () {
+      var d = new Date();
+      var m = String(d.getMonth() + 1).padStart(2, "0");
+      var day = String(d.getDate()).padStart(2, "0");
+      return d.getFullYear() + "-" + m + "-" + day;
+    }
   };
 })();

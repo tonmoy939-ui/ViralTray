@@ -1814,9 +1814,16 @@ html[data-theme="light"] .vt-canvas-stage {
     justify-content: center;
   }
 }
+#vtDemoBanner[hidden] { display: none !important; }
+body.vt-has-banner .vt-floating-left,
+body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
 </style>
 </head>
 <body>
+<div id="vtDemoBanner" role="status" hidden style="position:sticky;top:0;z-index:130;display:flex;justify-content:center;align-items:center;gap:8px;padding:7px 14px;font:500 12.5px/1.4 var(--font-sans);background:var(--accent-soft);color:var(--text);border-bottom:1px solid var(--border);">
+  <span>Demo Mode — changes are saved only in this browser.</span>
+  <a href="login.html" style="color:var(--accent);font-weight:600;text-decoration:underline;">Sign in to save →</a>
+</div>
 
   <!-- ==================== FLOATING TOP CONTROLS ==================== -->
   <div class="vt-floating-left">
@@ -1964,7 +1971,9 @@ html[data-theme="light"] .vt-canvas-stage {
           <div class="vt-drawer-links">
             <a href="login.html" class="vt-drawer-link-btn">Edit Profile</a>
             <a href="index.html" class="vt-drawer-link-btn">Back to Home</a>
+            <button type="button" class="vt-drawer-link-btn" id="drawerSignOutBtn" hidden style="cursor:pointer;font-family:inherit;">Sign Out</button>
           </div>
+          <div id="drawerAccountEmail" hidden style="margin-top:8px;font-size:11.5px;color:var(--text-muted);word-break:break-all;"></div>
         </div>
       </div>
     </div>
@@ -2041,6 +2050,8 @@ html[data-theme="light"] .vt-canvas-stage {
     <span id="vtToastMessage">Draft copied</span>
   </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="supabase-client.js"></script>
 <script>
 /* ==========================================================================
    VIRALTRAY WORKSPACE APPLICATION — FULL STATE, RENDERERS & PNG EXPORTER
@@ -4414,8 +4425,255 @@ html[data-theme="light"] .vt-canvas-stage {
     else renderCanvasTab();
   }
 
-  // Initial boot
-  switchTab(wsState.activeTab || "drafts");
+  /* ------------------------------------------------------------------------
+     SUPABASE SYNC (signed-in users) + DEMO MODE (everyone else)
+     ------------------------------------------------------------------------ */
+  const VT = window.ViralTrayDB || null;
+  const sb = VT && VT.client ? VT.client : null;
+  let cloudUser = null;                 // Supabase user when signed in
+  const draftRowIds = {};               // local id ("slot-01") -> drafts.id (uuid)
+  const pendingTimers = {};             // debounce timers per local id
+
+  function localDayFromDateTag(tag) {
+    // dateTag values look like "Today (Dec 28)". Store today's date for the starter batch.
+    return VT ? VT.todayISO() : new Date().toISOString().slice(0, 10);
+  }
+
+  function buildSeedRows(userId) {
+    const day = localDayFromDateTag();
+    const rows = [];
+    POST_DRAFTS_DATA.forEach((item, i) => {
+      rows.push({
+        user_id: userId,
+        tab: "post_drafts",
+        title: item.slot + " · " + item.format,
+        body: item.variants.V1.text,
+        captions: [],
+        source_author: item.quoteSource ? item.quoteSource.handle : null,
+        category: item.format,
+        day_date: day,
+        status: "ready",
+        starred: wsState.starredIds.includes(item.id),
+        metadata: { local_id: item.id, order: i, kind: "post", item: item, selected_variant: wsState.selectedVariants[item.id] || "V1", edited: {} }
+      });
+    });
+    UI_SHOWCASES_DATA.forEach((slot, i) => {
+      rows.push({
+        user_id: userId,
+        tab: "ui_ideas",
+        title: slot.title,
+        body: (slot.captions && slot.captions[0]) || slot.title,
+        captions: slot.captions || [],
+        category: slot.slotLabel || null,
+        day_date: day,
+        status: "ready",
+        starred: false,
+        metadata: { local_id: slot.id, order: i, kind: "ui", item: slot }
+      });
+    });
+    REPLY_TARGETS_DATA.forEach((rep, i) => {
+      rows.push({
+        user_id: userId,
+        tab: "reply_drafts",
+        title: rep.name + " · " + rep.handle,
+        body: rep.drafts.sharp,
+        captions: [],
+        comment_prompt: rep.drafts.question,
+        source_author: rep.handle,
+        category: "reply",
+        day_date: day,
+        status: wsState.completedReplies.includes(rep.id) ? "posted" : "ready",
+        starred: false,
+        metadata: { local_id: rep.id, order: i, kind: "reply", item: rep }
+      });
+    });
+    return rows;
+  }
+
+  // Replace the in-memory starter arrays with the user's saved rows, keeping the exact object shapes the renderers expect.
+  function applyRowsToLocalData(rows) {
+    const posts = [], uis = [], replies = [];
+    const starred = [], completed = [];
+    rows.forEach(r => {
+      const meta = r.metadata || {};
+      const lid = meta.local_id;
+      if (!lid || draftRowIds[lid]) return;
+      if (r.tab === "post_drafts") {
+        ["V1", "V2", "V3", "V4"].forEach(v => { delete wsState.editedDrafts[lid + ":" + v]; });
+      }
+      draftRowIds[lid] = r.id;
+      if (r.tab === "post_drafts" && meta.item) {
+        posts.push({ order: meta.order || 0, item: meta.item });
+        if (r.starred) starred.push(lid);
+        if (meta.selected_variant) wsState.selectedVariants[lid] = meta.selected_variant;
+        if (meta.edited && typeof meta.edited === "object") {
+          Object.keys(meta.edited).forEach(v => { wsState.editedDrafts[lid + ":" + v] = meta.edited[v]; });
+        }
+      } else if (r.tab === "ui_ideas" && meta.item) {
+        const slot = Object.assign({}, meta.item, { captions: Array.isArray(r.captions) ? r.captions : meta.item.captions });
+        uis.push({ order: meta.order || 0, item: slot });
+      } else if (r.tab === "reply_drafts" && meta.item) {
+        replies.push({ order: meta.order || 0, item: meta.item });
+        if (r.status === "posted") completed.push(lid);
+      }
+    });
+    const byOrder = (a, b) => a.order - b.order;
+    if (posts.length) { POST_DRAFTS_DATA.length = 0; posts.sort(byOrder).forEach(p => POST_DRAFTS_DATA.push(p.item)); wsState.starredIds = starred; }
+    if (uis.length) { UI_SHOWCASES_DATA.length = 0; uis.sort(byOrder).forEach(p => UI_SHOWCASES_DATA.push(p.item)); }
+    if (replies.length) { REPLY_TARGETS_DATA.length = 0; replies.sort(byOrder).forEach(p => REPLY_TARGETS_DATA.push(p.item)); wsState.completedReplies = completed; }
+  }
+
+  async function loadCloudDrafts() {
+    const uid = cloudUser.id;
+    let res = await sb.from("drafts").select("*").eq("user_id", uid).order("day_date", { ascending: false });
+    if (res.error) { console.warn("[ViralTray] load drafts", res.error.message); return; }
+    if (!res.data || res.data.length === 0) {
+      const seed = buildSeedRows(uid);
+      const ins = await sb.from("drafts").insert(seed).select("*");
+      if (ins.error) { console.warn("[ViralTray] seed drafts", ins.error.message); return; }
+      res = ins;
+      showToast("Your starter drafts are ready");
+    }
+    applyRowsToLocalData(res.data || []);
+  }
+
+  async function loadCloudProfile() {
+    const row = await VT.loadProfile(cloudUser.id);
+    if (!row) return;
+    const niches = row.niche ? String(row.niche).split(",").map(s => s.trim()).filter(Boolean) : profile.niches;
+    const planLabel = row.plan === "creator_pro" ? "Creator Pro" : (row.plan === "early_bird" ? "Early Bird" : (profile.plan || "Free"));
+    profile = {
+      handle: row.x_handle ? (row.x_handle.startsWith("@") ? row.x_handle : "@" + row.x_handle) : profile.handle,
+      platforms: profile.platforms,
+      niches: niches && niches.length ? niches : profile.niches,
+      creators: Array.isArray(row.favorite_creators) && row.favorite_creators.length ? row.favorite_creators : profile.creators,
+      plan: planLabel
+    };
+    try {
+      const prev = JSON.parse(localStorage.getItem("viraltray-profile") || "{}") || {};
+      localStorage.setItem("viraltray-profile", JSON.stringify(Object.assign({}, prev, {
+        email: row.email || cloudUser.email || prev.email || "",
+        handle: profile.handle,
+        niches: profile.niches,
+        creators: profile.creators
+      })));
+    } catch (e) {}
+    hydrateProfileUI();
+    const emailEl = document.getElementById("drawerAccountEmail");
+    if (emailEl) { emailEl.textContent = row.email || cloudUser.email || ""; emailEl.hidden = false; }
+  }
+
+  function queueDraftUpdate(localId, patch, delay) {
+    if (!cloudUser || !draftRowIds[localId]) return;
+    if (pendingTimers[localId]) clearTimeout(pendingTimers[localId].timer);
+    const run = async () => {
+      delete pendingTimers[localId];
+      const body = typeof patch === "function" ? patch() : patch;
+      const { error } = await sb.from("drafts").update(body).eq("id", draftRowIds[localId]).eq("user_id", cloudUser.id);
+      if (error) { console.warn("[ViralTray] save draft", error.message); showToast("Could not sync change"); }
+    };
+    pendingTimers[localId] = { run: run, timer: setTimeout(run, delay || 0) };
+  }
+
+  function flushPendingUpdates() {
+    return Promise.all(Object.keys(pendingTimers).map(id => {
+      clearTimeout(pendingTimers[id].timer);
+      return pendingTimers[id].run();
+    }));
+  }
+
+  function postMetadataFor(localId) {
+    const item = POST_DRAFTS_DATA.find(x => x.id === localId);
+    const edited = {};
+    ["V1", "V2", "V3", "V4"].forEach(v => {
+      const k = localId + ":" + v;
+      if (wsState.editedDrafts[k] !== undefined) edited[v] = wsState.editedDrafts[k];
+    });
+    const order = POST_DRAFTS_DATA.findIndex(x => x.id === localId);
+    return { local_id: localId, order: order < 0 ? 0 : order, kind: "post", item: item, selected_variant: wsState.selectedVariants[localId] || "V1", edited: edited };
+  }
+
+  // Wrap saveWorkspaceState so every local save also syncs to Supabase when signed in.
+  const __localSaveWorkspaceState = saveWorkspaceState;
+  let __lastSnapshot = null;
+  function cloudSnapshot() {
+    return JSON.stringify({ s: wsState.starredIds, e: wsState.editedDrafts, v: wsState.selectedVariants, r: wsState.completedReplies });
+  }
+  saveWorkspaceState = function () {
+    __localSaveWorkspaceState();
+    if (!cloudUser) return;
+    const prev = __lastSnapshot ? JSON.parse(__lastSnapshot) : null;
+    const now = JSON.parse(cloudSnapshot());
+    __lastSnapshot = cloudSnapshot();
+    if (!prev) return;
+    POST_DRAFTS_DATA.forEach(item => {
+      const id = item.id;
+      const starChanged = prev.s.includes(id) !== now.s.includes(id);
+      const variantChanged = (prev.v[id] || "V1") !== (now.v[id] || "V1");
+      const editChanged = ["V1", "V2", "V3", "V4"].some(v => prev.e[id + ":" + v] !== now.e[id + ":" + v]);
+      if (starChanged || variantChanged || editChanged) {
+        const activeV = wsState.selectedVariants[id] || "V1";
+        const editKey = id + ":" + activeV;
+        queueDraftUpdate(id, () => ({
+          starred: wsState.starredIds.includes(id),
+          body: wsState.editedDrafts[editKey] !== undefined ? wsState.editedDrafts[editKey] : item.variants[activeV].text,
+          metadata: postMetadataFor(id)
+        }), editChanged ? 600 : 0);
+      }
+    });
+    REPLY_TARGETS_DATA.forEach(rep => {
+      const id = rep.id;
+      if (prev.r.includes(id) !== now.r.includes(id)) {
+        queueDraftUpdate(id, () => ({ status: wsState.completedReplies.includes(id) ? "posted" : "ready" }), 0);
+      }
+    });
+  };
+
+  function setupSignOut() {
+    const btn = document.getElementById("drawerSignOutBtn");
+    if (!btn) return;
+    btn.hidden = false;
+    btn.addEventListener("click", async () => {
+      await flushPendingUpdates();
+      if (VT) await VT.signOut();
+      try {
+        localStorage.removeItem("viraltray-profile");
+        localStorage.removeItem("viraltray-waitlist-email");
+        localStorage.removeItem("viraltray-demo-mode");
+        localStorage.removeItem("viraltray-workspace-state");
+      } catch (e) {}
+      window.location.href = "login.html?mode=login";
+    });
+  }
+
+  // Initial boot (Supabase session check first)
+  (async function bootWorkspace() {
+    let session = null;
+    if (sb) { try { session = await VT.getSession(); } catch (e) { session = null; } }
+    if (session && session.user) {
+      cloudUser = session.user;
+      try { localStorage.removeItem("viraltray-demo-mode"); } catch (e) {}
+      try {
+        await loadCloudProfile();
+        await loadCloudDrafts();
+      } catch (e) {
+        console.warn("[ViralTray] cloud load", e);
+        showToast("Could not load your saved drafts");
+      }
+      __lastSnapshot = cloudSnapshot();
+      setupSignOut();
+    } else {
+      const banner = document.getElementById("vtDemoBanner");
+      if (banner) {
+        banner.hidden = false;
+        const fit = () => document.body.style.setProperty("--vt-banner-h", banner.offsetHeight + "px");
+        document.body.classList.add("vt-has-banner");
+        fit();
+        window.addEventListener("resize", fit);
+      }
+    }
+    switchTab(wsState.activeTab || "drafts");
+  })();
 })();
 </script>
 </body>

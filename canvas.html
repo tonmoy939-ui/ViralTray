@@ -72,9 +72,18 @@ html[data-theme="light"] .moon{display:none}
 .toast{position:fixed;z-index:30;right:12px;top:64px;max-width:calc(100vw - 24px);padding:9px 14px;border-radius:10px;background:var(--on-bg);color:var(--on-ink);opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#vtDemoBanner[hidden]{display:none !important;}
+#vtDemoBanner{--font-sans:Inter,system-ui,sans-serif;--accent:#F59E0B;--accent-soft:rgba(245,158,11,.12);--border:var(--bar-line)}
+body.vt-has-banner .top{top:var(--vt-banner-h)}
+body.vt-has-banner .stage{top:calc(52px + var(--vt-banner-h));height:calc(100vh - 52px - var(--vt-banner-h));height:calc(100dvh - 52px - var(--vt-banner-h))}
+body.vt-has-banner .toast{top:calc(64px + var(--vt-banner-h))}
 </style>
 </head>
 <body>
+<div id="vtDemoBanner" role="status" hidden style="position:sticky;top:0;z-index:25;display:flex;justify-content:center;align-items:center;gap:8px;padding:7px 14px;font:500 12.5px/1.4 var(--font-sans);background:var(--accent-soft);color:var(--text);border-bottom:1px solid var(--border);">
+  <span>Demo Mode — changes are saved only in this browser.</span>
+  <a href="login.html" style="color:var(--accent);font-weight:600;text-decoration:underline;">Sign in to save →</a>
+</div>
 
 <header class="top">
   <a class="back" href="workspace.html">← Board</a>
@@ -119,6 +128,8 @@ html[data-theme="light"] .moon{display:none}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="supabase-client.js"></script>
 <script>
 (function () {
 "use strict";
@@ -480,6 +491,60 @@ window.addEventListener("resize", () => { if (following && !world.hidden) fitAll
 setTheme(document.documentElement.getAttribute("data-theme"));
 fitAll();
 if (document.fonts) document.fonts.ready.then(() => { if (following) fitAll(); });
+
+/* ================= Supabase sync ================= */
+function showDemoBanner() {
+  const banner = $("vtDemoBanner");
+  banner.hidden = false;
+  const fit = () => {
+    document.body.style.setProperty("--vt-banner-h", banner.offsetHeight + "px");
+    if (following && !world.hidden) fitAll();
+  };
+  document.body.classList.add("vt-has-banner");
+  fit();
+  window.addEventListener("resize", fit);
+}
+async function syncCanvas() {
+  const db = window.ViralTrayDB;
+  const session = db ? await db.getSession() : null;
+  if (!session) return showDemoBanner();
+  const res = await db.client.from("canvas_items").select("*").eq("user_id", session.user.id).order("sort_order");
+  if (res.error) return console.warn("[ViralTray] load canvas", res.error.message);
+  if (!res.data.length) {
+      const seed = [];
+      CATS.forEach((cat, ci) => cat.slots.forEach((s, si) => {
+        seed.push({
+          user_id: session.user.id,
+          section: "my_uis",
+          category: cat.name,
+          title: s.t,
+          subtitle: s.label,
+          day_date: "2026-12-" + s.date,
+          sort_order: s.i,
+          metadata: { builtin: true, cat_index: ci, slot_index: si, local_key: ci + ":" + si, date: s.date, strip: !!s.strip, slide_count: s.slides.length }
+        });
+      }));
+      const ins = await db.client.from("canvas_items").insert(seed);
+      if (ins.error) console.warn("[ViralTray] seed canvas", ins.error.message);
+    return;
+  }
+  res.data.forEach(row => {
+    const meta = row.metadata || {};
+    if (meta.builtin !== true) return;
+    const cat = CATS[meta.cat_index], slot = cat && cat.slots[meta.slot_index];
+    if (!slot) return;
+    if (row.title && row.title !== slot.t) {
+      slot.t = row.title;
+      slot.label = "Slot " + String(slot.i + 1).padStart(2, "0") + " · " + row.title;
+      world.querySelector(`.title[data-i="${slot.i}"]`).textContent = slot.label;
+    }
+    if (["26", "27", "28"].includes(meta.date)) slot.date = meta.date;
+  });
+  if ($("date").value !== "all") $("date").dispatchEvent(new Event("change"));
+  update();
+}
+// Future edit controls should call supabase.from("canvas_items").update(...).eq("id", rowId)
+syncCanvas().catch(e => console.warn("[ViralTray] canvas sync", e));
 })();
 </script>
 </body>
