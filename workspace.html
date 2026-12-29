@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F59E0B'/%3E%3Crect x='5.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='5.5' y='13.5' width='5' height='5' rx='1' fill='%23090B'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ==========================================================================
    1. DESIGN TOKENS & THEME SYSTEM (MATCHES INDEX.HTML & LOGIN.HTML)
@@ -25,6 +25,9 @@
   --success: #22C55E;
   --success-bg: rgba(34, 197, 94, 0.12);
   --success-text: #4ADE80;
+
+  --danger: #EF4444;
+  --danger-bg: rgba(239, 68, 68, 0.12);
 
   --card-brightness: 1;
   --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -92,6 +95,10 @@ button {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 :focus-visible {
@@ -458,6 +465,211 @@ a {
   gap: 10px;
 }
 
+/* Multi-Profile Switcher Block inside Drawer */
+.vt-profiles-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.vt-profiles-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.vt-profiles-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.vt-profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vt-profile-row {
+  position: relative;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.vt-profile-row:hover {
+  background: var(--surface);
+}
+
+.vt-profile-row.active {
+  background: var(--accent-soft);
+  border-color: #F59E0B;
+}
+
+.vt-profile-row-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #F59E0B;
+  color: #09090B;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vt-profile-row-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.vt-profile-row-handle {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vt-profile-row-sub {
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vt-profile-row-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.vt-profile-check {
+  color: #F59E0B;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.vt-profile-more-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  opacity: 0;
+  transition: opacity var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.vt-profile-row:hover .vt-profile-more-btn,
+.vt-profile-row:focus-within .vt-profile-more-btn,
+.vt-profile-more-btn[aria-expanded="true"] {
+  opacity: 1;
+}
+
+.vt-profile-more-btn:hover {
+  background: var(--elevated);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+@media (max-width: 767px) {
+  .vt-profile-more-btn {
+    opacity: 1;
+  }
+}
+
+.vt-profile-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 6px;
+  z-index: 20;
+  min-width: 148px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--float-shadow);
+}
+
+.vt-profile-menu-item {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color var(--transition);
+}
+
+.vt-profile-menu-item:hover {
+  background: var(--danger-bg);
+}
+
+.vt-add-profile-btn {
+  margin-top: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--border-hover);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: border-color var(--transition), color var(--transition), background-color var(--transition);
+}
+
+.vt-add-profile-btn:hover:not(:disabled) {
+  border-color: #F59E0B;
+  color: #F59E0B;
+}
+
+.vt-add-profile-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vt-drawer-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+
 .vt-drawer-handle-row {
   display: flex;
   align-items: center;
@@ -497,6 +709,49 @@ a {
   color: var(--text-secondary);
 }
 
+/* Drawer Daily Tray Time Row */
+.vt-drawer-droptime-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.vt-drawer-droptime-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.vt-drawer-droptime-val {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 1px;
+}
+
+.vt-drawer-droptime-btn {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: #F59E0B;
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.vt-drawer-droptime-btn:hover {
+  border-color: #F59E0B;
+  background: var(--accent-soft);
+}
+
 .vt-drawer-links {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -522,7 +777,7 @@ a {
 }
 
 /* ==========================================================================
-   4. CENTERED MINIMAL HEADER, TIP BAR & HORIZONTAL TAB BAR
+   4. CENTERED MINIMAL HEADER, NEXT DROP STRIP, TIP BAR & TAB BAR
    ========================================================================== */
 .vt-workspace-wrap {
   width: 100%;
@@ -544,7 +799,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 0;
 }
 
 .vt-brand-title {
@@ -565,6 +820,207 @@ a {
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--text-secondary);
+}
+
+/* Next Tray Drop Strip */
+.vt-next-drop {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  margin: 10px 0 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  color: var(--text-secondary);
+  font: 500 13px var(--font-sans);
+  width: max-content;
+  max-width: 100%;
+}
+
+.vt-next-drop svg {
+  color: #F59E0B;
+  flex-shrink: 0;
+}
+
+.vt-next-drop b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+#changeDropBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #F59E0B;
+  font: 600 13px var(--font-sans);
+  cursor: pointer;
+}
+
+#changeDropBtn:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 479px) {
+  .vt-next-drop {
+    width: 100%;
+    height: auto;
+    min-height: 36px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    flex-wrap: wrap;
+    line-height: 1.35;
+  }
+}
+
+/* Drop Time Popover / Mobile Bottom Sheet */
+.vt-drop-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 165;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.vt-drop-popover {
+  position: fixed;
+  z-index: 170;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.vt-drop-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.vt-drop-hint {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.vt-drop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vt-drop-chip {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.vt-drop-chip:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.vt-drop-chip.active {
+  background: var(--accent-soft);
+  border-color: #F59E0B;
+  color: #F59E0B;
+  font-weight: 600;
+}
+
+.vt-drop-label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.vt-drop-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+}
+
+.vt-drop-input:focus {
+  border-color: var(--accent);
+}
+
+.vt-drop-tz {
+  margin: 8px 0 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.vt-drop-save-btn {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  border: 0;
+  background: #F59E0B;
+  color: #09090B;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color var(--transition);
+}
+
+.vt-drop-save-btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.vt-drop-save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.vt-drop-cancel-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px;
+  background: none;
+  border: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.vt-drop-cancel-btn:hover {
+  color: var(--text);
+}
+
+@media (max-width: 639px) {
+  .vt-drop-popover {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 16px 16px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    padding: 20px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
 }
 
 /* Tip of the Day Bar */
@@ -1393,7 +1849,6 @@ html[data-theme="light"] .vt-canvas-stage {
   will-change: transform;
 }
 
-/* Artboard Slot Group placed in 2D World Coordinates */
 .vt-board-group {
   position: absolute;
   display: flex;
@@ -1450,7 +1905,6 @@ html[data-theme="light"] .vt-canvas-stage {
   gap: 20px;
 }
 
-/* Individual Artboard Slide Frame */
 .vt-board-slide {
   position: relative;
   width: 300px;
@@ -1524,7 +1978,6 @@ html[data-theme="light"] .vt-canvas-stage {
   text-overflow: ellipsis;
 }
 
-/* Floating Bottom-Left Zoom Toolbar */
 .vt-canvas-zoom-bar {
   position: absolute;
   bottom: 16px;
@@ -1579,7 +2032,6 @@ html[data-theme="light"] .vt-canvas-stage {
   margin: 0 3px;
 }
 
-/* Floating Bulk Selection Pill (Bottom Center of Canvas) */
 .vt-canvas-bulk-pill {
   position: absolute;
   bottom: 16px;
@@ -1657,7 +2109,6 @@ html[data-theme="light"] .vt-canvas-stage {
   color: var(--text);
 }
 
-/* Floating Slide Inspector (Bottom-Right on Desktop, Bottom Sheet on Mobile) */
 .vt-canvas-inspector {
   position: absolute;
   bottom: 16px;
@@ -1731,7 +2182,511 @@ html[data-theme="light"] .vt-canvas-stage {
 }
 
 /* ==========================================================================
-   9. TOAST NOTIFICATION
+   9. MULTI-PROFILE MODALS: UPSELL, REMOVE CONFIRM & 4-STEP ADD PROFILE
+   ========================================================================== */
+.vt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.vt-dialog-box {
+  width: 100%;
+  max-width: 360px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: var(--float-shadow);
+}
+
+.vt-dialog-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.vt-dialog-body {
+  margin: 8px 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.vt-dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vt-dialog-row-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.vt-btn-primary-lg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  border-radius: 11px;
+  border: 0;
+  background: #F59E0B;
+  color: #09090B;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color var(--transition);
+}
+
+.vt-btn-primary-lg:hover {
+  background: var(--accent-hover);
+}
+
+.vt-btn-danger-lg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 42px;
+  border-radius: 10px;
+  border: 0;
+  background: #EF4444;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity var(--transition);
+}
+
+.vt-btn-danger-lg:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.vt-btn-danger-lg:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vt-btn-ghost-lg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  transition: border-color var(--transition);
+}
+
+.vt-btn-ghost-lg:hover {
+  border-color: var(--border-hover);
+}
+
+/* Add Profile 4-Step Wizard Modal */
+.vt-ap-modal {
+  width: 440px;
+  max-width: 100%;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: var(--float-shadow);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.vt-ap-top {
+  display: grid;
+  grid-template-columns: 34px 1fr 34px;
+  align-items: center;
+  gap: 10px;
+}
+
+.vt-ap-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: border-color var(--transition);
+}
+
+.vt-ap-icon-btn:hover {
+  border-color: var(--border-hover);
+}
+
+.vt-ap-icon-btn.off {
+  visibility: hidden;
+}
+
+.vt-ap-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--elevated);
+  overflow: hidden;
+}
+
+.vt-ap-fill {
+  height: 100%;
+  width: 25%;
+  background: #F59E0B;
+  border-radius: 999px;
+  transition: width 240ms ease;
+}
+
+.vt-ap-steplabel {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.vt-ap-title {
+  margin: 20px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.vt-ap-sub {
+  margin: 6px 0 20px;
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.vt-ap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vt-ap-plat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--elevated);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.vt-ap-plat:hover {
+  border-color: var(--border-hover);
+}
+
+.vt-ap-plat[aria-checked="true"] {
+  border-color: #F59E0B;
+  background: var(--accent-soft);
+}
+
+.vt-ap-radio {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border-hover);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[aria-checked="true"] .vt-ap-radio {
+  border-color: #F59E0B;
+  background: #F59E0B;
+}
+
+[aria-checked="true"] .vt-ap-radio::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #09090B;
+}
+
+.vt-ap-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.vt-ap-at {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.vt-ap-input {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+}
+
+.vt-ap-wrap.at .vt-ap-input {
+  padding-left: 34px;
+}
+
+.vt-ap-input:focus {
+  border-color: #F59E0B;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.vt-ap-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.vt-ap-error {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  color: var(--danger);
+}
+
+.vt-ap-error:empty {
+  display: none;
+}
+
+.vt-ap-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vt-ap-chip {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.vt-ap-chip[aria-pressed="true"] {
+  border-color: #F59E0B;
+  background: var(--accent-soft);
+  color: #F59E0B;
+}
+
+.vt-ap-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.vt-ap-addrow {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.vt-ap-addbtn {
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.vt-ap-addbtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.vt-ap-actions {
+  margin-top: 24px;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vt-ap-submit {
+  width: 100%;
+  height: 52px;
+  border-radius: 12px;
+  border: 0;
+  background: #F59E0B;
+  color: #09090B;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color var(--transition);
+}
+
+.vt-ap-submit:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.vt-ap-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.vt-ap-skip {
+  background: none;
+  border: 0;
+  padding: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.vt-ap-skip:hover {
+  color: var(--text);
+}
+
+/* Mini Building View inside Add Profile Modal */
+.vt-ap-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.vt-ap-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #F59E0B;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+}
+
+.vt-ap-checklist {
+  list-style: none;
+  margin: 18px 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vt-ap-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text);
+}
+
+.vt-ap-tick {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--success-text);
+  flex-shrink: 0;
+}
+
+.vt-ap-spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #F59E0B;
+  border-right-color: transparent;
+  animation: vtSpin 0.7s linear infinite;
+}
+
+@keyframes vtSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Discard Confirmation Banner inside Modal */
+.vt-ap-discard-bar {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--elevated);
+  border: 1px solid var(--border-hover);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 639px) {
+  .vt-modal-backdrop.is-ap-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .vt-ap-modal {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: 0;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    animation: vtSlideUp 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .vt-ap-actions {
+    margin-top: auto;
+    padding-top: 20px;
+  }
+}
+
+@keyframes vtSlideUp {
+  from { transform: translateY(36px); opacity: 0.6; }
+  to { transform: none; opacity: 1; }
+}
+
+/* ==========================================================================
+   10. TOAST NOTIFICATION
    ========================================================================== */
 .vt-toast {
   position: fixed;
@@ -1768,7 +2723,7 @@ html[data-theme="light"] .vt-canvas-stage {
 }
 
 /* ==========================================================================
-   10. RESPONSIVE MOBILE ADJUSTMENTS (375PX SAFE)
+   11. RESPONSIVE MOBILE ADJUSTMENTS (375PX SAFE)
    ========================================================================== */
 @media (max-width: 767px) {
   .vt-workspace-wrap {
@@ -1958,26 +2913,129 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
         </div>
       </div>
 
-      <!-- Section 4: Your Profile -->
+      <!-- Section 4: Your Profile & Multi-Profile Switcher -->
       <div>
         <div class="vt-drawer-sec-title">Your Profile</div>
         <div class="vt-drawer-profile-card">
+          <!-- Profiles Switcher Block -->
+          <div>
+            <div class="vt-profiles-head">
+              <span class="vt-profiles-label">PROFILES</span>
+              <span class="vt-profiles-count" id="drawerProfileCount">1/1</span>
+            </div>
+            <div class="vt-profile-list" id="drawerProfileList"></div>
+            <button type="button" class="vt-add-profile-btn" id="addProfileDrawerBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <span>Add profile · Creator Pro</span>
+            </button>
+          </div>
+
+          <div class="vt-drawer-divider"></div>
+
           <div class="vt-drawer-handle-row">
             <span class="vt-drawer-handle" id="drawerHandle">@zimgrids</span>
             <span class="vt-plan-tag" id="drawerPlanTag">Early Bird</span>
           </div>
           <div class="vt-pill-cluster" id="drawerPlatforms"></div>
           <div class="vt-pill-cluster" id="drawerNiches"></div>
+
+          <!-- Account-wide Daily Tray Time Row -->
+          <div class="vt-drawer-droptime-row">
+            <div>
+              <div class="vt-drawer-droptime-label">Daily tray time</div>
+              <div class="vt-drawer-droptime-val" id="drawerDropTimeValue">6:00 AM</div>
+            </div>
+            <button type="button" class="vt-drawer-droptime-btn" id="drawerChangeDropBtn">Change</button>
+          </div>
+
           <div class="vt-drawer-links">
             <a href="login.html" class="vt-drawer-link-btn">Edit Profile</a>
             <a href="index.html" class="vt-drawer-link-btn">Back to Home</a>
             <button type="button" class="vt-drawer-link-btn" id="drawerSignOutBtn" hidden style="cursor:pointer;font-family:inherit;">Sign Out</button>
           </div>
-          <div id="drawerAccountEmail" hidden style="margin-top:8px;font-size:11.5px;color:var(--text-muted);word-break:break-all;"></div>
+          <div id="drawerAccountEmail" hidden style="margin-top:4px;font-size:11.5px;color:var(--text-muted);word-break:break-all;"></div>
         </div>
       </div>
     </div>
   </aside>
+
+  <!-- ==================== DROP TIME POPOVER / BOTTOM SHEET ==================== -->
+  <div class="vt-drop-backdrop" id="dropTimeBackdrop" hidden></div>
+  <div
+    class="vt-drop-popover"
+    id="dropTimePopover"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dropPopoverTitle"
+    hidden
+  >
+    <h2 class="vt-drop-title" id="dropPopoverTitle">Daily tray time</h2>
+    <p class="vt-drop-hint">Your fresh tray will be ready at this time every day.</p>
+    <div class="vt-drop-chips" id="dropQuickChips">
+      <button type="button" class="vt-drop-chip" data-quick-time="05:00">5:00 AM</button>
+      <button type="button" class="vt-drop-chip" data-quick-time="06:00">6:00 AM</button>
+      <button type="button" class="vt-drop-chip" data-quick-time="07:00">7:00 AM</button>
+      <button type="button" class="vt-drop-chip" data-quick-time="08:00">8:00 AM</button>
+    </div>
+    <label class="vt-drop-label" for="dropTimeInput">Or pick a time</label>
+    <input type="time" id="dropTimeInput" class="vt-drop-input" step="900" value="06:00">
+    <div class="vt-drop-tz">Timezone: <span id="dropTimezoneLabel">UTC</span></div>
+    <button type="button" class="vt-drop-save-btn" id="saveDropTimeBtn">Save</button>
+    <button type="button" class="vt-drop-cancel-btn" id="cancelDropTimeBtn">Cancel</button>
+  </div>
+
+  <!-- ==================== EARLY BIRD UPSELL POPOVER MODAL ==================== -->
+  <div class="vt-modal-backdrop" id="upsellBackdrop" hidden>
+    <div class="vt-dialog-box" role="dialog" aria-modal="true" aria-labelledby="upsellTitle">
+      <h2 class="vt-dialog-title" id="upsellTitle">Manage up to 3 profiles</h2>
+      <p class="vt-dialog-body">Creator Pro gives you 3 creator profiles, each with its own daily tray.</p>
+      <div class="vt-dialog-actions">
+        <a href="index.html#pricing" class="vt-btn-primary-lg" id="upsellUpgradeLink">Upgrade to Creator Pro · $10/mo</a>
+        <button type="button" class="vt-drop-cancel-btn" id="upsellCloseBtn" style="margin-top:2px;">Not now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== REMOVE EXTRA PROFILE CONFIRM DIALOG ==================== -->
+  <div class="vt-modal-backdrop" id="removeProfileBackdrop" hidden>
+    <div class="vt-dialog-box" role="dialog" aria-modal="true" aria-labelledby="removeProfileTitle">
+      <h2 class="vt-dialog-title" id="removeProfileTitle">Remove profile?</h2>
+      <p class="vt-dialog-body" id="removeProfileMessage">Remove @handle? Its drafts will be deleted too.</p>
+      <div class="vt-dialog-row-actions">
+        <button type="button" class="vt-btn-ghost-lg" id="cancelRemoveProfileBtn">Cancel</button>
+        <button type="button" class="vt-btn-danger-lg" id="confirmRemoveProfileBtn">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD PROFILE 4-STEP WIZARD MODAL ==================== -->
+  <div class="vt-modal-backdrop is-ap-backdrop" id="addProfileBackdrop" hidden>
+    <div class="vt-ap-modal" id="addProfileModal" role="dialog" aria-modal="true" aria-labelledby="apModalTitle">
+      <div class="vt-ap-top" id="apTopBar">
+        <button type="button" class="vt-ap-icon-btn off" id="apBackBtn" aria-label="Back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 18l-6-6 6-6"/>
+          </svg>
+        </button>
+        <div class="vt-ap-track"><div class="vt-ap-fill" id="apProgressFill"></div></div>
+        <button type="button" class="vt-ap-icon-btn" id="apCloseBtn" aria-label="Close add profile modal">✕</button>
+      </div>
+      <div class="vt-ap-steplabel" id="apStepLabel">Step 1 of 4</div>
+
+      <div id="apBody"></div>
+
+      <div class="vt-ap-discard-bar" id="apDiscardBar" hidden>
+        <span style="font-size:13.5px;font-weight:600;color:var(--text);">Discard this profile?</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="vt-btn-outline" id="apKeepEditingBtn">Keep editing</button>
+          <button type="button" class="vt-btn-amber-sm" style="background:var(--danger);color:#FFFFFF;" id="apConfirmDiscardBtn">Discard</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== CENTERED WORKSPACE CONTAINER ==================== -->
   <main class="vt-workspace-wrap">
@@ -1992,6 +3050,16 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
         </svg>
         <h1 class="vt-brand-title">ViralTray</h1>
         <span class="vt-batch-badge" id="activeDateBadge">Today (Dec 28)</span>
+      </div>
+
+      <!-- Inline Next Tray Drop Strip -->
+      <div class="vt-next-drop" id="nextDropStrip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+        <span>Next tray drops <b id="nextDropWhen">tomorrow at 6:00 AM</b></span>
+        <button type="button" id="changeDropBtn">Change time</button>
       </div>
 
       <!-- Single-line Tip of the Day Bar -->
@@ -2054,13 +3122,13 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
 <script src="supabase-client.js"></script>
 <script>
 /* ==========================================================================
-   VIRALTRAY WORKSPACE APPLICATION — FULL STATE, RENDERERS & PNG EXPORTER
+   VIRALTRAY WORKSPACE APPLICATION — DROP TIME, MULTI-PROFILE & PNG EXPORTER
    ========================================================================== */
 (function () {
   "use strict";
 
   /* ------------------------------------------------------------------------
-     1. CURATED DATA: TIPS, 6 POST DRAFTS, 6 UI SHOWCASES, 6 REPLY TARGETS
+     1. CURATED DATA: TIPS, NICHES, SUGGESTED CREATORS & STARTER TRAY TEMPLATES
      ------------------------------------------------------------------------ */
   const GROWTH_TIPS = [
     "Space 3–5 high-signal posts across the day and spend 15 minutes replying early to creators in your radar.",
@@ -2071,7 +3139,41 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     "Ask one sharp, specific question in replies to peers in your niche—curiosity outperforms generic praise."
   ];
 
-  const POST_DRAFTS_DATA = [
+  const BUILTIN_NICHES = [
+    "AI Tools",
+    "UI/UX Design",
+    "SaaS & Startups",
+    "Marketing & Growth",
+    "Indie Hacking",
+    "Frontend Craft"
+  ];
+
+  const CREATOR_SUGGESTIONS = [
+    { handle: "@levelsio", niches: ["Indie Hacking", "SaaS & Startups", "AI Tools"] },
+    { handle: "@marclou", niches: ["Indie Hacking", "SaaS & Startups"] },
+    { handle: "@tibo_maker", niches: ["Indie Hacking", "Marketing & Growth", "SaaS & Startups"] },
+    { handle: "@dvassallo", niches: ["Indie Hacking", "SaaS & Startups"] },
+    { handle: "@arvidkahl", niches: ["Indie Hacking", "SaaS & Startups"] },
+    { handle: "@gregisenberg", niches: ["SaaS & Startups", "Marketing & Growth", "AI Tools"] },
+    { handle: "@benjitaylor", niches: ["UI/UX Design"] },
+    { handle: "@flornkm", niches: ["UI/UX Design"] },
+    { handle: "@emilkowalski", niches: ["UI/UX Design", "Frontend Craft"] },
+    { handle: "@shadcn", niches: ["AI Tools", "UI/UX Design", "Frontend Craft"] },
+    { handle: "@raunofreiberg", niches: ["UI/UX Design", "Frontend Craft"] },
+    { handle: "@steveschoger", niches: ["AI Tools", "UI/UX Design"] },
+    { handle: "@FonsMans", niches: ["AI Tools", "UI/UX Design"] },
+    { handle: "@jh3yy", niches: ["UI/UX Design", "Frontend Craft"] },
+    { handle: "@pacocoursey", niches: ["UI/UX Design", "Frontend Craft"] },
+    { handle: "@brian_lovin", niches: ["UI/UX Design", "Frontend Craft"] },
+    { handle: "@thejustinwelsh", niches: ["Marketing & Growth"] },
+    { handle: "@dickiebush", niches: ["Marketing & Growth"] },
+    { handle: "@SahilBloom", niches: ["Marketing & Growth"] },
+    { handle: "@rauchg", niches: ["Frontend Craft", "SaaS & Startups", "AI Tools"] },
+    { handle: "@swyx", niches: ["AI Tools", "Frontend Craft"] },
+    { handle: "@karpathy", niches: ["AI Tools"] }
+  ];
+
+  const BASE_POST_DRAFTS = [
     {
       id: "slot-01",
       slot: "SLOT 01",
@@ -2833,7 +3935,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     }
   ];
 
-  const REPLY_TARGETS_DATA = [
+  const BASE_REPLY_TARGETS = [
     {
       id: "rep-01",
       name: "Rauno Freiberg",
@@ -2908,18 +4010,46 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     }
   ];
 
+  const cloneData = obj => JSON.parse(JSON.stringify(obj));
+  const POST_DRAFTS_DATA = cloneData(BASE_POST_DRAFTS);
+  const REPLY_TARGETS_DATA = cloneData(BASE_REPLY_TARGETS);
+
   /* ------------------------------------------------------------------------
-     2. SHARED LOCALSTORAGE STATE HYDRATION
+     2. SHARED LOCALSTORAGE, DROP TIME & MULTI-PROFILE STATE HYDRATION
      ------------------------------------------------------------------------ */
+  const BROWSER_TIMEZONE = (() => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    } catch (e) {
+      return "UTC";
+    }
+  })();
+
+  const isValidHHMM = v => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(v || "").trim());
+
   const DEFAULT_PROFILE = {
     handle: "@zimgrids",
     platforms: ["X"],
     niches: ["UI/UX Design", "AI Tools"],
     creators: ["@rauno", "@levelsio", "@gregisenberg"],
-    plan: "Early Bird"
+    plan: "Early Bird",
+    rawPlan: "",
+    dropTime: "06:00",
+    timezone: BROWSER_TIMEZONE
   };
 
   let profile = { ...DEFAULT_PROFILE };
+  let mainProfile = {
+    id: null,
+    isMain: true,
+    platform: "X",
+    handle: "@zimgrids",
+    niches: ["UI/UX Design", "AI Tools"],
+    creators: ["@rauno", "@levelsio", "@gregisenberg"]
+  };
+  let extraProfiles = [];
+  let activeProfileId = null;
+
   try {
     const rawProfile = localStorage.getItem("viraltray-profile");
     if (rawProfile) {
@@ -2935,71 +4065,167 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
           ? parsed.creators
           : DEFAULT_PROFILE.creators;
         const rawHandle = parsed.handle ? String(parsed.handle).trim() : DEFAULT_PROFILE.handle;
+        const formattedHandle = rawHandle.startsWith("@") ? rawHandle : "@" + rawHandle;
+        const rawPlan = parsed.plan || "";
+
         profile = {
-          handle: rawHandle.startsWith("@") ? rawHandle : "@" + rawHandle,
+          handle: formattedHandle,
           platforms: normalizedPlatforms,
           niches: normalizedNiches,
           creators: normalizedCreators,
-          plan: parsed.plan === "pro" ? "Creator Pro" : (parsed.plan === "early-bird" ? "Early Bird" : (parsed.plan || "Early Bird"))
+          plan: (rawPlan === "pro" || rawPlan === "creator_pro") ? "Creator Pro" : (rawPlan === "early-bird" || rawPlan === "early_bird" ? "Early Bird" : (rawPlan || "Early Bird")),
+          rawPlan: rawPlan,
+          dropTime: isValidHHMM(parsed.dropTime) ? parsed.dropTime : "06:00",
+          timezone: parsed.timezone || BROWSER_TIMEZONE
+        };
+
+        mainProfile = {
+          id: null,
+          isMain: true,
+          platform: normalizedPlatforms[0] || "X",
+          handle: formattedHandle,
+          niches: normalizedNiches.slice(),
+          creators: normalizedCreators.slice()
         };
       }
     }
   } catch (e) {}
-
-  let wsState = {
-    activeTab: "drafts",
-    activeDate: "Today (Dec 28)",
-    tipIndex: 0,
-    brightness: 100,
-    uiZoom: 210,
-    starredIds: ["slot-01", "slot-02"],
-    selectedVariants: {
-      "slot-01": "V1",
-      "slot-02": "V1",
-      "slot-03": "V1",
-      "slot-04": "V1",
-      "slot-05": "V1",
-      "slot-06": "V1"
-    },
-    editedDrafts: {},
-    draftSearch: "",
-    starredOnly: false,
-    activeSlides: {},
-    openInfoIds: {},
-    replyTabs: {},
-    completedReplies: [],
-    replyPendingOnly: false,
-    canvasSelectedSlides: [],
-    canvasInspectedSlideId: null,
-    canvasCamera: null
-  };
 
   try {
-    const rawWs = localStorage.getItem("viraltray-workspace-state");
-    if (rawWs) {
-      const parsedWs = JSON.parse(rawWs);
-      if (parsedWs && typeof parsedWs === "object") {
-        wsState = {
-          ...wsState,
-          ...parsedWs,
-          selectedVariants: { ...wsState.selectedVariants, ...(parsedWs.selectedVariants || {}) },
-          editedDrafts: parsedWs.editedDrafts || {},
-          activeSlides: parsedWs.activeSlides || {},
-          openInfoIds: parsedWs.openInfoIds || {},
-          replyTabs: parsedWs.replyTabs || {},
-          starredIds: Array.isArray(parsedWs.starredIds) ? parsedWs.starredIds : wsState.starredIds,
-          completedReplies: Array.isArray(parsedWs.completedReplies) ? parsedWs.completedReplies : [],
-          canvasSelectedSlides: Array.isArray(parsedWs.canvasSelectedSlides) ? parsedWs.canvasSelectedSlides : [],
-          canvasInspectedSlideId: typeof parsedWs.canvasInspectedSlideId === "string" ? parsedWs.canvasInspectedSlideId : null,
-          canvasCamera: parsedWs.canvasCamera && typeof parsedWs.canvasCamera === "object" ? parsedWs.canvasCamera : null
-        };
+    const rawExtras = localStorage.getItem("viraltray-creator-profiles");
+    if (rawExtras) {
+      const parsedExtras = JSON.parse(rawExtras);
+      if (Array.isArray(parsedExtras)) {
+        extraProfiles = parsedExtras.filter(x => x && typeof x === "object" && x.id && x.handle);
       }
     }
   } catch (e) {}
+
+  try {
+    const savedActive = localStorage.getItem("viraltray-active-profile");
+    if (savedActive && savedActive !== "null") {
+      activeProfileId = savedActive;
+    }
+  } catch (e) {}
+
+  // Preview rule until billing exists: Pro if profiles.plan === "creator_pro" OR localStorage viraltray-profile.plan === "pro"
+  function isCreatorPro() {
+    if (profile.rawPlan === "creator_pro" || profile.rawPlan === "pro") return true;
+    try {
+      const stored = JSON.parse(localStorage.getItem("viraltray-profile") || "null");
+      if (stored && (stored.plan === "pro" || stored.plan === "creator_pro")) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function defaultWsState() {
+    return {
+      activeTab: "drafts",
+      activeDate: "Today (Dec 28)",
+      tipIndex: 0,
+      brightness: 100,
+      uiZoom: 210,
+      starredIds: ["slot-01", "slot-02"],
+      selectedVariants: {
+        "slot-01": "V1",
+        "slot-02": "V1",
+        "slot-03": "V1",
+        "slot-04": "V1",
+        "slot-05": "V1",
+        "slot-06": "V1"
+      },
+      editedDrafts: {},
+      draftSearch: "",
+      starredOnly: false,
+      activeSlides: {},
+      openInfoIds: {},
+      replyTabs: {},
+      completedReplies: [],
+      replyPendingOnly: false,
+      canvasSelectedSlides: [],
+      canvasInspectedSlideId: null,
+      canvasCamera: null
+    };
+  }
+
+  let wsState = defaultWsState();
+
+  function wsStorageKeyFor(profId) {
+    return profId ? `viraltray-workspace-state:${profId}` : "viraltray-workspace-state";
+  }
+
+  function loadWsStateForProfile(profId) {
+    const base = defaultWsState();
+    // Preserve global UI preferences across profile switches
+    const keepTab = wsState.activeTab || base.activeTab;
+    const keepDate = wsState.activeDate || base.activeDate;
+    const keepTip = wsState.tipIndex || base.tipIndex;
+    const keepBrightness = wsState.brightness || base.brightness;
+
+    try {
+      const rawWs = localStorage.getItem(wsStorageKeyFor(profId));
+      if (rawWs) {
+        const parsedWs = JSON.parse(rawWs);
+        if (parsedWs && typeof parsedWs === "object") {
+          wsState = {
+            ...base,
+            ...parsedWs,
+            activeTab: parsedWs.activeTab || keepTab,
+            activeDate: parsedWs.activeDate || keepDate,
+            tipIndex: typeof parsedWs.tipIndex === "number" ? parsedWs.tipIndex : keepTip,
+            brightness: typeof parsedWs.brightness === "number" ? parsedWs.brightness : keepBrightness,
+            selectedVariants: { ...base.selectedVariants, ...(parsedWs.selectedVariants || {}) },
+            editedDrafts: parsedWs.editedDrafts || {},
+            activeSlides: parsedWs.activeSlides || {},
+            openInfoIds: parsedWs.openInfoIds || {},
+            replyTabs: parsedWs.replyTabs || {},
+            starredIds: Array.isArray(parsedWs.starredIds) ? parsedWs.starredIds : base.starredIds,
+            completedReplies: Array.isArray(parsedWs.completedReplies) ? parsedWs.completedReplies : [],
+            canvasSelectedSlides: Array.isArray(parsedWs.canvasSelectedSlides) ? parsedWs.canvasSelectedSlides : [],
+            canvasInspectedSlideId: typeof parsedWs.canvasInspectedSlideId === "string" ? parsedWs.canvasInspectedSlideId : null,
+            canvasCamera: parsedWs.canvasCamera && typeof parsedWs.canvasCamera === "object" ? parsedWs.canvasCamera : null
+          };
+          return;
+        }
+      }
+    } catch (e) {}
+
+    wsState = {
+      ...base,
+      activeTab: keepTab,
+      activeDate: keepDate,
+      tipIndex: keepTip,
+      brightness: keepBrightness
+    };
+  }
+
+  loadWsStateForProfile(activeProfileId);
 
   function saveWorkspaceState() {
     try {
-      localStorage.setItem("viraltray-workspace-state", JSON.stringify(wsState));
+      localStorage.setItem(wsStorageKeyFor(activeProfileId), JSON.stringify(wsState));
+    } catch (e) {}
+  }
+
+  function persistLocalProfileDropSettings() {
+    try {
+      const prev = JSON.parse(localStorage.getItem("viraltray-profile") || "{}") || {};
+      prev.dropTime = profile.dropTime;
+      prev.timezone = profile.timezone;
+      localStorage.setItem("viraltray-profile", JSON.stringify(prev));
+    } catch (e) {}
+  }
+
+  function persistDemoExtraProfiles() {
+    try {
+      localStorage.setItem("viraltray-creator-profiles", JSON.stringify(extraProfiles));
+    } catch (e) {}
+  }
+
+  function persistActiveProfileId() {
+    try {
+      if (activeProfileId) localStorage.setItem("viraltray-active-profile", activeProfileId);
+      else localStorage.removeItem("viraltray-active-profile");
     } catch (e) {}
   }
 
@@ -3055,7 +4281,6 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   }
 
   function drawCardHeader(ctx, kicker, title, subtitle) {
-    // Obsidian background & outer border
     ctx.fillStyle = "#09090B";
     ctx.fillRect(0, 0, 1200, 900);
 
@@ -3064,7 +4289,6 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     roundRect(ctx, 36, 36, 1128, 828, 28);
     ctx.stroke();
 
-    // Amber ViralTray 2x2 brand mark
     ctx.fillStyle = "#F59E0B";
     roundRect(ctx, 84, 78, 34, 34, 8);
     ctx.fill();
@@ -3078,7 +4302,6 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     roundRect(ctx, 103, 97, 8, 8, 2);
     ctx.fill();
 
-    // Brand name & kicker
     ctx.fillStyle = "#FAFAFA";
     ctx.font = "600 22px Inter, sans-serif";
     ctx.fillText("ViralTray", 130, 103);
@@ -3087,7 +4310,6 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     ctx.font = "600 18px monospace";
     ctx.fillText(kicker, 900, 102);
 
-    // Main title & subtitle
     ctx.fillStyle = "#FAFAFA";
     ctx.font = "700 48px Inter, sans-serif";
     ctx.fillText(title, 84, 192);
@@ -3096,7 +4318,6 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     ctx.font = "400 24px Inter, sans-serif";
     ctx.fillText(subtitle, 84, 236);
 
-    // Footer watermark
     ctx.fillStyle = "#71717A";
     ctx.font = "500 18px monospace";
     ctx.fillText("1200 × 900 · Exported from ViralTray Workspace", 84, 824);
@@ -3125,7 +4346,184 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   }
 
   /* ------------------------------------------------------------------------
-     4. THEME SYNC ("viraltray-theme") & CARD BRIGHTNESS
+     4. DAILY TRAY DROP TIME ENGINE, STRIP & POPOVER / MOBILE SHEET
+     ------------------------------------------------------------------------ */
+  function formatDropTime12h(hhmm) {
+    const valid = isValidHHMM(hhmm) ? hhmm : "06:00";
+    const [hStr, mStr] = valid.split(":");
+    const d = new Date();
+    d.setHours(Number(hStr) || 0, Number(mStr) || 0, 0, 0);
+    return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+
+  function getNowMinutesInTimezone(tz) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz || BROWSER_TIMEZONE,
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit"
+      }).formatToParts(new Date());
+      let h = Number(parts.find(p => p.type === "hour")?.value ?? 0);
+      const m = Number(parts.find(p => p.type === "minute")?.value ?? 0);
+      if (h === 24) h = 0;
+      return h * 60 + m;
+    } catch (e) {
+      const now = new Date();
+      return now.getHours() * 60 + now.getMinutes();
+    }
+  }
+
+  function getNextDropPhrase(hhmm, tz) {
+    const valid = isValidHHMM(hhmm) ? hhmm : "06:00";
+    const [hStr, mStr] = valid.split(":");
+    const targetMins = (Number(hStr) || 0) * 60 + (Number(mStr) || 0);
+    const nowMins = getNowMinutesInTimezone(tz);
+    const dayWord = targetMins > nowMins ? "today" : "tomorrow";
+    return `${dayWord} at ${formatDropTime12h(valid)}`;
+  }
+
+  function updateDropTimeUI() {
+    const timeStr = isValidHHMM(profile.dropTime) ? profile.dropTime : "06:00";
+    const tzStr = profile.timezone || BROWSER_TIMEZONE;
+
+    const whenEl = document.getElementById("nextDropWhen");
+    const drawerValEl = document.getElementById("drawerDropTimeValue");
+    const tzLabelEl = document.getElementById("dropTimezoneLabel");
+
+    if (whenEl) whenEl.textContent = getNextDropPhrase(timeStr, tzStr);
+    if (drawerValEl) drawerValEl.textContent = formatDropTime12h(timeStr);
+    if (tzLabelEl) tzLabelEl.textContent = tzStr;
+  }
+
+  updateDropTimeUI();
+  setInterval(updateDropTimeUI, 60000);
+
+  const dropBackdrop = document.getElementById("dropTimeBackdrop");
+  const dropPopover = document.getElementById("dropTimePopover");
+  const dropTimeInput = document.getElementById("dropTimeInput");
+  const saveDropTimeBtn = document.getElementById("saveDropTimeBtn");
+  const cancelDropTimeBtn = document.getElementById("cancelDropTimeBtn");
+  const dropQuickChips = Array.from(document.querySelectorAll("[data-quick-time]"));
+  let dropReturnFocusEl = null;
+
+  function syncDropQuickChips(hhmm) {
+    dropQuickChips.forEach(chip => {
+      const match = chip.getAttribute("data-quick-time") === hhmm;
+      chip.classList.toggle("active", match);
+      chip.setAttribute("aria-pressed", String(match));
+    });
+  }
+
+  function positionDropPopover() {
+    if (window.innerWidth < 640) {
+      dropPopover.style.left = "";
+      dropPopover.style.top = "";
+      return;
+    }
+    const anchor = document.getElementById("nextDropStrip");
+    if (!anchor) return;
+    const rect = anchor.getBoundingClientRect();
+    const popW = 300;
+    const left = Math.min(
+      window.innerWidth - popW - 12,
+      Math.max(12, rect.left + rect.width / 2 - popW / 2)
+    );
+    const top = Math.min(window.innerHeight - 310, rect.bottom + 8);
+    dropPopover.style.left = `${Math.round(left)}px`;
+    dropPopover.style.top = `${Math.round(Math.max(12, top))}px`;
+  }
+
+  function openDropPopover(triggerEl) {
+    if (drawerEl.classList.contains("open")) {
+      setDrawerOpen(false, true);
+    }
+    dropReturnFocusEl = triggerEl || document.getElementById("changeDropBtn");
+    const currentVal = isValidHHMM(profile.dropTime) ? profile.dropTime : "06:00";
+    dropTimeInput.value = currentVal;
+    syncDropQuickChips(currentVal);
+    updateDropTimeUI();
+
+    dropBackdrop.hidden = false;
+    dropPopover.hidden = false;
+    positionDropPopover();
+    dropTimeInput.focus();
+  }
+
+  function closeDropPopover() {
+    if (dropPopover.hidden) return;
+    dropPopover.hidden = true;
+    dropBackdrop.hidden = true;
+    if (dropReturnFocusEl && typeof dropReturnFocusEl.focus === "function") {
+      dropReturnFocusEl.focus();
+    }
+  }
+
+  document.getElementById("changeDropBtn").addEventListener("click", e => {
+    openDropPopover(e.currentTarget);
+  });
+
+  document.getElementById("drawerChangeDropBtn").addEventListener("click", () => {
+    openDropPopover(document.getElementById("changeDropBtn"));
+  });
+
+  dropQuickChips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      const val = chip.getAttribute("data-quick-time");
+      dropTimeInput.value = val;
+      syncDropQuickChips(val);
+    });
+  });
+
+  dropTimeInput.addEventListener("input", () => {
+    syncDropQuickChips(dropTimeInput.value);
+  });
+
+  dropBackdrop.addEventListener("click", closeDropPopover);
+  cancelDropTimeBtn.addEventListener("click", closeDropPopover);
+
+  window.addEventListener("resize", () => {
+    if (!dropPopover.hidden) positionDropPopover();
+  });
+
+  saveDropTimeBtn.addEventListener("click", async () => {
+    const val = String(dropTimeInput.value || "").trim();
+    if (!isValidHHMM(val)) {
+      showToast("Please pick a valid time.");
+      dropTimeInput.focus();
+      return;
+    }
+
+    const tz = profile.timezone || BROWSER_TIMEZONE;
+    saveDropTimeBtn.disabled = true;
+
+    try {
+      if (cloudUser && VT) {
+        const { error } = await VT.saveProfile(cloudUser.id, {
+          drop_time: val,
+          timezone: tz
+        });
+        if (error) {
+          showToast("Couldn't save time. Try again.");
+          return;
+        }
+      }
+
+      profile.dropTime = val;
+      profile.timezone = tz;
+      persistLocalProfileDropSettings();
+      updateDropTimeUI();
+      closeDropPopover();
+      showToast(`Daily tray time set to ${formatDropTime12h(val)} ✓`);
+    } catch (e) {
+      showToast("Couldn't save time. Try again.");
+    } finally {
+      saveDropTimeBtn.disabled = false;
+    }
+  });
+
+  /* ------------------------------------------------------------------------
+     5. THEME SYNC ("viraltray-theme") & CARD BRIGHTNESS
      ------------------------------------------------------------------------ */
   const htmlEl = document.documentElement;
   const sunIcon = document.getElementById("sunIcon");
@@ -3187,9 +4585,36 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   }
 
   /* ------------------------------------------------------------------------
-     5. HYDRATE LIVE PROFILE PILL & DRAWER PROFILE CARD
+     6. HYDRATE LIVE PROFILE PILL, DRAWER PROFILE CARD & MULTI-PROFILE LIST
      ------------------------------------------------------------------------ */
+  function getActiveProfileObj() {
+    if (activeProfileId) {
+      const found = extraProfiles.find(p => p.id === activeProfileId);
+      if (found) return found;
+    }
+    return mainProfile;
+  }
+
+  function syncActiveProfileFields() {
+    const active = getActiveProfileObj();
+    const h = active.handle ? (active.handle.startsWith("@") ? active.handle : "@" + active.handle) : "@zimgrids";
+    const plat = active.platform || (mainProfile.platform || "X");
+    const niches = Array.isArray(active.niches) && active.niches.length
+      ? active.niches
+      : (mainProfile.niches || ["UI/UX Design", "AI Tools"]);
+    const creators = Array.isArray(active.favorite_creators) && active.favorite_creators.length
+      ? active.favorite_creators
+      : (Array.isArray(active.creators) && active.creators.length ? active.creators : (mainProfile.creators || []));
+
+    profile.handle = h;
+    profile.platforms = [plat];
+    profile.niches = niches;
+    profile.creators = creators;
+    profile.plan = isCreatorPro() ? "Creator Pro" : "Early Bird";
+  }
+
   function hydrateProfileUI() {
+    syncActiveProfileFields();
     const handle = profile.handle || "@zimgrids";
     const initial = handle.replace(/^@/, "").charAt(0).toUpperCase() || "V";
 
@@ -3203,7 +4628,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     if (topAvatar) topAvatar.textContent = initial;
     if (topHandle) topHandle.textContent = handle;
     if (drawerHandle) drawerHandle.textContent = handle;
-    if (drawerPlan) drawerPlan.textContent = profile.plan || "Early Bird";
+    if (drawerPlan) drawerPlan.textContent = isCreatorPro() ? "Creator Pro" : "Early Bird";
 
     if (drawerPlatforms) {
       drawerPlatforms.innerHTML = (profile.platforms || ["X"]).map(p =>
@@ -3215,11 +4640,99 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
         `<span class="vt-mini-badge">${escapeHtml(n)}</span>`
       ).join("");
     }
+
+    renderDrawerProfiles();
+    updateDropTimeUI();
   }
+
+  let openProfileMenuId = null;
+
+  function renderDrawerProfiles() {
+    const pro = isCreatorPro();
+    const allProfiles = [mainProfile, ...extraProfiles];
+    const total = allProfiles.length;
+    const countEl = document.getElementById("drawerProfileCount");
+    const listEl = document.getElementById("drawerProfileList");
+    const addBtn = document.getElementById("addProfileDrawerBtn");
+
+    if (countEl) {
+      countEl.textContent = pro ? `${Math.min(3, total)}/3` : "1/1";
+    }
+
+    if (listEl) {
+      listEl.innerHTML = allProfiles.map(prof => {
+        const isActive = prof.isMain ? !activeProfileId : activeProfileId === prof.id;
+        const h = prof.handle.startsWith("@") ? prof.handle : "@" + prof.handle;
+        const initial = h.replace(/^@/, "").charAt(0).toUpperCase() || "V";
+        const plat = prof.platform || "X";
+        const nicheStr = Array.isArray(prof.niches) && prof.niches.length ? prof.niches.join(", ") : "Creator";
+        const menuOpen = !prof.isMain && openProfileMenuId === prof.id;
+
+        return `
+          <div
+            class="vt-profile-row ${isActive ? "active" : ""}"
+            role="button"
+            tabindex="0"
+            data-switch-profile="${prof.isMain ? "" : escapeHtml(prof.id)}"
+            aria-current="${isActive ? "true" : "false"}"
+          >
+            <span class="vt-profile-row-avatar" aria-hidden="true">${escapeHtml(initial)}</span>
+            <div class="vt-profile-row-info">
+              <div class="vt-profile-row-handle">${escapeHtml(h)}</div>
+              <div class="vt-profile-row-sub">${escapeHtml(plat)} · ${escapeHtml(nicheStr)}</div>
+            </div>
+            <div class="vt-profile-row-end">
+              ${isActive ? `<span class="vt-profile-check" aria-label="Active profile">✓</span>` : ""}
+              ${!prof.isMain ? `
+                <button
+                  type="button"
+                  class="vt-profile-more-btn"
+                  data-profile-more="${escapeHtml(prof.id)}"
+                  aria-label="Profile options for ${escapeHtml(h)}"
+                  aria-expanded="${menuOpen}"
+                  title="Profile options"
+                >⋯</button>
+              ` : ""}
+            </div>
+            ${menuOpen ? `
+              <div class="vt-profile-menu" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="vt-profile-menu-item"
+                  data-remove-profile="${escapeHtml(prof.id)}"
+                >Remove profile</button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (addBtn) {
+      if (!pro) {
+        addBtn.disabled = false;
+        addBtn.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>Add profile · Creator Pro</span>
+        `;
+      } else if (total >= 3) {
+        addBtn.disabled = true;
+        addBtn.textContent = "3/3 profiles used";
+      } else {
+        addBtn.disabled = false;
+        addBtn.textContent = "+ Add profile";
+      }
+    }
+  }
+
   hydrateProfileUI();
 
   /* ------------------------------------------------------------------------
-     6. LEFT NAVIGATION DRAWER & DATE FILTER CONTROLS
+     7. LEFT NAVIGATION DRAWER & DATE FILTER CONTROLS
      ------------------------------------------------------------------------ */
   const drawerEl = document.getElementById("vtNavDrawer");
   const drawerBackdrop = document.getElementById("drawerBackdrop");
@@ -3227,14 +4740,18 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   const drawerCloseBtn = document.getElementById("drawerCloseBtn");
   const topProfilePill = document.getElementById("topProfilePill");
 
-  function setDrawerOpen(open) {
+  function setDrawerOpen(open, skipReturnFocus) {
+    if (!open && openProfileMenuId) {
+      openProfileMenuId = null;
+      renderDrawerProfiles();
+    }
     drawerEl.classList.toggle("open", open);
     drawerBackdrop.classList.toggle("open", open);
     drawerEl.setAttribute("aria-hidden", String(!open));
     drawerOpenBtn.setAttribute("aria-expanded", String(open));
     if (open) {
       drawerCloseBtn.focus();
-    } else {
+    } else if (!skipReturnFocus) {
       drawerOpenBtn.focus();
     }
   }
@@ -3244,8 +4761,741 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   drawerCloseBtn.addEventListener("click", () => setDrawerOpen(false));
   drawerBackdrop.addEventListener("click", () => setDrawerOpen(false));
 
+  // Drawer profile list interactions: switch profile, ⋯ menu, remove confirm
+  const drawerProfileListEl = document.getElementById("drawerProfileList");
+  drawerProfileListEl.addEventListener("click", e => {
+    const moreBtn = e.target.closest("[data-profile-more]");
+    if (moreBtn) {
+      e.stopPropagation();
+      const id = moreBtn.getAttribute("data-profile-more");
+      openProfileMenuId = openProfileMenuId === id ? null : id;
+      renderDrawerProfiles();
+      return;
+    }
+
+    const removeBtn = e.target.closest("[data-remove-profile]");
+    if (removeBtn) {
+      e.stopPropagation();
+      const id = removeBtn.getAttribute("data-remove-profile");
+      openProfileMenuId = null;
+      renderDrawerProfiles();
+      openRemoveProfileConfirm(id);
+      return;
+    }
+
+    const row = e.target.closest("[data-switch-profile]");
+    if (row) {
+      if (openProfileMenuId) {
+        openProfileMenuId = null;
+        renderDrawerProfiles();
+      }
+      const nextId = row.getAttribute("data-switch-profile") || null;
+      if (nextId !== activeProfileId) {
+        switchActiveProfile(nextId);
+      }
+    }
+  });
+
+  drawerProfileListEl.addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const row = e.target.closest("[data-switch-profile]");
+    if (!row || e.target.closest("button")) return;
+    e.preventDefault();
+    const nextId = row.getAttribute("data-switch-profile") || null;
+    if (nextId !== activeProfileId) {
+      switchActiveProfile(nextId);
+    }
+  });
+
+  document.addEventListener("click", e => {
+    if (openProfileMenuId && !e.target.closest(".vt-profile-row")) {
+      openProfileMenuId = null;
+      renderDrawerProfiles();
+    }
+  });
+
+  // Add Profile button in drawer (Upsell for Early Bird, 4-Step Modal for Pro)
+  const upsellBackdrop = document.getElementById("upsellBackdrop");
+  const upsellCloseBtn = document.getElementById("upsellCloseBtn");
+
+  function openUpsellModal() {
+    setDrawerOpen(false, true);
+    upsellBackdrop.hidden = false;
+    document.getElementById("upsellUpgradeLink").focus();
+  }
+
+  function closeUpsellModal() {
+    if (upsellBackdrop.hidden) return;
+    upsellBackdrop.hidden = true;
+    drawerOpenBtn.focus();
+  }
+
+  upsellCloseBtn.addEventListener("click", closeUpsellModal);
+  upsellBackdrop.addEventListener("click", e => {
+    if (e.target === upsellBackdrop) closeUpsellModal();
+  });
+
+  document.getElementById("addProfileDrawerBtn").addEventListener("click", () => {
+    if (!isCreatorPro()) {
+      openUpsellModal();
+      return;
+    }
+    const total = 1 + extraProfiles.length;
+    if (total >= 3) {
+      showToast("You've reached 3 profiles on Creator Pro.");
+      return;
+    }
+    openAddProfileModal();
+  });
+
+  // Remove Profile Confirmation Modal
+  const removeProfileBackdrop = document.getElementById("removeProfileBackdrop");
+  const removeProfileMessage = document.getElementById("removeProfileMessage");
+  const cancelRemoveProfileBtn = document.getElementById("cancelRemoveProfileBtn");
+  const confirmRemoveProfileBtn = document.getElementById("confirmRemoveProfileBtn");
+  let pendingRemoveProfileId = null;
+
+  function openRemoveProfileConfirm(profId) {
+    const prof = extraProfiles.find(p => p.id === profId);
+    if (!prof) return;
+    pendingRemoveProfileId = prof.id;
+    const h = prof.handle.startsWith("@") ? prof.handle : "@" + prof.handle;
+    removeProfileMessage.textContent = `Remove ${h}? Its drafts will be deleted too.`;
+    setDrawerOpen(false, true);
+    removeProfileBackdrop.hidden = false;
+    cancelRemoveProfileBtn.focus();
+  }
+
+  function closeRemoveProfileConfirm() {
+    if (removeProfileBackdrop.hidden) return;
+    removeProfileBackdrop.hidden = true;
+    pendingRemoveProfileId = null;
+    drawerOpenBtn.focus();
+  }
+
+  cancelRemoveProfileBtn.addEventListener("click", closeRemoveProfileConfirm);
+  removeProfileBackdrop.addEventListener("click", e => {
+    if (e.target === removeProfileBackdrop) closeRemoveProfileConfirm();
+  });
+
+  confirmRemoveProfileBtn.addEventListener("click", async () => {
+    const profId = pendingRemoveProfileId;
+    const prof = extraProfiles.find(p => p.id === profId);
+    if (!prof) {
+      closeRemoveProfileConfirm();
+      return;
+    }
+
+    const h = prof.handle.startsWith("@") ? prof.handle : "@" + prof.handle;
+    confirmRemoveProfileBtn.disabled = true;
+
+    try {
+      if (cloudUser && sb) {
+        await sb.from("drafts").delete().eq("user_id", cloudUser.id).eq("creator_profile_id", prof.id);
+        const { error } = await sb.from("creator_profiles").delete().eq("id", prof.id);
+        if (error) {
+          showToast("Couldn't remove profile. Try again.");
+          return;
+        }
+      }
+
+      extraProfiles = extraProfiles.filter(p => p.id !== prof.id);
+      if (!cloudUser) {
+        persistDemoExtraProfiles();
+        try { localStorage.removeItem(wsStorageKeyFor(prof.id)); } catch (e) {}
+      }
+
+      const wasActive = activeProfileId === prof.id;
+      closeRemoveProfileConfirm();
+
+      if (wasActive) {
+        await switchActiveProfile(null, true);
+      } else {
+        renderDrawerProfiles();
+      }
+      showToast(`Removed ${h}`);
+    } catch (e) {
+      showToast("Couldn't remove profile. Try again.");
+    } finally {
+      confirmRemoveProfileBtn.disabled = false;
+    }
+  });
+
+  /* ------------------------------------------------------------------------
+     8. ADD PROFILE 4-STEP WIZARD MODAL (CREATOR PRO)
+     ------------------------------------------------------------------------ */
+  const addProfileBackdrop = document.getElementById("addProfileBackdrop");
+  const addProfileModal = document.getElementById("addProfileModal");
+  const apTopBar = document.getElementById("apTopBar");
+  const apBackBtn = document.getElementById("apBackBtn");
+  const apCloseBtn = document.getElementById("apCloseBtn");
+  const apProgressFill = document.getElementById("apProgressFill");
+  const apStepLabel = document.getElementById("apStepLabel");
+  const apBody = document.getElementById("apBody");
+  const apDiscardBar = document.getElementById("apDiscardBar");
+
+  let apState = {
+    step: 1,
+    platform: "X",
+    handle: "",
+    niches: [],
+    customNiches: [],
+    creators: [],
+    building: false,
+    errorMsg: ""
+  };
+  let apAutoTimer = null;
+
+  const cleanHandleInput = v => String(v || "").trim().replace(/^@+/, "").replace(/[^a-zA-Z0-9._]/g, "");
+
+  function apHasData() {
+    return Boolean(
+      cleanHandleInput(apState.handle) ||
+      apState.niches.length > 0 ||
+      apState.creators.length > 0
+    );
+  }
+
+  function isDuplicateProfile(platform, cleanedHandle) {
+    const targetHandle = "@" + cleanedHandle.toLowerCase();
+    const targetPlat = String(platform || "X").toLowerCase();
+    const allProfs = [mainProfile, ...extraProfiles];
+    return allProfs.some(p => {
+      const pHandle = (p.handle.startsWith("@") ? p.handle : "@" + p.handle).toLowerCase();
+      const pPlat = String(p.platform || "X").toLowerCase();
+      return pHandle === targetHandle && pPlat === targetPlat;
+    });
+  }
+
+  function openAddProfileModal() {
+    clearTimeout(apAutoTimer);
+    apState = {
+      step: 1,
+      platform: "X",
+      handle: "",
+      niches: [],
+      customNiches: [],
+      creators: [],
+      building: false,
+      errorMsg: ""
+    };
+    apDiscardBar.hidden = true;
+    setDrawerOpen(false, true);
+    addProfileBackdrop.hidden = false;
+    renderAddProfileStep();
+  }
+
+  function forceCloseAddProfileModal() {
+    clearTimeout(apAutoTimer);
+    apDiscardBar.hidden = true;
+    addProfileBackdrop.hidden = true;
+    drawerOpenBtn.focus();
+  }
+
+  function requestCloseAddProfileModal() {
+    if (addProfileBackdrop.hidden || apState.building) return;
+    if (apHasData()) {
+      apDiscardBar.hidden = false;
+      document.getElementById("apKeepEditingBtn").focus();
+      return;
+    }
+    forceCloseAddProfileModal();
+  }
+
+  document.getElementById("apKeepEditingBtn").addEventListener("click", () => {
+    apDiscardBar.hidden = true;
+    apCloseBtn.focus();
+  });
+
+  document.getElementById("apConfirmDiscardBtn").addEventListener("click", forceCloseAddProfileModal);
+  apCloseBtn.addEventListener("click", requestCloseAddProfileModal);
+
+  apBackBtn.addEventListener("click", () => {
+    if (apState.building || apState.step <= 1) return;
+    clearTimeout(apAutoTimer);
+    apState.errorMsg = "";
+    apState.step -= 1;
+    renderAddProfileStep();
+  });
+
+  // Focus trap inside Add Profile Modal
+  addProfileModal.addEventListener("keydown", e => {
+    if (e.key !== "Tab" || addProfileBackdrop.hidden) return;
+    const focusables = Array.from(
+      addProfileModal.querySelectorAll('button:not([disabled]):not(.off), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')
+    ).filter(el => el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
+  function apRecommendedCreators(niches) {
+    const mine = niches.filter(n => BUILTIN_NICHES.includes(n));
+    if (!mine.length) return CREATOR_SUGGESTIONS.slice(0, 10);
+    return CREATOR_SUGGESTIONS
+      .map((c, i) => ({ c, i, m: c.niches.filter(n => mine.includes(n)).length }))
+      .filter(x => x.m > 0)
+      .sort((a, b) => b.m - a.m || a.i - b.i)
+      .map(x => x.c)
+      .slice(0, 10);
+  }
+
+  function renderAddProfileStep() {
+    apDiscardBar.hidden = true;
+
+    if (apState.building) {
+      apTopBar.hidden = true;
+      apStepLabel.hidden = true;
+      const h = "@" + cleanHandleInput(apState.handle);
+      const n1 = apState.niches[0] || "your niche";
+      apBody.innerHTML = `
+        <div class="vt-ap-live"><span class="vt-ap-dot"></span>LIVE · BUILDING TRAY</div>
+        <h2 class="vt-ap-title" id="apModalTitle">Building ${escapeHtml(h)}'s first tray…</h2>
+        <p class="vt-ap-sub">Tuning daily ideas for ${escapeHtml(apState.platform)}.</p>
+        <ul class="vt-ap-checklist" id="apBuildChecklist">
+          <li><span class="vt-ap-tick"><span class="vt-ap-spin"></span></span><span>Scanning ${escapeHtml(n1)}</span></li>
+          <li><span class="vt-ap-tick"><span class="vt-ap-spin"></span></span><span>Matching ${escapeHtml(apState.platform)} voice</span></li>
+          <li><span class="vt-ap-tick"><span class="vt-ap-spin"></span></span><span>Writing first drafts</span></li>
+        </ul>
+      `;
+      return;
+    }
+
+    apTopBar.hidden = false;
+    apStepLabel.hidden = false;
+    apBackBtn.classList.toggle("off", apState.step <= 1);
+    apProgressFill.style.width = `${(apState.step / 4) * 100}%`;
+    apStepLabel.textContent = `Step ${apState.step} of 4`;
+
+    if (apState.step === 1) {
+      const platforms = ["X", "LinkedIn", "Threads", "Instagram"];
+      apBody.innerHTML = `
+        <h2 class="vt-ap-title" id="apModalTitle">Which platform?</h2>
+        <p class="vt-ap-sub">ViralTray tunes ideas to this platform.</p>
+        <div class="vt-ap-list" role="radiogroup" aria-label="Platform selection">
+          ${platforms.map(p => `
+            <button
+              type="button"
+              role="radio"
+              class="vt-ap-plat"
+              data-ap-plat="${p}"
+              aria-checked="${apState.platform === p}"
+            >
+              <span>${p}</span>
+              <span class="vt-ap-radio"></span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="vt-ap-actions">
+          <button type="button" class="vt-ap-submit" id="apStep1Next">Continue</button>
+        </div>
+      `;
+
+      apBody.querySelectorAll("[data-ap-plat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          apState.platform = btn.getAttribute("data-ap-plat");
+          apBody.querySelectorAll("[data-ap-plat]").forEach(b => {
+            b.setAttribute("aria-checked", String(b.getAttribute("data-ap-plat") === apState.platform));
+          });
+          clearTimeout(apAutoTimer);
+          apAutoTimer = setTimeout(() => {
+            apState.step = 2;
+            apState.errorMsg = "";
+            renderAddProfileStep();
+          }, 250);
+        });
+      });
+
+      document.getElementById("apStep1Next").addEventListener("click", () => {
+        clearTimeout(apAutoTimer);
+        apState.step = 2;
+        apState.errorMsg = "";
+        renderAddProfileStep();
+      });
+      const activePlat = apBody.querySelector('[aria-checked="true"]') || apBody.querySelector("[data-ap-plat]");
+      if (activePlat) activePlat.focus();
+      return;
+    }
+
+    if (apState.step === 2) {
+      apBody.innerHTML = `
+        <form id="apHandleForm" novalidate>
+          <h2 class="vt-ap-title" id="apModalTitle">What's the handle?</h2>
+          <p class="vt-ap-sub">Public lookup only.</p>
+          <div class="vt-ap-wrap at">
+            <span class="vt-ap-at" aria-hidden="true">@</span>
+            <input
+              type="text"
+              id="apHandleInput"
+              class="vt-ap-input"
+              placeholder="creatorhandle"
+              value="${escapeHtml(apState.handle)}"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              aria-label="Creator handle"
+              ${apState.errorMsg ? 'aria-invalid="true"' : ""}
+            >
+          </div>
+          <div class="vt-ap-error" id="apHandleError" role="alert">${escapeHtml(apState.errorMsg)}</div>
+          <div class="vt-ap-actions">
+            <button type="submit" class="vt-ap-submit">Continue</button>
+          </div>
+        </form>
+      `;
+
+      const inp = document.getElementById("apHandleInput");
+      const errEl = document.getElementById("apHandleError");
+      inp.addEventListener("input", () => {
+        apState.handle = inp.value;
+        apState.errorMsg = "";
+        errEl.textContent = "";
+        inp.removeAttribute("aria-invalid");
+      });
+
+      document.getElementById("apHandleForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const cleaned = cleanHandleInput(inp.value);
+        if (!cleaned) {
+          apState.errorMsg = "Enter a valid handle.";
+          errEl.textContent = apState.errorMsg;
+          inp.setAttribute("aria-invalid", "true");
+          inp.focus();
+          return;
+        }
+        if (isDuplicateProfile(apState.platform, cleaned)) {
+          apState.errorMsg = "You already added this profile.";
+          errEl.textContent = apState.errorMsg;
+          inp.setAttribute("aria-invalid", "true");
+          inp.focus();
+          return;
+        }
+        apState.handle = cleaned;
+        apState.errorMsg = "";
+        apState.step = 3;
+        renderAddProfileStep();
+      });
+
+      inp.focus();
+      return;
+    }
+
+    if (apState.step === 3) {
+      const allTopics = BUILTIN_NICHES.concat(apState.customNiches);
+      apBody.innerHTML = `
+        <h2 class="vt-ap-title" id="apModalTitle">What does this profile post about?</h2>
+        <p class="vt-ap-sub">Pick up to 3 topics. <span style="font-family:var(--font-mono);font-size:12px;">(${apState.niches.length}/3)</span></p>
+        <div class="vt-ap-chips">
+          ${allTopics.map(n => `
+            <button
+              type="button"
+              class="vt-ap-chip"
+              data-ap-niche="${escapeHtml(n)}"
+              aria-pressed="${apState.niches.includes(n)}"
+            >${escapeHtml(n)}</button>
+          `).join("")}
+        </div>
+        <div class="vt-ap-addrow">
+          <div class="vt-ap-wrap">
+            <input type="text" id="apCustomNicheInput" class="vt-ap-input" placeholder="Custom topic (e.g. Fintech)" maxlength="28" aria-label="Custom topic">
+          </div>
+          <button type="button" class="vt-ap-addbtn" id="apAddCustomNicheBtn">+ Add</button>
+        </div>
+        <div class="vt-ap-actions">
+          <button type="button" class="vt-ap-submit" id="apStep3Next" ${apState.niches.length === 0 ? "disabled" : ""}>Continue</button>
+        </div>
+      `;
+
+      apBody.querySelectorAll("[data-ap-niche]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const n = btn.getAttribute("data-ap-niche");
+          if (apState.niches.includes(n)) {
+            apState.niches = apState.niches.filter(x => x !== n);
+          } else {
+            if (apState.niches.length >= 3) apState.niches.shift();
+            apState.niches.push(n);
+          }
+          renderAddProfileStep();
+        });
+      });
+
+      const customInp = document.getElementById("apCustomNicheInput");
+      const addCustom = () => {
+        let val = customInp.value.trim().replace(/\s+/g, " ").replace(/,/g, "");
+        if (!val) return;
+        const existing = allTopics.find(x => x.toLowerCase() === val.toLowerCase());
+        if (existing) {
+          val = existing;
+        } else {
+          apState.customNiches.push(val);
+        }
+        if (!apState.niches.includes(val)) {
+          if (apState.niches.length >= 3) apState.niches.shift();
+          apState.niches.push(val);
+        }
+        renderAddProfileStep();
+      };
+
+      document.getElementById("apAddCustomNicheBtn").addEventListener("click", addCustom);
+      customInp.addEventListener("keydown", e => {
+        if (e.key === "Enter" && customInp.value.trim()) {
+          e.preventDefault();
+          addCustom();
+        }
+      });
+
+      document.getElementById("apStep3Next").addEventListener("click", () => {
+        if (!apState.niches.length) return;
+        apState.errorMsg = "";
+        apState.step = 4;
+        renderAddProfileStep();
+      });
+
+      customInp.focus();
+      return;
+    }
+
+    if (apState.step === 4) {
+      const full = apState.creators.length >= 5;
+      const suggestions = apRecommendedCreators(apState.niches);
+      apBody.innerHTML = `
+        <h2 class="vt-ap-title" id="apModalTitle">Creators to learn from?</h2>
+        <p class="vt-ap-sub">Optional. Add up to 5.</p>
+        <div class="vt-ap-addrow" style="margin-top:0;">
+          <div class="vt-ap-wrap at">
+            <span class="vt-ap-at" aria-hidden="true">@</span>
+            <input type="text" id="apCreatorInput" class="vt-ap-input" placeholder="creator" autocapitalize="off" autocorrect="off" spellcheck="false" ${full ? "disabled" : ""} aria-label="Creator handle">
+          </div>
+          <button type="button" class="vt-ap-addbtn" id="apAddCreatorBtn" ${full ? "disabled" : ""}>+ Add</button>
+        </div>
+        <div class="vt-ap-error" id="apStep4Error" role="alert">${escapeHtml(apState.errorMsg)}</div>
+
+        ${apState.creators.length ? `
+          <div class="vt-ap-chips" style="margin-top:12px;">
+            ${apState.creators.map(h => `
+              <button type="button" class="vt-ap-chip" aria-pressed="true" data-ap-remove-creator="${escapeHtml(h)}">${escapeHtml(h)} ×</button>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        <div style="margin-top:16px;">
+          <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">Suggested for your topics</div>
+          <div class="vt-ap-chips">
+            ${suggestions.map(c => {
+              const picked = apState.creators.some(x => x.toLowerCase() === c.handle.toLowerCase());
+              return `<button type="button" class="vt-ap-chip" data-ap-sugg="${escapeHtml(c.handle)}" aria-pressed="${picked}" ${!picked && full ? "disabled" : ""}>${picked ? "✓" : "+"} ${escapeHtml(c.handle)}</button>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="vt-ap-actions">
+          <button type="button" class="vt-ap-submit" id="apFinishBtn">Add profile</button>
+          <button type="button" class="vt-ap-skip" id="apSkipBtn">Skip</button>
+        </div>
+      `;
+
+      const cInp = document.getElementById("apCreatorInput");
+      const addCreatorFromInp = () => {
+        const cleaned = cleanHandleInput(cInp.value);
+        if (!cleaned) return;
+        const h = "@" + cleaned;
+        if (!apState.creators.some(x => x.toLowerCase() === h.toLowerCase()) && apState.creators.length < 5) {
+          apState.creators.push(h);
+        }
+        apState.errorMsg = "";
+        renderAddProfileStep();
+      };
+
+      document.getElementById("apAddCreatorBtn").addEventListener("click", addCreatorFromInp);
+      cInp.addEventListener("keydown", e => {
+        if (e.key === "Enter" && cInp.value.trim()) {
+          e.preventDefault();
+          addCreatorFromInp();
+        }
+      });
+
+      apBody.querySelectorAll("[data-ap-remove-creator]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const h = btn.getAttribute("data-ap-remove-creator");
+          apState.creators = apState.creators.filter(x => x !== h);
+          renderAddProfileStep();
+        });
+      });
+
+      apBody.querySelectorAll("[data-ap-sugg]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const h = btn.getAttribute("data-ap-sugg");
+          if (apState.creators.some(x => x.toLowerCase() === h.toLowerCase())) {
+            apState.creators = apState.creators.filter(x => x.toLowerCase() !== h.toLowerCase());
+          } else if (apState.creators.length < 5) {
+            apState.creators.push(h);
+          }
+          apState.errorMsg = "";
+          renderAddProfileStep();
+        });
+      });
+
+      document.getElementById("apFinishBtn").addEventListener("click", () => {
+        if (cInp.value.trim()) {
+          addCreatorFromInp();
+          return;
+        }
+        submitNewCreatorProfile(false);
+      });
+
+      document.getElementById("apSkipBtn").addEventListener("click", () => {
+        submitNewCreatorProfile(true);
+      });
+
+      if (!full) cInp.focus();
+    }
+  }
+
+  async function submitNewCreatorProfile(skipped) {
+    const cleaned = cleanHandleInput(apState.handle);
+    if (!cleaned) {
+      apState.step = 2;
+      apState.errorMsg = "Enter a valid handle.";
+      renderAddProfileStep();
+      return;
+    }
+
+    if (1 + extraProfiles.length >= 3) {
+      apState.errorMsg = "You've reached 3 profiles on Creator Pro.";
+      renderAddProfileStep();
+      return;
+    }
+
+    if (isDuplicateProfile(apState.platform, cleaned)) {
+      apState.errorMsg = "You already added this profile.";
+      renderAddProfileStep();
+      return;
+    }
+
+    const fullHandle = "@" + cleaned;
+    const creatorsToSave = skipped ? [] : apState.creators.slice(0, 5);
+    const nichesToSave = apState.niches.slice(0, 3);
+    const platformToSave = apState.platform || "X";
+
+    apState.building = true;
+    apState.errorMsg = "";
+    renderAddProfileStep();
+
+    const tickCheckItem = idx => {
+      const list = document.getElementById("apBuildChecklist");
+      if (list && list.children[idx] && list.children[idx].firstElementChild) {
+        list.children[idx].firstElementChild.textContent = "✓";
+      }
+    };
+
+    const t1 = setTimeout(() => tickCheckItem(0), 250);
+    const t2 = setTimeout(() => tickCheckItem(1), 950);
+    const t3 = setTimeout(() => tickCheckItem(2), 1650);
+
+    const minDelay = new Promise(resolve => setTimeout(resolve, 2500));
+
+    let insertedRow = null;
+    let insertError = null;
+
+    try {
+      if (cloudUser && sb) {
+        const { data, error } = await sb
+          .from("creator_profiles")
+          .insert({
+            user_id: cloudUser.id,
+            platform: platformToSave,
+            handle: fullHandle,
+            niches: nichesToSave,
+            favorite_creators: creatorsToSave
+          })
+          .select()
+          .single();
+
+        if (error) {
+          insertError = error;
+        } else {
+          insertedRow = data;
+        }
+      } else {
+        insertedRow = {
+          id: "local-prof-" + Date.now(),
+          platform: platformToSave,
+          handle: fullHandle,
+          niches: nichesToSave,
+          favorite_creators: creatorsToSave,
+          created_at: new Date().toISOString()
+        };
+      }
+    } catch (err) {
+      insertError = err;
+    }
+
+    await minDelay;
+    clearTimeout(t1);
+    clearTimeout(t2);
+    clearTimeout(t3);
+
+    if (insertError || !insertedRow) {
+      apState.building = false;
+      const msg = String((insertError && insertError.message) || "").toLowerCase();
+      if (msg.includes("limit") || msg.includes("3 total")) {
+        apState.errorMsg = "You've reached 3 profiles on Creator Pro.";
+      } else if ((insertError && insertError.code === "23505") || msg.includes("duplicate") || msg.includes("unique")) {
+        apState.errorMsg = "You already added this profile.";
+      } else {
+        apState.errorMsg = "Couldn't add profile. Try again.";
+      }
+      renderAddProfileStep();
+      return;
+    }
+
+    extraProfiles.push({
+      id: insertedRow.id,
+      isMain: false,
+      platform: insertedRow.platform || platformToSave,
+      handle: insertedRow.handle || fullHandle,
+      niches: Array.isArray(insertedRow.niches) ? insertedRow.niches : nichesToSave,
+      favorite_creators: Array.isArray(insertedRow.favorite_creators) ? insertedRow.favorite_creators : creatorsToSave,
+      created_at: insertedRow.created_at || new Date().toISOString()
+    });
+
+    if (!cloudUser) {
+      persistDemoExtraProfiles();
+    }
+
+    apState.building = false;
+    forceCloseAddProfileModal();
+    await switchActiveProfile(insertedRow.id, true);
+    showToast(`${fullHandle} added ✓`);
+  }
+
+  // Global Escape handler covering modals, popovers & drawer
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && drawerEl.classList.contains("open")) {
+    if (e.key !== "Escape") return;
+    if (!addProfileBackdrop.hidden) {
+      requestCloseAddProfileModal();
+      return;
+    }
+    if (!removeProfileBackdrop.hidden) {
+      closeRemoveProfileConfirm();
+      return;
+    }
+    if (!upsellBackdrop.hidden) {
+      closeUpsellModal();
+      return;
+    }
+    if (!dropPopover.hidden) {
+      closeDropPopover();
+      return;
+    }
+    if (drawerEl.classList.contains("open")) {
       setDrawerOpen(false);
     }
   });
@@ -3274,7 +5524,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   });
 
   /* ------------------------------------------------------------------------
-     7. TIP OF THE DAY ROTATOR
+     9. TIP OF THE DAY ROTATOR
      ------------------------------------------------------------------------ */
   const tipTextEl = document.getElementById("tipOfDayText");
   const refreshTipBtn = document.getElementById("refreshTipBtn");
@@ -3294,7 +5544,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   });
 
   /* ------------------------------------------------------------------------
-     8. TAB NAVIGATION SYNC (TOP HORIZONTAL BAR + LEFT DRAWER)
+     10. TAB NAVIGATION SYNC (TOP HORIZONTAL BAR + LEFT DRAWER)
      ------------------------------------------------------------------------ */
   const workspaceMainWrap = document.querySelector(".vt-workspace-wrap");
   const workspacePanel = document.getElementById("workspacePanel");
@@ -3347,7 +5597,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   });
 
   /* ------------------------------------------------------------------------
-     9. TAB 1 RENDERER — POST DRAFTS (6 CARDS)
+     11. TAB 1 RENDERER — POST DRAFTS (6 CARDS)
      ------------------------------------------------------------------------ */
   function renderDraftsTab() {
     const query = (wsState.draftSearch || "").trim().toLowerCase();
@@ -3385,9 +5635,9 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
       </div>
 
       ${filtered.length === 0 ? `
-        <div class="vt-draft-card" style="text-align:center;padding:36px 20px;">
+        <div class="vt-draft-card" style="text-align:center;padding:34px 20px;">
           <p style="margin:0 0 12px;color:var(--text-secondary);">No post drafts match your current filter.</p>
-          <button type="button" class="vt-btn-outline" id="resetDraftFiltersBtn">Reset filters</button>
+          <button type="button" class="vt-btn-outline" id="resetDraftFiltersBtn">Clear Filters</button>
         </div>
       ` : `
         <div class="vt-drafts-stack">
@@ -3395,30 +5645,26 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
             const activeV = wsState.selectedVariants[item.id] || "V1";
             const variantObj = item.variants[activeV] || item.variants.V1;
             const editKey = `${item.id}:${activeV}`;
-            const currentText = wsState.editedDrafts[editKey] !== undefined
-              ? wsState.editedDrafts[editKey]
-              : variantObj.text;
+            const currentText = wsState.editedDrafts[editKey] ?? variantObj.text;
             const isStarred = wsState.starredIds.includes(item.id);
             const charLen = currentText.length;
-            const xUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(currentText)}`;
 
             return `
-              <article class="vt-draft-card vt-calibrated-card ${isStarred ? "starred" : ""}" data-draft-card="${item.id}">
+              <article class="vt-draft-card vt-calibrated-card ${isStarred ? "starred" : ""}" data-draft-id="${item.id}">
                 <div class="vt-card-meta-row">
                   <div class="vt-meta-badges">
                     <span class="vt-slot-tag">${escapeHtml(item.slot)}</span>
                     <span class="vt-format-tag">${escapeHtml(item.format)}</span>
                     <span class="vt-score-pill">${escapeHtml(variantObj.score)}</span>
                   </div>
-
                   <button
                     type="button"
                     class="vt-star-btn"
-                    data-star-draft="${item.id}"
+                    data-action="toggle-star"
+                    data-id="${item.id}"
                     aria-pressed="${isStarred}"
-                    title="Toggle Top Pick"
                   >
-                    <span>${isStarred ? "★ Top Pick" : "☆ Star"}</span>
+                    <span>${isStarred ? "★ Starred" : "☆ Star"}</span>
                   </button>
                 </div>
 
@@ -3428,19 +5674,21 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
                       <span class="vt-quote-handle">${escapeHtml(item.quoteSource.handle)}</span>
                       <span class="vt-quote-count">${escapeHtml(item.quoteSource.quotes)}</span>
                     </div>
-                    <p class="vt-quote-snippet">${escapeHtml(item.quoteSource.snippet)}</p>
+                    <p class="vt-quote-snippet">“${escapeHtml(item.quoteSource.snippet)}”</p>
                   </div>
                 ` : ""}
 
                 <div class="vt-variant-row">
-                  <div class="vt-variant-pills" role="group" aria-label="Variants for ${escapeHtml(item.slot)}">
-                    ${["V1", "V2", "V3", "V4"].map(v => `
+                  <div class="vt-variant-pills" role="group" aria-label="Draft angle variants">
+                    ${["V1", "V2", "V3", "V4"].map(vKey => `
                       <button
                         type="button"
-                        class="vt-vpill ${activeV === v ? "active" : ""}"
-                        data-select-variant="${item.id}:${v}"
-                        aria-pressed="${activeV === v}"
-                      >${v}</button>
+                        class="vt-vpill ${activeV === vKey ? "active" : ""}"
+                        data-action="select-variant"
+                        data-id="${item.id}"
+                        data-variant="${vKey}"
+                        aria-pressed="${activeV === vKey}"
+                      >${vKey}</button>
                     `).join("")}
                   </div>
                   <span class="vt-angle-label">Angle: ${escapeHtml(variantObj.angle)}</span>
@@ -3448,26 +5696,30 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
 
                 <textarea
                   class="vt-draft-editor"
-                  data-edit-draft="${editKey}"
-                  aria-label="Editable draft copy for ${escapeHtml(item.slot)} ${activeV}"
+                  data-action="edit-draft"
+                  data-id="${item.id}"
+                  data-variant="${activeV}"
+                  rows="4"
+                  aria-label="Edit ${escapeHtml(item.slot)} ${activeV} draft text"
                 >${escapeHtml(currentText)}</textarea>
 
                 <div class="vt-card-footer">
-                  <span class="vt-char-count ${charLen > 280 ? "over-limit" : ""}" data-char-counter="${item.id}">${charLen} / 280</span>
-
+                  <span class="vt-char-count ${charLen > 280 ? "over-limit" : ""}" id="char-count-${item.id}">${charLen} / 280 chars</span>
                   <div class="vt-footer-actions">
-                    <button type="button" class="vt-btn-outline" data-copy-draft="${item.id}">
-                      Copy Draft
-                    </button>
-                    <a
-                      href="${xUrl}"
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      type="button"
+                      class="vt-btn-outline"
+                      data-action="reset-draft"
+                      data-id="${item.id}"
+                      data-variant="${activeV}"
+                    >Reset</button>
+                    <button
+                      type="button"
                       class="vt-btn-amber-sm"
-                      data-post-x-link="${item.id}"
-                    >
-                      Post on X →
-                    </a>
+                      data-action="copy-draft"
+                      data-id="${item.id}"
+                      data-variant="${activeV}"
+                    >Copy Draft</button>
                   </div>
                 </div>
               </article>
@@ -3479,198 +5731,153 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
 
     const searchInput = document.getElementById("draftSearchInput");
     if (searchInput) {
-      searchInput.addEventListener("input", () => {
-        wsState.draftSearch = searchInput.value;
+      searchInput.addEventListener("input", e => {
+        wsState.draftSearch = e.target.value;
         saveWorkspaceState();
         renderDraftsTab();
-        const nextInput = document.getElementById("draftSearchInput");
-        if (nextInput) {
-          nextInput.focus();
-          nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+        const nextInp = document.getElementById("draftSearchInput");
+        if (nextInp) {
+          nextInp.focus();
+          nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length);
         }
       });
     }
 
-    const starredOnlyBtn = document.getElementById("starredOnlyBtn");
-    if (starredOnlyBtn) {
-      starredOnlyBtn.addEventListener("click", () => {
+    const starredBtn = document.getElementById("starredOnlyBtn");
+    if (starredBtn) {
+      starredBtn.addEventListener("click", () => {
         wsState.starredOnly = !wsState.starredOnly;
         saveWorkspaceState();
         renderDraftsTab();
       });
     }
 
-    const resetBtn = document.getElementById("resetDraftFiltersBtn");
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
+    const resetFiltersBtn = document.getElementById("resetDraftFiltersBtn");
+    if (resetFiltersBtn) {
+      resetFiltersBtn.addEventListener("click", () => {
         wsState.draftSearch = "";
         wsState.starredOnly = false;
         saveWorkspaceState();
         renderDraftsTab();
       });
     }
-
-    workspacePanel.querySelectorAll("[data-star-draft]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-star-draft");
-        if (wsState.starredIds.includes(id)) {
-          wsState.starredIds = wsState.starredIds.filter(x => x !== id);
-          showToast("Removed from Top Picks");
-        } else {
-          wsState.starredIds.push(id);
-          showToast("Saved to Top Picks ★");
-        }
-        saveWorkspaceState();
-        renderDraftsTab();
-      });
-    });
-
-    workspacePanel.querySelectorAll("[data-select-variant]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const [id, v] = btn.getAttribute("data-select-variant").split(":");
-        wsState.selectedVariants[id] = v;
-        saveWorkspaceState();
-        renderDraftsTab();
-      });
-    });
-
-    workspacePanel.querySelectorAll("[data-edit-draft]").forEach(textarea => {
-      textarea.addEventListener("input", () => {
-        const key = textarea.getAttribute("data-edit-draft");
-        const id = key.split(":")[0];
-        wsState.editedDrafts[key] = textarea.value;
-        saveWorkspaceState();
-
-        const counter = workspacePanel.querySelector(`[data-char-counter="${id}"]`);
-        if (counter) {
-          const len = textarea.value.length;
-          counter.textContent = `${len} / 280`;
-          counter.classList.toggle("over-limit", len > 280);
-        }
-
-        const xLink = workspacePanel.querySelector(`[data-post-x-link="${id}"]`);
-        if (xLink) {
-          xLink.setAttribute("href", `https://x.com/intent/tweet?text=${encodeURIComponent(textarea.value)}`);
-        }
-      });
-    });
-
-    workspacePanel.querySelectorAll("[data-copy-draft]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-copy-draft");
-        const item = POST_DRAFTS_DATA.find(x => x.id === id);
-        if (!item) return;
-        const activeV = wsState.selectedVariants[id] || "V1";
-        const editKey = `${id}:${activeV}`;
-        const text = wsState.editedDrafts[editKey] !== undefined
-          ? wsState.editedDrafts[editKey]
-          : item.variants[activeV].text;
-        copyToClipboard(text, "Draft copied");
-      });
-    });
   }
 
   /* ------------------------------------------------------------------------
-     10. TAB 2 RENDERER — UI SHOWCASES (6 SLOTS + 1200x900 PNG EXPORT)
+     12. TAB 2 RENDERER — UI SHOWCASES (6 CARDS WITH ZOOM & 1200x900 PNG EXPORT)
      ------------------------------------------------------------------------ */
   function renderShowcasesTab() {
-    const zoomHeight = Math.min(280, Math.max(165, Number(wsState.uiZoom) || 210));
+    const zoomVal = Math.min(280, Math.max(150, Number(wsState.uiZoom) || 210));
 
     workspacePanel.innerHTML = `
       <div class="vt-toolbar">
+        <span style="font-size:13.5px;color:var(--text-secondary);">
+          Click any mockup card to export a crisp <strong style="color:var(--text);font-family:var(--font-mono);font-size:12px;">1200×900 PNG</strong>.
+        </span>
         <div class="vt-zoom-control">
-          <span>Compact</span>
+          <label for="uiZoomSlider">Zoom</label>
           <input
             type="range"
             id="uiZoomSlider"
             class="vt-range"
-            style="width:120px;"
-            min="165"
+            style="width:110px;"
+            min="150"
             max="280"
             step="5"
-            value="${zoomHeight}"
-            aria-label="UI showcase preview size"
+            value="${zoomVal}"
           >
-          <span>Large</span>
+          <span id="uiZoomLabel" style="font-family:var(--font-mono);color:var(--text);">${zoomVal}px</span>
         </div>
-
-        <span class="vt-batch-badge">6 UI Showcases · 10 Slides</span>
       </div>
 
       <div class="vt-ui-grid">
         ${UI_SHOWCASES_DATA.map(slot => {
-          const activeSlideIdx = Math.min(slot.slides.length - 1, Math.max(0, Number(wsState.activeSlides[slot.id]) || 0));
-          const currentSlide = slot.slides[activeSlideIdx];
-          const isInfoOpen = Boolean(wsState.openInfoIds[slot.id]);
-          const isMulti = slot.slides.length > 1;
+          const slideIdx = Math.min(slot.slides.length - 1, Math.max(0, wsState.activeSlides[slot.id] || 0));
+          const activeSlide = slot.slides[slideIdx];
+          const infoOpen = Boolean(wsState.openInfoIds[slot.id]);
 
           return `
-            <article class="vt-ui-card vt-calibrated-card">
+            <article class="vt-ui-card vt-calibrated-card" data-ui-id="${slot.id}">
               <div class="vt-ui-card-head">
-                <div>
-                  <span class="vt-mono-kicker" style="font-family:var(--font-mono);font-size:11px;color:var(--accent);">${escapeHtml(slot.slotLabel)}</span>
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                  <span class="vt-slot-tag">${escapeHtml(slot.slotLabel)}</span>
                   <h2 class="vt-ui-card-title">${escapeHtml(slot.title)}</h2>
                 </div>
-
-                ${isMulti ? `
-                  <div class="vt-slide-pills" role="group" aria-label="Slides for ${escapeHtml(slot.title)}">
-                    ${slot.slides.map((sl, si) => `
-                      <button
-                        type="button"
-                        class="vt-slide-pill ${si === activeSlideIdx ? "active" : ""}"
-                        data-ui-slide="${slot.id}:${si}"
-                        aria-pressed="${si === activeSlideIdx}"
-                      >${escapeHtml(sl.label)}</button>
-                    `).join("")}
-                  </div>
-                ` : `<span class="vt-slot-tag">Single</span>`}
+                <div class="vt-slide-pills">
+                  ${slot.slides.map((sl, idx) => `
+                    <button
+                      type="button"
+                      class="vt-slide-pill ${idx === slideIdx ? "active" : ""}"
+                      data-action="select-slide"
+                      data-ui-id="${slot.id}"
+                      data-slide-idx="${idx}"
+                    >${escapeHtml(sl.label)}</button>
+                  `).join("")}
+                </div>
               </div>
 
-              <div class="vt-mockup-stage" style="height:${zoomHeight}px;">
-                ${currentSlide.renderHTML()}
+              <div
+                class="vt-mockup-stage"
+                style="height:${zoomVal}px;cursor:pointer;"
+                role="button"
+                tabindex="0"
+                data-action="download-ui-png"
+                data-ui-id="${slot.id}"
+                title="Download 1200×900 PNG"
+                aria-label="Download ${escapeHtml(slot.title)} ${escapeHtml(activeSlide.label)} as 1200 by 900 PNG"
+              >
+                ${activeSlide.renderHTML()}
               </div>
 
               <div class="vt-ui-actions">
                 <button
                   type="button"
-                  class="vt-info-btn"
-                  data-toggle-info="${slot.id}"
-                  aria-expanded="${isInfoOpen}"
-                  aria-label="Toggle captions and build prompt for ${escapeHtml(slot.title)}"
-                  title="Captions & Comment Prompt"
-                >i</button>
+                  class="vt-btn-amber-sm"
+                  data-action="download-ui-png"
+                  data-ui-id="${slot.id}"
+                >Download PNG</button>
 
-                <div class="vt-footer-actions">
-                  <button type="button" class="vt-btn-outline" data-dl-single="${slot.id}:${activeSlideIdx}">
-                    Download PNG
-                  </button>
-                  ${isMulti ? `
-                    <button type="button" class="vt-btn-amber-sm" data-dl-all="${slot.id}">
-                      Download All (${slot.slides.length})
-                    </button>
-                  ` : ""}
+                <div style="display:inline-flex;align-items:center;gap:6px;">
+                  <button
+                    type="button"
+                    class="vt-btn-outline"
+                    data-action="copy-ui-prompt"
+                    data-ui-id="${slot.id}"
+                  >Copy Prompt</button>
+                  <button
+                    type="button"
+                    class="vt-info-btn"
+                    data-action="toggle-ui-info"
+                    data-ui-id="${slot.id}"
+                    aria-expanded="${infoOpen}"
+                    aria-label="Toggle captions and prompt details for ${escapeHtml(slot.title)}"
+                    title="Captions & Design Prompt"
+                  >i</button>
                 </div>
               </div>
 
-              ${isInfoOpen ? `
+              ${infoOpen ? `
                 <div class="vt-info-drawer">
                   <div>
-                    <div class="vt-info-label">3 Short X Captions</div>
+                    <div class="vt-info-label">Suggested Post Captions</div>
                     <div class="vt-caption-list">
-                      ${slot.captions.map((cap, ci) => `
+                      ${slot.captions.map((cap, cIdx) => `
                         <div class="vt-caption-item">
                           <span>${escapeHtml(cap)}</span>
-                          <button type="button" class="vt-vpill" data-copy-caption="${slot.id}:${ci}">Copy</button>
+                          <button
+                            type="button"
+                            class="vt-btn-outline"
+                            style="height:28px;padding:0 9px;font-size:12px;flex-shrink:0;"
+                            data-action="copy-ui-caption"
+                            data-ui-id="${slot.id}"
+                            data-cap-idx="${cIdx}"
+                          >Copy</button>
                         </div>
                       `).join("")}
                     </div>
                   </div>
-
                   <div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-                      <span class="vt-info-label" style="margin:0;">Prompt for Comments</span>
-                      <button type="button" class="vt-vpill" data-copy-prompt="${slot.id}">Copy Prompt</button>
-                    </div>
+                    <div class="vt-info-label">Design Prompt</div>
                     <div class="vt-prompt-box">${escapeHtml(slot.prompt)}</div>
                   </div>
                 </div>
@@ -3682,171 +5889,123 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     `;
 
     const zoomSlider = document.getElementById("uiZoomSlider");
+    const zoomLabel = document.getElementById("uiZoomLabel");
     if (zoomSlider) {
-      zoomSlider.addEventListener("input", () => {
-        wsState.uiZoom = Number(zoomSlider.value);
-        saveWorkspaceState();
-        workspacePanel.querySelectorAll(".vt-mockup-stage").forEach(stage => {
-          stage.style.height = `${wsState.uiZoom}px`;
+      zoomSlider.addEventListener("input", e => {
+        const val = Number(e.target.value) || 210;
+        wsState.uiZoom = val;
+        if (zoomLabel) zoomLabel.textContent = `${val}px`;
+        document.querySelectorAll(".vt-mockup-stage").forEach(stage => {
+          stage.style.height = `${val}px`;
         });
+        saveWorkspaceState();
       });
     }
-
-    workspacePanel.querySelectorAll("[data-ui-slide]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const [slotId, idxStr] = btn.getAttribute("data-ui-slide").split(":");
-        wsState.activeSlides[slotId] = Number(idxStr);
-        saveWorkspaceState();
-        renderShowcasesTab();
-      });
-    });
-
-    workspacePanel.querySelectorAll("[data-toggle-info]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const slotId = btn.getAttribute("data-toggle-info");
-        wsState.openInfoIds[slotId] = !wsState.openInfoIds[slotId];
-        saveWorkspaceState();
-        renderShowcasesTab();
-      });
-    });
-
-    workspacePanel.querySelectorAll("[data-copy-caption]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const [slotId, ciStr] = btn.getAttribute("data-copy-caption").split(":");
-        const slot = UI_SHOWCASES_DATA.find(s => s.id === slotId);
-        if (!slot) return;
-        copyToClipboard(slot.captions[Number(ciStr)], "Caption copied");
-      });
-    });
-
-    workspacePanel.querySelectorAll("[data-copy-prompt]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const slotId = btn.getAttribute("data-copy-prompt");
-        const slot = UI_SHOWCASES_DATA.find(s => s.id === slotId);
-        if (!slot) return;
-        copyToClipboard(slot.prompt, "Comment prompt copied");
-      });
-    });
-
-    workspacePanel.querySelectorAll("[data-dl-single]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const [slotId, siStr] = btn.getAttribute("data-dl-single").split(":");
-        const slot = UI_SHOWCASES_DATA.find(s => s.id === slotId);
-        if (!slot) return;
-        const slide = slot.slides[Number(siStr)] || slot.slides[0];
-        exportSlideToPng(slot, slide);
-        showToast(`Downloaded ${slot.slotLabel} ${slide.label} PNG`);
-      });
-    });
-
-    workspacePanel.querySelectorAll("[data-dl-all]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const slotId = btn.getAttribute("data-dl-all");
-        const slot = UI_SHOWCASES_DATA.find(s => s.id === slotId);
-        if (!slot) return;
-        showToast(`Downloading ${slot.slides.length} slides for ${slot.slotLabel}...`);
-        slot.slides.forEach((slide, i) => {
-          setTimeout(() => {
-            exportSlideToPng(slot, slide);
-            if (i === slot.slides.length - 1) {
-              showToast(`Downloaded all ${slot.slides.length} PNGs`);
-            }
-          }, i * 240);
-        });
-      });
-    });
   }
 
   /* ------------------------------------------------------------------------
-     11. TAB 3 RENDERER — REPLY TARGETS (6 CREATOR POSTS + RADAR MATCHING)
+     13. TAB 3 RENDERER — REPLY TARGETS (6 CARDS WITH RADAR BADGE & PROGRESS)
      ------------------------------------------------------------------------ */
   function renderRepliesTab() {
-    const radarCreators = (profile.creators || []).map(c => c.trim().toLowerCase());
-    const repliedCount = REPLY_TARGETS_DATA.filter(r => wsState.completedReplies.includes(r.id)).length;
-    const list = wsState.replyPendingOnly
-      ? REPLY_TARGETS_DATA.filter(r => !wsState.completedReplies.includes(r.id))
-      : REPLY_TARGETS_DATA;
+    const completedCount = wsState.completedReplies.length;
+    const totalCount = REPLY_TARGETS_DATA.length;
+    const radarSet = new Set((profile.creators || []).map(h => h.toLowerCase()));
+
+    const visibleTargets = REPLY_TARGETS_DATA.filter(item => {
+      if (wsState.replyPendingOnly && wsState.completedReplies.includes(item.id)) return false;
+      return true;
+    });
 
     workspacePanel.innerHTML = `
       <div class="vt-toolbar">
         <div class="vt-reply-progress">
-          <span style="color:var(--success);font-weight:700;">●</span>
-          <span>${repliedCount} / ${REPLY_TARGETS_DATA.length} replied today</span>
+          <span>Completed: <strong style="color:var(--accent);">${completedCount} / ${totalCount}</strong></span>
         </div>
-
         <button
           type="button"
-          id="replyPendingOnlyBtn"
+          id="pendingRepliesBtn"
           class="vt-filter-toggle"
           aria-pressed="${wsState.replyPendingOnly}"
         >
-          <span>Hide Replied</span>
+          <span>${wsState.replyPendingOnly ? "Showing Pending Only" : "Hide Replied"}</span>
         </button>
       </div>
 
-      <div class="vt-drafts-stack">
-        ${list.map(item => {
-          const inRadar = radarCreators.includes(item.handle.toLowerCase());
-          const isReplied = wsState.completedReplies.includes(item.id);
-          const activeAngle = wsState.replyTabs[item.id] === "question" ? "question" : "sharp";
-          const activeReplyText = item.drafts[activeAngle];
+      ${visibleTargets.length === 0 ? `
+        <div class="vt-draft-card" style="text-align:center;padding:34px 20px;">
+          <p style="margin:0 0 12px;color:var(--text-secondary);">All ${totalCount} reply targets completed for this batch!</p>
+          <button type="button" class="vt-btn-outline" id="showAllRepliesBtn">Show All Targets</button>
+        </div>
+      ` : `
+        <div class="vt-drafts-stack">
+          ${visibleTargets.map(item => {
+            const isReplied = wsState.completedReplies.includes(item.id);
+            const activeAngle = wsState.replyTabs[item.id] || "sharp";
+            const replyText = activeAngle === "question" ? item.drafts.question : item.drafts.sharp;
+            const inRadar = radarSet.has(item.handle.toLowerCase());
 
-          return `
-            <article class="vt-reply-card vt-calibrated-card ${isReplied ? "is-replied" : ""}">
-              <div class="vt-card-meta-row" style="margin-bottom:0;">
-                <div class="vt-meta-badges">
-                  <strong style="font-size:14px;color:var(--text);">${escapeHtml(item.name)}</strong>
-                  <span style="font-family:var(--font-mono);font-size:12.5px;color:var(--text-secondary);">${escapeHtml(item.handle)}</span>
-                  <span style="font-size:12px;color:var(--text-muted);">· ${escapeHtml(item.time)}</span>
-                  ${inRadar ? `<span class="vt-radar-badge">In Your Radar</span>` : ""}
+            return `
+              <article class="vt-reply-card vt-calibrated-card ${isReplied ? "is-replied" : ""}" data-reply-id="${item.id}">
+                <div class="vt-card-meta-row" style="margin-bottom:8px;">
+                  <div class="vt-meta-badges">
+                    <strong style="font-size:14.5px;color:var(--text);">${escapeHtml(item.name)}</strong>
+                    <span style="font-family:var(--font-mono);font-size:12.5px;color:var(--text-secondary);">${escapeHtml(item.handle)}</span>
+                    <span style="font-size:12px;color:var(--text-muted);">· ${escapeHtml(item.time)}</span>
+                    ${inRadar ? `<span class="vt-radar-badge">★ In Your Radar</span>` : ""}
+                  </div>
+                  <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);">${escapeHtml(item.metrics)}</span>
                 </div>
-                <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);">${escapeHtml(item.metrics)}</span>
-              </div>
 
-              <div class="vt-target-post">${escapeHtml(item.postText)}</div>
+                <div class="vt-target-post">“${escapeHtml(item.postText)}”</div>
 
-              <div class="vt-variant-row">
-                <div class="vt-variant-pills" role="group" aria-label="Reply angles for ${escapeHtml(item.handle)}">
-                  <button
-                    type="button"
-                    class="vt-vpill ${activeAngle === "sharp" ? "active" : ""}"
-                    data-reply-angle="${item.id}:sharp"
-                    aria-pressed="${activeAngle === "sharp"}"
-                  >Sharp Take</button>
-                  <button
-                    type="button"
-                    class="vt-vpill ${activeAngle === "question" ? "active" : ""}"
-                    data-reply-angle="${item.id}:question"
-                    aria-pressed="${activeAngle === "question"}"
-                  >Curious Question</button>
+                <div class="vt-variant-row">
+                  <div class="vt-variant-pills" role="group" aria-label="Reply angle">
+                    <button
+                      type="button"
+                      class="vt-vpill ${activeAngle === "sharp" ? "active" : ""}"
+                      data-action="select-reply-tab"
+                      data-id="${item.id}"
+                      data-angle="sharp"
+                    >Sharp Take</button>
+                    <button
+                      type="button"
+                      class="vt-vpill ${activeAngle === "question" ? "active" : ""}"
+                      data-action="select-reply-tab"
+                      data-id="${item.id}"
+                      data-angle="question"
+                    >Curious Question</button>
+                  </div>
+                  <span class="vt-angle-label">${replyText.length} chars</span>
                 </div>
-              </div>
 
-              <div class="vt-reply-draft-box">${escapeHtml(activeReplyText)}</div>
+                <div class="vt-reply-draft-box">${escapeHtml(replyText)}</div>
 
-              <div class="vt-card-footer">
-                <span class="vt-char-count">${activeReplyText.length} / 280</span>
-                <div class="vt-footer-actions">
-                  <button type="button" class="vt-btn-outline" data-copy-reply="${item.id}">
-                    Copy Reply
-                  </button>
+                <div class="vt-card-footer">
                   <button
                     type="button"
                     class="vt-btn-outline vt-btn-replied"
-                    data-toggle-replied="${item.id}"
+                    data-action="toggle-replied"
+                    data-id="${item.id}"
                     aria-pressed="${isReplied}"
-                  >
-                    ${isReplied ? "Replied ✓" : "Mark Replied ✓"}
-                  </button>
+                  >${isReplied ? "✓ Replied" : "Mark Replied"}</button>
+
+                  <div class="vt-footer-actions">
+                    <button
+                      type="button"
+                      class="vt-btn-amber-sm"
+                      data-action="copy-reply"
+                      data-id="${item.id}"
+                    >Copy Reply</button>
+                  </div>
                 </div>
-              </div>
-            </article>
-          `;
-        }).join("")}
-      </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `}
     `;
 
-    const pendingBtn = document.getElementById("replyPendingOnlyBtn");
+    const pendingBtn = document.getElementById("pendingRepliesBtn");
     if (pendingBtn) {
       pendingBtn.addEventListener("click", () => {
         wsState.replyPendingOnly = !wsState.replyPendingOnly;
@@ -3855,825 +6014,1179 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
       });
     }
 
-    workspacePanel.querySelectorAll("[data-reply-angle]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const [id, angle] = btn.getAttribute("data-reply-angle").split(":");
-        wsState.replyTabs[id] = angle;
+    const showAllBtn = document.getElementById("showAllRepliesBtn");
+    if (showAllBtn) {
+      showAllBtn.addEventListener("click", () => {
+        wsState.replyPendingOnly = false;
         saveWorkspaceState();
         renderRepliesTab();
       });
-    });
-
-    workspacePanel.querySelectorAll("[data-copy-reply]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-copy-reply");
-        const item = REPLY_TARGETS_DATA.find(x => x.id === id);
-        if (!item) return;
-        const angle = wsState.replyTabs[id] === "question" ? "question" : "sharp";
-        copyToClipboard(item.drafts[angle], "Reply copied");
-      });
-    });
-
-    workspacePanel.querySelectorAll("[data-toggle-replied]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-toggle-replied");
-        if (wsState.completedReplies.includes(id)) {
-          wsState.completedReplies = wsState.completedReplies.filter(x => x !== id);
-        } else {
-          wsState.completedReplies.push(id);
-          showToast("Marked as replied ✓");
-        }
-        saveWorkspaceState();
-        renderRepliesTab();
-      });
-    });
+    }
   }
 
   /* ------------------------------------------------------------------------
-     12. TAB 4 RENDERER — INFINITE 2D FIGMA-STYLE CANVAS BOARD
+     14. TAB 4 RENDERER — INFINITE 2D FIGMA-STYLE CANVAS BOARD
      ------------------------------------------------------------------------ */
-  function renderCanvasTab() {
-    // 2 rows x 3 slot groups in 2D world coordinates (80px gap between groups, 20px between slides)
-    const BOARD_LAYOUT = [
-      { slotIdx: 0, x: 64,   y: 64 },
-      { slotIdx: 1, x: 764,  y: 64 },
-      { slotIdx: 2, x: 1464, y: 64 },
-      { slotIdx: 3, x: 64,   y: 440 },
-      { slotIdx: 4, x: 444,  y: 440 },
-      { slotIdx: 5, x: 1144, y: 440 }
-    ];
+  const CANVAS_SLIDE_W = 300;
+  const CANVAS_SLIDE_H = 262;
+  const CANVAS_SLIDE_GAP = 20;
+  const CANVAS_GROUP_HEADER_H = 40;
+  const CANVAS_COL_WIDTH = 2 * CANVAS_SLIDE_W + CANVAS_SLIDE_GAP + 68;
+  const CANVAS_ROW_HEIGHT = CANVAS_GROUP_HEADER_H + CANVAS_SLIDE_H + 54;
+  const CANVAS_MIN_ZOOM = 0.25;
+  const CANVAS_MAX_ZOOM = 2.0;
 
-    const WORLD_BOUNDS = {
-      minX: 40,
-      minY: 40,
-      maxX: 2110,
-      maxY: 760
-    };
+  let canvasCam = { x: 40, y: 36, z: 0.9 };
+  let canvasDrag = null;
+  let canvasPinch = null;
+  let canvasSpaceHeld = false;
+  let canvasJustDragged = false;
+  let canvasEventsBound = false;
 
-    const slideLookup = new Map();
-    UI_SHOWCASES_DATA.forEach(slot => {
-      slot.slides.forEach(slide => {
-        slideLookup.set(slide.id, { slot, slide });
+  function getAllCanvasSlides() {
+    const out = [];
+    UI_SHOWCASES_DATA.forEach((slot, slotIdx) => {
+      const col = slotIdx % 2;
+      const row = Math.floor(slotIdx / 2);
+      const groupX = col * CANVAS_COL_WIDTH;
+      const groupY = row * CANVAS_ROW_HEIGHT;
+      slot.slides.forEach((slide, slideIdx) => {
+        out.push({
+          slot,
+          slotIdx,
+          slide,
+          slideIdx,
+          groupX,
+          groupY,
+          x: groupX + slideIdx * (CANVAS_SLIDE_W + CANVAS_SLIDE_GAP),
+          y: groupY + CANVAS_GROUP_HEADER_H,
+          w: CANVAS_SLIDE_W,
+          h: CANVAS_SLIDE_H
+        });
       });
     });
+    return out;
+  }
 
-    wsState.canvasSelectedSlides = wsState.canvasSelectedSlides.filter(id => slideLookup.has(id));
-    if (wsState.canvasInspectedSlideId && !slideLookup.has(wsState.canvasInspectedSlideId)) {
-      wsState.canvasInspectedSlideId = null;
+  function applyCanvasCameraTransform(persist) {
+    const stage = document.getElementById("vtCanvasStage");
+    const world = document.getElementById("vtCanvasWorld");
+    const pctEl = document.getElementById("canvasZoomPct");
+    if (!stage || !world) return;
+
+    world.style.transform = `translate3d(${canvasCam.x.toFixed(2)}px, ${canvasCam.y.toFixed(2)}px, 0) scale(${canvasCam.z.toFixed(4)})`;
+    const gridStep = Math.max(8, 24 * canvasCam.z);
+    stage.style.backgroundSize = `${gridStep.toFixed(2)}px ${gridStep.toFixed(2)}px`;
+    stage.style.backgroundPosition = `${canvasCam.x.toFixed(2)}px ${canvasCam.y.toFixed(2)}px`;
+
+    if (pctEl) pctEl.textContent = `${Math.round(canvasCam.z * 100)}%`;
+    if (persist) {
+      wsState.canvasCamera = { x: canvasCam.x, y: canvasCam.y, z: canvasCam.z };
+      saveWorkspaceState();
+    }
+  }
+
+  function zoomCanvasAtPoint(nextZoom, focalX, focalY, persist) {
+    const clamped = Math.min(CANVAS_MAX_ZOOM, Math.max(CANVAS_MIN_ZOOM, nextZoom));
+    const worldX = (focalX - canvasCam.x) / canvasCam.z;
+    const worldY = (focalY - canvasCam.y) / canvasCam.z;
+    canvasCam.z = clamped;
+    canvasCam.x = focalX - worldX * clamped;
+    canvasCam.y = focalY - worldY * clamped;
+    applyCanvasCameraTransform(persist);
+  }
+
+  function fitCanvasToView(persist) {
+    const stage = document.getElementById("vtCanvasStage");
+    const slides = getAllCanvasSlides();
+    if (!stage || !slides.length) return;
+
+    const rect = stage.getBoundingClientRect();
+    const viewW = Math.max(300, rect.width);
+    const viewH = Math.max(320, rect.height);
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    slides.forEach(item => {
+      minX = Math.min(minX, item.groupX);
+      minY = Math.min(minY, item.groupY);
+      maxX = Math.max(maxX, item.x + item.w);
+      maxY = Math.max(maxY, item.y + item.h);
+    });
+
+    const padX = viewW < 640 ? 24 : 56;
+    const padTop = viewW < 640 ? 64 : 44;
+    const padBottom = viewW < 640 ? 96 : 78;
+
+    const contentW = Math.max(1, maxX - minX);
+    const contentH = Math.max(1, maxY - minY);
+    const availW = Math.max(180, viewW - padX * 2);
+    const availH = Math.max(180, viewH - padTop - padBottom);
+
+    const fitZ = Math.min(1, Math.max(CANVAS_MIN_ZOOM, Math.min(availW / contentW, availH / contentH)));
+    canvasCam.z = fitZ;
+    canvasCam.x = padX + (availW - contentW * fitZ) / 2 - minX * fitZ;
+    canvasCam.y = padTop + (availH - contentH * fitZ) / 2 - minY * fitZ;
+
+    applyCanvasCameraTransform(persist);
+  }
+
+  function updateCanvasSelectionUI() {
+    const selectedSet = new Set(wsState.canvasSelectedSlides || []);
+
+    document.querySelectorAll(".vt-board-slide[data-slide-id]").forEach(card => {
+      const sid = card.getAttribute("data-slide-id");
+      const isSel = selectedSet.has(sid);
+      card.classList.toggle("selected", isSel);
+      card.setAttribute("aria-pressed", String(isSel));
+    });
+
+    document.querySelectorAll(".vt-board-slot-header[data-slot-id]").forEach(hdr => {
+      const slotId = hdr.getAttribute("data-slot-id");
+      const slot = UI_SHOWCASES_DATA.find(s => s.id === slotId);
+      const allSel = slot ? slot.slides.every(sl => selectedSet.has(sl.id)) : false;
+      hdr.classList.toggle("all-selected", allSel);
+    });
+
+    const bulkPill = document.getElementById("canvasBulkPill");
+    const bulkCount = document.getElementById("canvasBulkCount");
+    if (bulkPill && bulkCount) {
+      const count = selectedSet.size;
+      bulkPill.classList.toggle("visible", count > 0);
+      bulkCount.textContent = `${count} selected`;
     }
 
+    const stage = document.getElementById("vtCanvasStage");
+    const inspector = document.getElementById("canvasInspector");
+    const inspTitle = document.getElementById("inspectorSlideTitle");
+    const inspSub = document.getElementById("inspectorSlideSub");
+
+    if (inspector && inspTitle && inspSub) {
+      const inspId = wsState.canvasInspectedSlideId;
+      const found = inspId ? getAllCanvasSlides().find(x => x.slide.id === inspId) : null;
+      if (found) {
+        inspTitle.textContent = `${found.slot.title} — ${found.slide.label}`;
+        inspSub.textContent = `${found.slot.slotLabel.toUpperCase()} · ${found.slide.subtitle || found.slide.label}`;
+        inspector.classList.add("open");
+        if (stage) stage.classList.add("has-inspector");
+      } else {
+        inspector.classList.remove("open");
+        if (stage) stage.classList.remove("has-inspector");
+      }
+    }
+  }
+
+  function downloadSlidesSequential(items) {
+    items.forEach((item, idx) => {
+      setTimeout(() => {
+        exportSlideToPng(item.slot, item.slide);
+      }, idx * 140);
+    });
+  }
+
+  function bindGlobalCanvasShortcuts() {
+    if (canvasEventsBound) return;
+    canvasEventsBound = true;
+
+    window.addEventListener("keydown", e => {
+      if (wsState.activeTab !== "canvas") return;
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable)) return;
+
+      if (e.code === "Space" && !e.repeat) {
+        canvasSpaceHeld = true;
+        const stage = document.getElementById("vtCanvasStage");
+        if (stage) stage.style.cursor = "grab";
+        e.preventDefault();
+        return;
+      }
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        const allItems = getAllCanvasSlides();
+        wsState.canvasSelectedSlides = allItems.map(x => x.slide.id);
+        if (!wsState.canvasInspectedSlideId && allItems.length) {
+          wsState.canvasInspectedSlideId = allItems[allItems.length - 1].slide.id;
+        }
+        saveWorkspaceState();
+        updateCanvasSelectionUI();
+        return;
+      }
+
+      if (e.key === "Escape") {
+        if ((wsState.canvasSelectedSlides && wsState.canvasSelectedSlides.length) || wsState.canvasInspectedSlideId) {
+          wsState.canvasSelectedSlides = [];
+          wsState.canvasInspectedSlideId = null;
+          saveWorkspaceState();
+          updateCanvasSelectionUI();
+        }
+        return;
+      }
+
+      const stage = document.getElementById("vtCanvasStage");
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+
+      if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        zoomCanvasAtPoint(canvasCam.z + 0.15, cx, cy, true);
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        zoomCanvasAtPoint(canvasCam.z - 0.15, cx, cy, true);
+      } else if (e.key === "0") {
+        e.preventDefault();
+        fitCanvasToView(true);
+      }
+    });
+
+    window.addEventListener("keyup", e => {
+      if (e.code === "Space") {
+        canvasSpaceHeld = false;
+        const stage = document.getElementById("vtCanvasStage");
+        if (stage && !canvasDrag) stage.style.cursor = "";
+      }
+    });
+
+    window.addEventListener("pointermove", e => {
+      if (!canvasDrag || canvasDrag.pointerId !== e.pointerId) return;
+      const dx = e.clientX - canvasDrag.startX;
+      const dy = e.clientY - canvasDrag.startY;
+      if (!canvasDrag.moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
+        canvasDrag.moved = true;
+      }
+      if (canvasDrag.moved) {
+        canvasCam.x = canvasDrag.origX + dx;
+        canvasCam.y = canvasDrag.origY + dy;
+        applyCanvasCameraTransform(false);
+      }
+    });
+
+    window.addEventListener("pointerup", e => {
+      if (!canvasDrag || canvasDrag.pointerId !== e.pointerId) return;
+      const stage = document.getElementById("vtCanvasStage");
+      if (stage) {
+        stage.classList.remove("is-grabbing");
+        stage.style.cursor = canvasSpaceHeld ? "grab" : "";
+      }
+      if (canvasDrag.moved) {
+        canvasJustDragged = true;
+        setTimeout(() => { canvasJustDragged = false; }, 40);
+        applyCanvasCameraTransform(true);
+      }
+      canvasDrag = null;
+    });
+  }
+
+  function renderCanvasTab() {
+    bindGlobalCanvasShortcuts();
+    const allSlides = getAllCanvasSlides();
+    const selectedSet = new Set(wsState.canvasSelectedSlides || []);
+
     workspacePanel.innerHTML = `
-      <div class="vt-canvas-stage" id="canvasStage" role="region" aria-label="Infinite 2D UI Artboard Canvas">
-        <div class="vt-canvas-world" id="canvasWorld">
-          ${BOARD_LAYOUT.map(pos => {
-            const slot = UI_SHOWCASES_DATA[pos.slotIdx];
-            if (!slot) return "";
-            const countText = slot.slides.length === 1 ? "1 slide" : `${slot.slides.length} slides`;
+      <div class="vt-canvas-stage" id="vtCanvasStage" aria-label="Infinite 2D artboard canvas">
+        <div class="vt-canvas-world" id="vtCanvasWorld">
+          ${UI_SHOWCASES_DATA.map((slot, slotIdx) => {
+            const col = slotIdx % 2;
+            const row = Math.floor(slotIdx / 2);
+            const gx = col * CANVAS_COL_WIDTH;
+            const gy = row * CANVAS_ROW_HEIGHT;
+            const allSlotSelected = slot.slides.every(sl => selectedSet.has(sl.id));
+
             return `
-              <div class="vt-board-group" style="left:${pos.x}px;top:${pos.y}px;" data-board-group="${slot.id}">
+              <section class="vt-board-group" style="left:${gx}px;top:${gy}px;">
                 <button
                   type="button"
-                  class="vt-board-slot-header"
-                  data-board-slot-header="${slot.id}"
-                  title="Click to select or deselect all slides in ${escapeHtml(slot.title)}"
+                  class="vt-board-slot-header ${allSlotSelected ? "all-selected" : ""}"
+                  data-slot-id="${slot.id}"
+                  title="Select or deselect all slides in ${escapeHtml(slot.slotLabel)}"
                 >
                   <span class="vt-board-slot-dot" aria-hidden="true"></span>
-                  <span>${escapeHtml(slot.slotLabel)} · ${escapeHtml(slot.title)} (${countText})</span>
+                  <span>${escapeHtml(slot.slotLabel)} — ${escapeHtml(slot.title)}</span>
                 </button>
 
                 <div class="vt-board-slides-row">
-                  ${slot.slides.map(slide => `
-                    <div
-                      role="button"
-                      tabindex="0"
-                      class="vt-board-slide vt-calibrated-card"
-                      data-board-slide="${slide.id}"
-                      aria-label="${escapeHtml(slot.title)} ${escapeHtml(slide.label)}: ${escapeHtml(slide.subtitle)}"
-                      aria-pressed="false"
-                    >
-                      <span class="vt-board-check" aria-hidden="true">✓</span>
-                      <div class="vt-mockup-stage" style="height:196px;pointer-events:none;">
-                        ${slide.renderHTML()}
+                  ${slot.slides.map(slide => {
+                    const isSel = selectedSet.has(slide.id);
+                    return `
+                      <div
+                        class="vt-board-slide vt-calibrated-card ${isSel ? "selected" : ""}"
+                        role="button"
+                        tabindex="0"
+                        data-slide-id="${slide.id}"
+                        data-ui-id="${slot.id}"
+                        aria-pressed="${isSel}"
+                        aria-label="${escapeHtml(slot.slotLabel)} ${escapeHtml(slot.title)} ${escapeHtml(slide.label)}"
+                      >
+                        <span class="vt-board-check" aria-hidden="true">✓</span>
+                        <div class="vt-mockup-stage" style="height:200px;pointer-events:none;">
+                          ${slide.renderHTML()}
+                        </div>
+                        <div class="vt-board-slide-meta">
+                          <strong>${escapeHtml(slide.label)}</strong>
+                          <span>${escapeHtml(slide.subtitle || slot.title)}</span>
+                        </div>
                       </div>
-                      <div class="vt-board-slide-meta">
-                        <strong>${escapeHtml(slide.label)}</strong>
-                        <span>${escapeHtml(slide.subtitle)}</span>
-                      </div>
-                    </div>
-                  `).join("")}
+                    `;
+                  }).join("")}
                 </div>
-              </div>
+              </section>
             `;
           }).join("")}
         </div>
 
-        <!-- Floating Bottom-Left Zoom Toolbar -->
-        <div class="vt-canvas-zoom-bar" id="canvasZoomBar" role="toolbar" aria-label="Canvas zoom controls">
-          <button type="button" class="vt-zoom-btn" id="canvasZoomOutBtn" aria-label="Zoom out" title="Zoom out">−</button>
-          <span class="vt-zoom-pct" id="canvasZoomPct" aria-live="polite">100%</span>
-          <button type="button" class="vt-zoom-btn" id="canvasZoomInBtn" aria-label="Zoom in" title="Zoom in">+</button>
+        <div class="vt-canvas-zoom-bar" role="toolbar" aria-label="Canvas zoom controls">
+          <button type="button" class="vt-zoom-btn" id="canvasZoomOutBtn" aria-label="Zoom out" title="Zoom out (-)">−</button>
+          <span class="vt-zoom-pct" id="canvasZoomPct">100%</span>
+          <button type="button" class="vt-zoom-btn" id="canvasZoomInBtn" aria-label="Zoom in" title="Zoom in (+)">+</button>
           <span class="vt-zoom-sep" aria-hidden="true"></span>
-          <button type="button" class="vt-zoom-btn" id="canvasFitBtn" title="Fit all artboards in view">Fit</button>
-          <button type="button" class="vt-zoom-btn" id="canvasResetBtn" title="Reset zoom to 100%">Reset</button>
+          <button type="button" class="vt-zoom-btn" id="canvasFitBtn" title="Fit all artboards (0)">Fit</button>
+          <button type="button" class="vt-zoom-btn" id="canvasReset100Btn" title="Reset zoom to 100%">100%</button>
         </div>
 
-        <!-- Floating Bulk Selection Pill -->
-        <div class="vt-canvas-bulk-pill" id="canvasBulkPill" role="region" aria-label="Bulk slide actions">
-          <span class="vt-bulk-count" id="canvasBulkCount">0 slides selected</span>
-          <button type="button" class="vt-pill-btn-amber" id="canvasBulkDownloadBtn">Download All (0)</button>
+        <div class="vt-canvas-bulk-pill" id="canvasBulkPill" role="region" aria-label="Selected slides actions">
+          <span class="vt-bulk-count" id="canvasBulkCount">0 selected</span>
+          <button type="button" class="vt-pill-btn-amber" id="canvasBulkDownloadBtn">Download Selected</button>
           <button type="button" class="vt-pill-btn-ghost" id="canvasBulkClearBtn">Clear</button>
         </div>
 
-        <!-- Floating Slide Inspector Pill / Drawer -->
-        <aside class="vt-canvas-inspector" id="canvasInspector" aria-label="Selected slide inspector">
+        <aside class="vt-canvas-inspector" id="canvasInspector" aria-label="Active slide inspector">
           <div class="vt-inspector-top">
-            <div style="min-width:0;">
-              <h2 class="vt-inspector-title" id="inspectorTitle">Slide</h2>
-              <div class="vt-inspector-sub" id="inspectorSub">1200 × 900 px · PNG</div>
+            <div>
+              <h3 class="vt-inspector-title" id="inspectorSlideTitle">Slide</h3>
+              <div class="vt-inspector-sub" id="inspectorSlideSub">SLOT 01</div>
             </div>
-            <button type="button" class="vt-inspector-close" id="inspectorCloseBtn" aria-label="Close inspector">×</button>
+            <button type="button" class="vt-inspector-close" id="inspectorCloseBtn" aria-label="Close slide inspector">×</button>
           </div>
           <div class="vt-inspector-actions">
-            <button type="button" class="vt-btn-amber-sm" style="width:100%;" id="inspectorDownloadBtn">Download PNG</button>
-            <button type="button" class="vt-btn-outline" style="width:100%;display:none;" id="inspectorSelectGroupBtn">Select all slides</button>
+            <button type="button" class="vt-btn-amber-sm" style="width:100%;" id="inspectorDownloadPngBtn">Download PNG</button>
+            <button type="button" class="vt-btn-outline" style="width:100%;" id="inspectorCopyPromptBtn">Copy Prompt</button>
+            <button type="button" class="vt-btn-outline" style="width:100%;" id="inspectorCopyCaptionBtn">Copy Caption</button>
           </div>
         </aside>
       </div>
     `;
 
-    const stage = document.getElementById("canvasStage");
-    const world = document.getElementById("canvasWorld");
-    const zoomPctEl = document.getElementById("canvasZoomPct");
-    const bulkPill = document.getElementById("canvasBulkPill");
-    const bulkCountEl = document.getElementById("canvasBulkCount");
-    const bulkDownloadBtn = document.getElementById("canvasBulkDownloadBtn");
-    const bulkClearBtn = document.getElementById("canvasBulkClearBtn");
-    const inspectorEl = document.getElementById("canvasInspector");
-    const inspectorTitleEl = document.getElementById("inspectorTitle");
-    const inspectorSubEl = document.getElementById("inspectorSub");
-    const inspectorDownloadBtn = document.getElementById("inspectorDownloadBtn");
-    const inspectorSelectGroupBtn = document.getElementById("inspectorSelectGroupBtn");
-    const inspectorCloseBtn = document.getElementById("inspectorCloseBtn");
+    const stage = document.getElementById("vtCanvasStage");
 
-    const MIN_ZOOM = 0.35;
-    const MAX_ZOOM = 2.2;
-
-    let cam = {
-      zoom: 1,
-      tx: 0,
-      ty: 0
-    };
-
-    function clampZoom(z) {
-      return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
-    }
-
-    function applyCamera(persist) {
-      world.style.transform = `translate(${cam.tx}px, ${cam.ty}px) scale(${cam.zoom})`;
-      const gridStep = 24 * cam.zoom;
-      stage.style.backgroundSize = `${gridStep}px ${gridStep}px`;
-      stage.style.backgroundPosition = `${cam.tx}px ${cam.ty}px`;
-      zoomPctEl.textContent = `${Math.round(cam.zoom * 100)}%`;
-
-      if (persist) {
-        wsState.canvasCamera = { zoom: cam.zoom, tx: cam.tx, ty: cam.ty };
-        saveWorkspaceState();
-      }
-    }
-
-    function fitToViewport(persist) {
-      const rect = stage.getBoundingClientRect();
-      const vw = rect.width || 920;
-      const vh = rect.height || 580;
-      const worldW = WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX;
-      const worldH = WORLD_BOUNDS.maxY - WORLD_BOUNDS.minY;
-      const padX = vw < 640 ? 28 : 64;
-      const padY = vw < 640 ? 72 : 64;
-
-      const rawZoom = Math.min((vw - padX * 2) / worldW, (vh - padY * 2) / worldH);
-      const nextZoom = clampZoom(rawZoom);
-      const worldCenterX = (WORLD_BOUNDS.minX + WORLD_BOUNDS.maxX) / 2;
-      const worldCenterY = (WORLD_BOUNDS.minY + WORLD_BOUNDS.maxY) / 2;
-
-      cam.zoom = nextZoom;
-      cam.tx = vw / 2 - worldCenterX * nextZoom;
-      cam.ty = vh / 2 - worldCenterY * nextZoom;
-      applyCamera(persist);
-    }
-
-    function resetCamera(persist) {
-      const rect = stage.getBoundingClientRect();
-      const vw = rect.width || 920;
-      const vh = rect.height || 580;
-      cam.zoom = 1;
-      cam.tx = Math.max(24, (vw - 1400) / 2);
-      cam.ty = Math.max(24, (vh - 680) / 2);
-      applyCamera(persist);
-    }
-
-    function zoomAroundPoint(targetZoom, cx, cy, persist) {
-      const nextZoom = clampZoom(targetZoom);
-      if (nextZoom === cam.zoom) return;
-      const ratio = nextZoom / cam.zoom;
-      cam.tx = cx - (cx - cam.tx) * ratio;
-      cam.ty = cy - (cy - cam.ty) * ratio;
-      cam.zoom = nextZoom;
-      applyCamera(persist);
-    }
-
-    if (
-      wsState.canvasCamera &&
-      typeof wsState.canvasCamera.zoom === "number" &&
-      typeof wsState.canvasCamera.tx === "number" &&
-      typeof wsState.canvasCamera.ty === "number"
-    ) {
-      cam = {
-        zoom: clampZoom(wsState.canvasCamera.zoom),
-        tx: wsState.canvasCamera.tx,
-        ty: wsState.canvasCamera.ty
+    if (wsState.canvasCamera && typeof wsState.canvasCamera.z === "number") {
+      canvasCam = {
+        x: Number(wsState.canvasCamera.x) || 0,
+        y: Number(wsState.canvasCamera.y) || 0,
+        z: Math.min(CANVAS_MAX_ZOOM, Math.max(CANVAS_MIN_ZOOM, wsState.canvasCamera.z))
       };
-      applyCamera(false);
+      applyCanvasCameraTransform(false);
     } else {
-      requestAnimationFrame(() => fitToViewport(true));
+      requestAnimationFrame(() => fitCanvasToView(true));
     }
 
-    function syncCanvasSelectionUI() {
-      const selectedSet = new Set(wsState.canvasSelectedSlides);
-
-      stage.querySelectorAll("[data-board-slide]").forEach(el => {
-        const sId = el.getAttribute("data-board-slide");
-        const isSel = selectedSet.has(sId);
-        el.classList.toggle("selected", isSel);
-        el.setAttribute("aria-pressed", String(isSel));
-      });
-
-      stage.querySelectorAll("[data-board-slot-header]").forEach(btn => {
-        const slotId = btn.getAttribute("data-board-slot-header");
-        const slot = UI_SHOWCASES_DATA.find(s => s.id === slotId);
-        if (!slot) return;
-        const allSelected = slot.slides.every(s => selectedSet.has(s.id));
-        btn.classList.toggle("all-selected", allSelected);
-      });
-
-      const count = selectedSet.size;
-      bulkCountEl.textContent = `${count} ${count === 1 ? "slide" : "slides"} selected`;
-      bulkDownloadBtn.textContent = `Download All (${count})`;
-      bulkPill.classList.toggle("visible", count > 0);
-
-      const inspectedEntry = wsState.canvasInspectedSlideId ? slideLookup.get(wsState.canvasInspectedSlideId) : null;
-      if (inspectedEntry) {
-        const { slot, slide } = inspectedEntry;
-        inspectorTitleEl.textContent = `${slot.title} · ${slide.label}`;
-        inspectorSubEl.textContent = `${slide.subtitle} · 1200 × 900`;
-        if (slot.slides.length > 1) {
-          inspectorSelectGroupBtn.style.display = "inline-flex";
-          inspectorSelectGroupBtn.textContent = `Select all ${slot.slides.length} slides`;
-        } else {
-          inspectorSelectGroupBtn.style.display = "none";
-        }
-        inspectorEl.classList.add("open");
-        stage.classList.add("has-inspector");
-      } else {
-        inspectorEl.classList.remove("open");
-        stage.classList.remove("has-inspector");
-      }
-    }
-
-    syncCanvasSelectionUI();
-
-    const activePointers = new Map();
-    let pointerStart = null;
-    let isDragging = false;
-    let suppressNextClick = false;
-    let lastPinchDist = null;
-    let lastPinchMid = null;
-    let persistTimer = null;
-
-    function scheduleCameraPersist() {
-      clearTimeout(persistTimer);
-      persistTimer = setTimeout(() => {
-        wsState.canvasCamera = { zoom: cam.zoom, tx: cam.tx, ty: cam.ty };
-        saveWorkspaceState();
-      }, 220);
-    }
+    updateCanvasSelectionUI();
 
     stage.addEventListener("pointerdown", e => {
-      if (e.button !== 0 && e.pointerType === "mouse") return;
-      if (e.target.closest("#canvasZoomBar, #canvasBulkPill, #canvasInspector")) return;
+      if (e.button !== 0 && e.button !== 1) return;
+      if (e.target.closest(".vt-canvas-zoom-bar, .vt-canvas-bulk-pill, .vt-canvas-inspector")) return;
+      const onInteractive = Boolean(e.target.closest(".vt-board-slide, .vt-board-slot-header"));
+      if (onInteractive && !canvasSpaceHeld && e.button === 0) return;
 
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-      if (activePointers.size === 1) {
-        pointerStart = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY };
-        isDragging = false;
-        lastPinchDist = null;
-        lastPinchMid = null;
-      } else if (activePointers.size === 2) {
-        const pts = Array.from(activePointers.values());
-        lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        lastPinchMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-        isDragging = true;
-      }
+      canvasDrag = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: canvasCam.x,
+        origY: canvasCam.y,
+        moved: false
+      };
+      stage.classList.add("is-grabbing");
+      e.preventDefault();
     });
-
-    stage.addEventListener("pointermove", e => {
-      if (!activePointers.has(e.pointerId)) return;
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-      if (activePointers.size === 1 && pointerStart) {
-        const movedFromOrigin = Math.hypot(e.clientX - pointerStart.x, e.clientY - pointerStart.y);
-        if (!isDragging && movedFromOrigin > 4) {
-          isDragging = true;
-          stage.classList.add("is-grabbing");
-          try { stage.setPointerCapture(e.pointerId); } catch (err) {}
-        }
-        if (isDragging) {
-          const dx = e.clientX - pointerStart.lastX;
-          const dy = e.clientY - pointerStart.lastY;
-          cam.tx += dx;
-          cam.ty += dy;
-          pointerStart.lastX = e.clientX;
-          pointerStart.lastY = e.clientY;
-          applyCamera(false);
-          scheduleCameraPersist();
-        }
-      } else if (activePointers.size === 2) {
-        const pts = Array.from(activePointers.values());
-        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-
-        if (lastPinchDist && lastPinchMid && dist > 10) {
-          const rect = stage.getBoundingClientRect();
-          const cx = mid.x - rect.left;
-          const cy = mid.y - rect.top;
-
-          cam.tx += mid.x - lastPinchMid.x;
-          cam.ty += mid.y - lastPinchMid.y;
-
-          const scaleFactor = dist / lastPinchDist;
-          zoomAroundPoint(cam.zoom * scaleFactor, cx, cy, false);
-          scheduleCameraPersist();
-        }
-        lastPinchDist = dist;
-        lastPinchMid = mid;
-      }
-    });
-
-    function endPointer(e) {
-      if (!activePointers.has(e.pointerId)) return;
-      activePointers.delete(e.pointerId);
-
-      if (activePointers.size < 2) {
-        lastPinchDist = null;
-        lastPinchMid = null;
-      }
-
-      if (activePointers.size === 0) {
-        if (isDragging) {
-          suppressNextClick = true;
-          setTimeout(() => { suppressNextClick = false; }, 50);
-          applyCamera(true);
-        }
-        isDragging = false;
-        pointerStart = null;
-        stage.classList.remove("is-grabbing");
-        try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
-      } else if (activePointers.size === 1) {
-        const remaining = Array.from(activePointers.values())[0];
-        pointerStart = { x: remaining.x, y: remaining.y, lastX: remaining.x, lastY: remaining.y };
-      }
-    }
-
-    stage.addEventListener("pointerup", endPointer);
-    stage.addEventListener("pointercancel", endPointer);
 
     stage.addEventListener("wheel", e => {
+      if (e.target.closest(".vt-canvas-inspector")) return;
       e.preventDefault();
       const rect = stage.getBoundingClientRect();
-      const cx = e.clientX - rect.left;
-      const cy = e.clientY - rect.top;
-      const sensitivity = e.ctrlKey ? 0.01 : 0.0018;
-      const factor = Math.exp(-e.deltaY * sensitivity);
-      zoomAroundPoint(cam.zoom * factor, cx, cy, false);
-      scheduleCameraPersist();
+      if (e.ctrlKey || e.metaKey) {
+        const factor = Math.exp(-e.deltaY * 0.0025);
+        zoomCanvasAtPoint(canvasCam.z * factor, e.clientX - rect.left, e.clientY - rect.top, true);
+      } else {
+        canvasCam.x -= e.deltaX;
+        canvasCam.y -= e.deltaY;
+        applyCanvasCameraTransform(true);
+      }
     }, { passive: false });
 
-    stage.addEventListener("click", e => {
-      if (suppressNextClick) return;
-      if (e.target === stage || e.target === world) {
-        if (wsState.canvasSelectedSlides.length > 0 || wsState.canvasInspectedSlideId) {
-          wsState.canvasSelectedSlides = [];
-          wsState.canvasInspectedSlideId = null;
-          saveWorkspaceState();
-          syncCanvasSelectionUI();
-        }
+    stage.addEventListener("touchstart", e => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[1].clientX - e.touches[0].clientX;
+        const dy = e.touches[1].clientY - e.touches[0].clientY;
+        const rect = stage.getBoundingClientRect();
+        canvasPinch = {
+          dist: Math.hypot(dx, dy) || 1,
+          zoom: canvasCam.z,
+          midX: (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left,
+          midY: (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top
+        };
+        canvasDrag = null;
+      }
+    }, { passive: true });
+
+    stage.addEventListener("touchmove", e => {
+      if (e.touches.length === 2 && canvasPinch) {
+        e.preventDefault();
+        const dx = e.touches[1].clientX - e.touches[0].clientX;
+        const dy = e.touches[1].clientY - e.touches[0].clientY;
+        const dist = Math.hypot(dx, dy) || 1;
+        const nextZ = canvasPinch.zoom * (dist / canvasPinch.dist);
+        zoomCanvasAtPoint(nextZ, canvasPinch.midX, canvasPinch.midY, false);
+      }
+    }, { passive: false });
+
+    stage.addEventListener("touchend", () => {
+      if (canvasPinch) {
+        canvasPinch = null;
+        applyCanvasCameraTransform(true);
       }
     });
 
-    stage.querySelectorAll("[data-board-slot-header]").forEach(btn => {
-      btn.addEventListener("click", e => {
-        e.stopPropagation();
-        if (suppressNextClick) return;
-        const slotId = btn.getAttribute("data-board-slot-header");
+    stage.addEventListener("click", e => {
+      if (canvasJustDragged) return;
+      if (e.target.closest(".vt-canvas-zoom-bar, .vt-canvas-bulk-pill, .vt-canvas-inspector")) return;
+
+      const slotHdr = e.target.closest(".vt-board-slot-header[data-slot-id]");
+      if (slotHdr) {
+        const slotId = slotHdr.getAttribute("data-slot-id");
         const slot = UI_SHOWCASES_DATA.find(s => s.id === slotId);
         if (!slot) return;
-
-        const slotIds = slot.slides.map(s => s.id);
-        const currentSet = new Set(wsState.canvasSelectedSlides);
-        const allSelected = slotIds.every(id => currentSet.has(id));
-
+        const curSet = new Set(wsState.canvasSelectedSlides || []);
+        const allSelected = slot.slides.every(sl => curSet.has(sl.id));
         if (allSelected) {
-          slotIds.forEach(id => currentSet.delete(id));
-          if (slotIds.includes(wsState.canvasInspectedSlideId)) {
-            wsState.canvasInspectedSlideId = null;
+          slot.slides.forEach(sl => curSet.delete(sl.id));
+          if (slot.slides.some(sl => sl.id === wsState.canvasInspectedSlideId)) {
+            const rem = Array.from(curSet);
+            wsState.canvasInspectedSlideId = rem.length ? rem[rem.length - 1] : null;
           }
         } else {
-          slotIds.forEach(id => currentSet.add(id));
-          wsState.canvasInspectedSlideId = slotIds[0];
+          slot.slides.forEach(sl => curSet.add(sl.id));
+          wsState.canvasInspectedSlideId = slot.slides[slot.slides.length - 1].id;
         }
-
-        wsState.canvasSelectedSlides = Array.from(currentSet);
+        wsState.canvasSelectedSlides = Array.from(curSet);
         saveWorkspaceState();
-        syncCanvasSelectionUI();
-      });
-    });
+        updateCanvasSelectionUI();
+        return;
+      }
 
-    stage.querySelectorAll("[data-board-slide]").forEach(card => {
-      const handleSlideActivate = e => {
-        e.stopPropagation();
-        if (suppressNextClick) return;
-        const slideId = card.getAttribute("data-board-slide");
-        const currentSet = new Set(wsState.canvasSelectedSlides);
-
-        if (e.shiftKey) {
-          if (currentSet.has(slideId)) {
-            currentSet.delete(slideId);
-            if (wsState.canvasInspectedSlideId === slideId) {
-              const remaining = Array.from(currentSet);
-              wsState.canvasInspectedSlideId = remaining.length ? remaining[remaining.length - 1] : null;
-            }
-          } else {
-            currentSet.add(slideId);
-            wsState.canvasInspectedSlideId = slideId;
+      const slideCard = e.target.closest(".vt-board-slide[data-slide-id]");
+      if (slideCard) {
+        const sid = slideCard.getAttribute("data-slide-id");
+        const curSet = new Set(wsState.canvasSelectedSlides || []);
+        if (curSet.has(sid)) {
+          curSet.delete(sid);
+          if (wsState.canvasInspectedSlideId === sid) {
+            const rem = Array.from(curSet);
+            wsState.canvasInspectedSlideId = rem.length ? rem[rem.length - 1] : null;
           }
         } else {
-          currentSet.clear();
-          currentSet.add(slideId);
-          wsState.canvasInspectedSlideId = slideId;
+          curSet.add(sid);
+          wsState.canvasInspectedSlideId = sid;
         }
-
-        wsState.canvasSelectedSlides = Array.from(currentSet);
+        wsState.canvasSelectedSlides = Array.from(curSet);
         saveWorkspaceState();
-        syncCanvasSelectionUI();
-      };
+        updateCanvasSelectionUI();
+        return;
+      }
 
-      card.addEventListener("click", handleSlideActivate);
-      card.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          handleSlideActivate(e);
-        }
-      });
+      if ((wsState.canvasSelectedSlides && wsState.canvasSelectedSlides.length) || wsState.canvasInspectedSlideId) {
+        wsState.canvasSelectedSlides = [];
+        wsState.canvasInspectedSlideId = null;
+        saveWorkspaceState();
+        updateCanvasSelectionUI();
+      }
     });
 
-    document.getElementById("canvasZoomOutBtn").addEventListener("click", e => {
-      e.stopPropagation();
+    stage.addEventListener("keydown", e => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const slideCard = e.target.closest(".vt-board-slide[data-slide-id]");
+      if (!slideCard) return;
+      e.preventDefault();
+      slideCard.click();
+    });
+
+    document.getElementById("canvasZoomOutBtn").addEventListener("click", () => {
       const rect = stage.getBoundingClientRect();
-      zoomAroundPoint(cam.zoom / 1.2, rect.width / 2, rect.height / 2, true);
+      zoomCanvasAtPoint(canvasCam.z - 0.15, rect.width / 2, rect.height / 2, true);
     });
-
-    document.getElementById("canvasZoomInBtn").addEventListener("click", e => {
-      e.stopPropagation();
+    document.getElementById("canvasZoomInBtn").addEventListener("click", () => {
       const rect = stage.getBoundingClientRect();
-      zoomAroundPoint(cam.zoom * 1.2, rect.width / 2, rect.height / 2, true);
+      zoomCanvasAtPoint(canvasCam.z + 0.15, rect.width / 2, rect.height / 2, true);
+    });
+    document.getElementById("canvasFitBtn").addEventListener("click", () => fitCanvasToView(true));
+    document.getElementById("canvasReset100Btn").addEventListener("click", () => {
+      const rect = stage.getBoundingClientRect();
+      zoomCanvasAtPoint(1, rect.width / 2, rect.height / 2, true);
     });
 
-    document.getElementById("canvasFitBtn").addEventListener("click", e => {
-      e.stopPropagation();
-      fitToViewport(true);
+    document.getElementById("canvasBulkDownloadBtn").addEventListener("click", () => {
+      const sel = new Set(wsState.canvasSelectedSlides || []);
+      const chosen = allSlides.filter(x => sel.has(x.slide.id));
+      if (!chosen.length) return;
+      downloadSlidesSequential(chosen);
+      showToast(`Exporting ${chosen.length} PNG${chosen.length > 1 ? "s" : ""} (1200×900)`);
     });
 
-    document.getElementById("canvasResetBtn").addEventListener("click", e => {
-      e.stopPropagation();
-      resetCamera(true);
-    });
-
-    inspectorDownloadBtn.addEventListener("click", e => {
-      e.stopPropagation();
-      const entry = wsState.canvasInspectedSlideId ? slideLookup.get(wsState.canvasInspectedSlideId) : null;
-      if (!entry) return;
-      exportSlideToPng(entry.slot, entry.slide);
-      showToast(`Downloaded ${entry.slot.slotLabel} ${entry.slide.label} PNG`);
-    });
-
-    inspectorSelectGroupBtn.addEventListener("click", e => {
-      e.stopPropagation();
-      const entry = wsState.canvasInspectedSlideId ? slideLookup.get(wsState.canvasInspectedSlideId) : null;
-      if (!entry) return;
-      const currentSet = new Set(wsState.canvasSelectedSlides);
-      entry.slot.slides.forEach(s => currentSet.add(s.id));
-      wsState.canvasSelectedSlides = Array.from(currentSet);
-      saveWorkspaceState();
-      syncCanvasSelectionUI();
-    });
-
-    inspectorCloseBtn.addEventListener("click", e => {
-      e.stopPropagation();
-      wsState.canvasInspectedSlideId = null;
-      saveWorkspaceState();
-      syncCanvasSelectionUI();
-    });
-
-    bulkClearBtn.addEventListener("click", e => {
-      e.stopPropagation();
+    document.getElementById("canvasBulkClearBtn").addEventListener("click", () => {
       wsState.canvasSelectedSlides = [];
       wsState.canvasInspectedSlideId = null;
       saveWorkspaceState();
-      syncCanvasSelectionUI();
+      updateCanvasSelectionUI();
     });
 
-    bulkDownloadBtn.addEventListener("click", e => {
-      e.stopPropagation();
-      const selectedIds = [...wsState.canvasSelectedSlides];
-      if (!selectedIds.length) return;
-
-      const queue = [];
-      UI_SHOWCASES_DATA.forEach(slot => {
-        slot.slides.forEach(slide => {
-          if (selectedIds.includes(slide.id)) {
-            queue.push({ slot, slide });
-          }
-        });
-      });
-
-      showToast(`Downloading ${queue.length} PNG ${queue.length === 1 ? "slide" : "slides"}...`);
-      queue.forEach((item, idx) => {
-        setTimeout(() => {
-          exportSlideToPng(item.slot, item.slide);
-          if (idx === queue.length - 1) {
-            showToast(`Downloaded all ${queue.length} PNG ${queue.length === 1 ? "slide" : "slides"}`);
-          }
-        }, idx * 240);
-      });
+    document.getElementById("inspectorCloseBtn").addEventListener("click", () => {
+      wsState.canvasInspectedSlideId = null;
+      saveWorkspaceState();
+      updateCanvasSelectionUI();
     });
-  }
 
-  function renderWorkspace() {
-    if (wsState.activeTab === "drafts") renderDraftsTab();
-    else if (wsState.activeTab === "showcases") renderShowcasesTab();
-    else if (wsState.activeTab === "replies") renderRepliesTab();
-    else renderCanvasTab();
+    document.getElementById("inspectorDownloadPngBtn").addEventListener("click", () => {
+      const found = allSlides.find(x => x.slide.id === wsState.canvasInspectedSlideId);
+      if (!found) return;
+      exportSlideToPng(found.slot, found.slide);
+      showToast(`Downloaded ${found.slot.slotLabel} ${found.slide.label} PNG (1200×900)`);
+    });
+
+    document.getElementById("inspectorCopyPromptBtn").addEventListener("click", () => {
+      const found = allSlides.find(x => x.slide.id === wsState.canvasInspectedSlideId);
+      if (!found) return;
+      copyToClipboard(found.slot.prompt, `Prompt copied for ${found.slot.title}`);
+    });
+
+    document.getElementById("inspectorCopyCaptionBtn").addEventListener("click", () => {
+      const found = allSlides.find(x => x.slide.id === wsState.canvasInspectedSlideId);
+      if (!found) return;
+      copyToClipboard(found.slot.captions[0] || found.slot.title, `Caption copied for ${found.slot.title}`);
+    });
   }
 
   /* ------------------------------------------------------------------------
-     SUPABASE SYNC (signed-in users) + DEMO MODE (everyone else)
+     15. EVENT DELEGATION FOR INTERACTIVE CONTROLS IN ALL TABS
      ------------------------------------------------------------------------ */
-  const VT = window.ViralTrayDB || null;
-  const sb = VT && VT.client ? VT.client : null;
-  let cloudUser = null;                 // Supabase user when signed in
-  const draftRowIds = {};               // local id ("slot-01") -> drafts.id (uuid)
-  const pendingTimers = {};             // debounce timers per local id
+  workspacePanel.addEventListener("click", e => {
+    const target = e.target.closest("[data-action]");
+    if (!target) return;
 
-  function localDayFromDateTag(tag) {
-    // dateTag values look like "Today (Dec 28)". Store today's date for the starter batch.
-    return VT ? VT.todayISO() : new Date().toISOString().slice(0, 10);
+    const action = target.getAttribute("data-action");
+
+    if (action === "toggle-star") {
+      const id = target.getAttribute("data-id");
+      if (wsState.starredIds.includes(id)) {
+        wsState.starredIds = wsState.starredIds.filter(x => x !== id);
+        showToast("Removed from starred drafts");
+      } else {
+        wsState.starredIds.push(id);
+        showToast("Draft starred ★");
+      }
+      saveWorkspaceState();
+      renderDraftsTab();
+      return;
+    }
+
+    if (action === "select-variant") {
+      const id = target.getAttribute("data-id");
+      const variant = target.getAttribute("data-variant");
+      wsState.selectedVariants[id] = variant;
+      saveWorkspaceState();
+      renderDraftsTab();
+      return;
+    }
+
+    if (action === "reset-draft") {
+      const id = target.getAttribute("data-id");
+      const variant = target.getAttribute("data-variant");
+      delete wsState.editedDrafts[`${id}:${variant}`];
+      saveWorkspaceState();
+      renderDraftsTab();
+      showToast(`Reset ${variant} to original draft`);
+      return;
+    }
+
+    if (action === "copy-draft") {
+      const id = target.getAttribute("data-id");
+      const variant = target.getAttribute("data-variant");
+      const slot = POST_DRAFTS_DATA.find(s => s.id === id);
+      if (!slot) return;
+      const text = wsState.editedDrafts[`${id}:${variant}`] ?? slot.variants[variant].text;
+      copyToClipboard(text, `${slot.slot} (${variant}) copied`);
+      return;
+    }
+
+    if (action === "select-slide") {
+      const uiId = target.getAttribute("data-ui-id");
+      const slideIdx = Number(target.getAttribute("data-slide-idx")) || 0;
+      wsState.activeSlides[uiId] = slideIdx;
+      saveWorkspaceState();
+      renderShowcasesTab();
+      return;
+    }
+
+    if (action === "download-ui-png") {
+      const uiId = target.getAttribute("data-ui-id");
+      const slot = UI_SHOWCASES_DATA.find(s => s.id === uiId);
+      if (!slot) return;
+      const slideIdx = wsState.activeSlides[uiId] || 0;
+      const slide = slot.slides[slideIdx] || slot.slides[0];
+      exportSlideToPng(slot, slide);
+      showToast(`Downloaded ${slot.slotLabel} ${slide.label} PNG (1200×900)`);
+      return;
+    }
+
+    if (action === "copy-ui-prompt") {
+      const uiId = target.getAttribute("data-ui-id");
+      const slot = UI_SHOWCASES_DATA.find(s => s.id === uiId);
+      if (!slot) return;
+      copyToClipboard(slot.prompt, `Prompt copied for ${slot.title}`);
+      return;
+    }
+
+    if (action === "toggle-ui-info") {
+      const uiId = target.getAttribute("data-ui-id");
+      wsState.openInfoIds[uiId] = !wsState.openInfoIds[uiId];
+      saveWorkspaceState();
+      renderShowcasesTab();
+      return;
+    }
+
+    if (action === "copy-ui-caption") {
+      const uiId = target.getAttribute("data-ui-id");
+      const capIdx = Number(target.getAttribute("data-cap-idx")) || 0;
+      const slot = UI_SHOWCASES_DATA.find(s => s.id === uiId);
+      if (!slot) return;
+      copyToClipboard(slot.captions[capIdx] || "", "Caption copied");
+      return;
+    }
+
+    if (action === "select-reply-tab") {
+      const id = target.getAttribute("data-id");
+      const angle = target.getAttribute("data-angle");
+      wsState.replyTabs[id] = angle;
+      saveWorkspaceState();
+      renderRepliesTab();
+      return;
+    }
+
+    if (action === "toggle-replied") {
+      const id = target.getAttribute("data-id");
+      if (wsState.completedReplies.includes(id)) {
+        wsState.completedReplies = wsState.completedReplies.filter(x => x !== id);
+        showToast("Marked as pending");
+      } else {
+        wsState.completedReplies.push(id);
+        showToast("Marked as replied ✓");
+      }
+      saveWorkspaceState();
+      renderRepliesTab();
+      return;
+    }
+
+    if (action === "copy-reply") {
+      const id = target.getAttribute("data-id");
+      const item = REPLY_TARGETS_DATA.find(r => r.id === id);
+      if (!item) return;
+      const angle = wsState.replyTabs[id] || "sharp";
+      const text = angle === "question" ? item.drafts.question : item.drafts.sharp;
+      copyToClipboard(text, `Reply to ${item.handle} copied`);
+      return;
+    }
+  });
+
+  workspacePanel.addEventListener("input", e => {
+    const editor = e.target.closest('[data-action="edit-draft"]');
+    if (!editor) return;
+    const id = editor.getAttribute("data-id");
+    const variant = editor.getAttribute("data-variant");
+    const val = editor.value;
+    wsState.editedDrafts[`${id}:${variant}`] = val;
+    saveWorkspaceState();
+
+    const counter = document.getElementById(`char-count-${id}`);
+    if (counter) {
+      counter.textContent = `${val.length} / 280 chars`;
+      counter.classList.toggle("over-limit", val.length > 280);
+    }
+  });
+
+  workspacePanel.addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const stage = e.target.closest('.vt-mockup-stage[data-action="download-ui-png"]');
+    if (!stage) return;
+    e.preventDefault();
+    stage.click();
+  });
+
+  /* ------------------------------------------------------------------------
+     16. MASTER RENDER ENTRYPOINT & CLOUD SYNC (PROFILES + PER-PROFILE DRAFTS)
+     ------------------------------------------------------------------------ */
+  function renderWorkspace() {
+    if (wsState.activeTab === "showcases") {
+      renderShowcasesTab();
+    } else if (wsState.activeTab === "replies") {
+      renderRepliesTab();
+    } else if (wsState.activeTab === "canvas") {
+      renderCanvasTab();
+    } else {
+      renderDraftsTab();
+    }
   }
 
-  function buildSeedRows(userId) {
-    const day = localDayFromDateTag();
+  let cloudUser = null;
+  const draftRowIds = {};
+  const VT = window.ViralTrayDB || null;
+  const sb = VT && VT.client ? VT.client : null;
+
+  function todayIsoDate() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function resetLocalDataTemplates() {
+    Object.keys(draftRowIds).forEach(k => delete draftRowIds[k]);
+    POST_DRAFTS_DATA.splice(0, POST_DRAFTS_DATA.length, ...cloneData(BASE_POST_DRAFTS));
+    REPLY_TARGETS_DATA.splice(0, REPLY_TARGETS_DATA.length, ...cloneData(BASE_REPLY_TARGETS));
+  }
+
+  function buildSeedRows(uid, creatorProfileId) {
+    const day = todayIsoDate();
+    const profId = creatorProfileId || null;
     const rows = [];
-    POST_DRAFTS_DATA.forEach((item, i) => {
+    POST_DRAFTS_DATA.forEach((p, idx) => {
+      const activeV = wsState.selectedVariants[p.id] || "V1";
+      const variants = {};
+      Object.keys(p.variants).forEach(k => {
+        variants[k] = {
+          score: p.variants[k].score,
+          angle: p.variants[k].angle,
+          text: wsState.editedDrafts[`${p.id}:${k}`] ?? p.variants[k].text
+        };
+      });
       rows.push({
-        user_id: userId,
-        tab: "post_drafts",
-        title: item.slot + " · " + item.format,
-        body: item.variants.V1.text,
-        captions: [],
-        source_author: item.quoteSource ? item.quoteSource.handle : null,
-        category: item.format,
+        user_id: uid,
+        creator_profile_id: profId,
+        slot_number: idx + 1,
+        kind: "post",
         day_date: day,
+        title: p.slot,
+        body: variants[activeV] ? variants[activeV].text : "",
+        variants: variants,
+        starred: wsState.starredIds.includes(p.id),
         status: "ready",
-        starred: wsState.starredIds.includes(item.id),
-        metadata: { local_id: item.id, order: i, kind: "post", item: item, selected_variant: wsState.selectedVariants[item.id] || "V1", edited: {} }
+        meta: {
+          local_id: p.id,
+          slot: p.slot,
+          format: p.format,
+          dateTag: p.dateTag,
+          quoteSource: p.quoteSource || null,
+          active_variant: activeV
+        }
       });
     });
-    UI_SHOWCASES_DATA.forEach((slot, i) => {
+    UI_SHOWCASES_DATA.forEach((u, idx) => {
       rows.push({
-        user_id: userId,
-        tab: "ui_ideas",
-        title: slot.title,
-        body: (slot.captions && slot.captions[0]) || slot.title,
-        captions: slot.captions || [],
-        category: slot.slotLabel || null,
+        user_id: uid,
+        creator_profile_id: profId,
+        slot_number: idx + 1,
+        kind: "ui_showcase",
         day_date: day,
-        status: "ready",
+        title: u.title,
+        body: u.prompt,
+        variants: { captions: u.captions, prompt: u.prompt },
         starred: false,
-        metadata: { local_id: slot.id, order: i, kind: "ui", item: slot }
+        status: "ready",
+        meta: { local_id: u.id, slotLabel: u.slotLabel, dateTag: u.dateTag }
       });
     });
-    REPLY_TARGETS_DATA.forEach((rep, i) => {
+    REPLY_TARGETS_DATA.forEach((r, idx) => {
       rows.push({
-        user_id: userId,
-        tab: "reply_drafts",
-        title: rep.name + " · " + rep.handle,
-        body: rep.drafts.sharp,
-        captions: [],
-        comment_prompt: rep.drafts.question,
-        source_author: rep.handle,
-        category: "reply",
+        user_id: uid,
+        creator_profile_id: profId,
+        slot_number: idx + 1,
+        kind: "reply_target",
         day_date: day,
-        status: wsState.completedReplies.includes(rep.id) ? "posted" : "ready",
+        title: r.name,
+        body: r.postText,
+        variants: r.drafts,
         starred: false,
-        metadata: { local_id: rep.id, order: i, kind: "reply", item: rep }
+        status: wsState.completedReplies.includes(r.id) ? "replied" : "ready",
+        meta: {
+          local_id: r.id,
+          handle: r.handle,
+          time: r.time,
+          metrics: r.metrics,
+          active_angle: wsState.replyTabs[r.id] || "sharp"
+        }
       });
     });
     return rows;
   }
 
-  // Replace the in-memory starter arrays with the user's saved rows, keeping the exact object shapes the renderers expect.
   function applyRowsToLocalData(rows) {
-    const posts = [], uis = [], replies = [];
-    const starred = [], completed = [];
-    rows.forEach(r => {
-      const meta = r.metadata || {};
-      const lid = meta.local_id;
-      if (!lid || draftRowIds[lid]) return;
-      if (r.tab === "post_drafts") {
-        ["V1", "V2", "V3", "V4"].forEach(v => { delete wsState.editedDrafts[lid + ":" + v]; });
-      }
-      draftRowIds[lid] = r.id;
-      if (r.tab === "post_drafts" && meta.item) {
-        posts.push({ order: meta.order || 0, item: meta.item });
-        if (r.starred) starred.push(lid);
-        if (meta.selected_variant) wsState.selectedVariants[lid] = meta.selected_variant;
-        if (meta.edited && typeof meta.edited === "object") {
-          Object.keys(meta.edited).forEach(v => { wsState.editedDrafts[lid + ":" + v] = meta.edited[v]; });
-        }
-      } else if (r.tab === "ui_ideas" && meta.item) {
-        const slot = Object.assign({}, meta.item, { captions: Array.isArray(r.captions) ? r.captions : meta.item.captions });
-        uis.push({ order: meta.order || 0, item: slot });
-      } else if (r.tab === "reply_drafts" && meta.item) {
-        replies.push({ order: meta.order || 0, item: meta.item });
-        if (r.status === "posted") completed.push(lid);
-      }
-    });
-    const byOrder = (a, b) => a.order - b.order;
-    if (posts.length) { POST_DRAFTS_DATA.length = 0; posts.sort(byOrder).forEach(p => POST_DRAFTS_DATA.push(p.item)); wsState.starredIds = starred; }
-    if (uis.length) { UI_SHOWCASES_DATA.length = 0; uis.sort(byOrder).forEach(p => UI_SHOWCASES_DATA.push(p.item)); }
-    if (replies.length) { REPLY_TARGETS_DATA.length = 0; replies.sort(byOrder).forEach(p => REPLY_TARGETS_DATA.push(p.item)); wsState.completedReplies = completed; }
-  }
+    if (!rows || !rows.length) return;
+    const posts = rows.filter(r => r.kind === "post").sort((a, b) => a.slot_number - b.slot_number);
+    const uis = rows.filter(r => r.kind === "ui_showcase").sort((a, b) => a.slot_number - b.slot_number);
+    const reps = rows.filter(r => r.kind === "reply_target").sort((a, b) => a.slot_number - b.slot_number);
 
-  async function loadCloudDrafts() {
-    const uid = cloudUser.id;
-    let res = await sb.from("drafts").select("*").eq("user_id", uid).order("day_date", { ascending: false });
-    if (res.error) { console.warn("[ViralTray] load drafts", res.error.message); return; }
-    if (!res.data || res.data.length === 0) {
-      const seed = buildSeedRows(uid);
-      const ins = await sb.from("drafts").insert(seed).select("*");
-      if (ins.error) { console.warn("[ViralTray] seed drafts", ins.error.message); return; }
-      res = ins;
-      showToast("Your starter drafts are ready");
+    if (posts.length) {
+      const nextStarred = [];
+      const nextEdited = {};
+      POST_DRAFTS_DATA.length = 0;
+      posts.forEach((r, idx) => {
+        const meta = r.meta || {};
+        const localId = meta.local_id || `slot-0${idx + 1}`;
+        draftRowIds[localId] = r.id;
+        const vObj = r.variants && typeof r.variants === "object" ? r.variants : {
+          V1: { score: "9.0/10", angle: "Default", text: r.body || "" }
+        };
+        POST_DRAFTS_DATA.push({
+          id: localId,
+          slot: meta.slot || r.title || `SLOT 0${idx + 1}`,
+          format: meta.format || "Original Post",
+          dateTag: meta.dateTag || "Today",
+          quoteSource: meta.quoteSource || null,
+          variants: vObj
+        });
+        wsState.selectedVariants[localId] = meta.active_variant || "V1";
+        if (r.starred) nextStarred.push(localId);
+        Object.keys(vObj).forEach(k => {
+          if (vObj[k] && typeof vObj[k].text === "string") {
+            nextEdited[`${localId}:${k}`] = vObj[k].text;
+          }
+        });
+      });
+      wsState.starredIds = nextStarred;
+      wsState.editedDrafts = nextEdited;
     }
-    applyRowsToLocalData(res.data || []);
+
+    if (uis.length) {
+      uis.forEach((r, idx) => {
+        const target = UI_SHOWCASES_DATA[idx];
+        if (!target) return;
+        const meta = r.meta || {};
+        const localId = meta.local_id || target.id;
+        draftRowIds[localId] = r.id;
+        target.title = r.title || target.title;
+        if (r.variants && Array.isArray(r.variants.captions)) target.captions = r.variants.captions;
+        if (r.variants && typeof r.variants.prompt === "string") target.prompt = r.variants.prompt;
+        else if (r.body) target.prompt = r.body;
+      });
+    }
+
+    if (reps.length) {
+      const done = [];
+      REPLY_TARGETS_DATA.length = 0;
+      reps.forEach((r, idx) => {
+        const meta = r.meta || {};
+        const localId = meta.local_id || `rep-0${idx + 1}`;
+        draftRowIds[localId] = r.id;
+        REPLY_TARGETS_DATA.push({
+          id: localId,
+          name: r.title || "Creator",
+          handle: meta.handle || "@creator",
+          time: meta.time || "1h ago",
+          metrics: meta.metrics || "",
+          postText: r.body || "",
+          drafts: r.variants && typeof r.variants === "object" ? r.variants : { sharp: "", question: "" }
+        });
+        if (meta.active_angle) wsState.replyTabs[localId] = meta.active_angle;
+        if (r.status === "replied") done.push(localId);
+      });
+      wsState.completedReplies = done;
+    }
   }
 
-  async function loadCloudProfile() {
-    const row = await VT.loadProfile(cloudUser.id);
-    if (!row) return;
-    const niches = row.niche ? String(row.niche).split(",").map(s => s.trim()).filter(Boolean) : profile.niches;
-    const planLabel = row.plan === "creator_pro" ? "Creator Pro" : (row.plan === "early_bird" ? "Early Bird" : (profile.plan || "Free"));
-    profile = {
-      handle: row.x_handle ? (row.x_handle.startsWith("@") ? row.x_handle : "@" + row.x_handle) : profile.handle,
-      platforms: profile.platforms,
-      niches: niches && niches.length ? niches : profile.niches,
-      creators: Array.isArray(row.favorite_creators) && row.favorite_creators.length ? row.favorite_creators : profile.creators,
-      plan: planLabel
-    };
-    try {
-      const prev = JSON.parse(localStorage.getItem("viraltray-profile") || "{}") || {};
-      localStorage.setItem("viraltray-profile", JSON.stringify(Object.assign({}, prev, {
-        email: row.email || cloudUser.email || prev.email || "",
-        handle: profile.handle,
-        niches: profile.niches,
-        creators: profile.creators
-      })));
-    } catch (e) {}
-    hydrateProfileUI();
-    const emailEl = document.getElementById("drawerAccountEmail");
-    if (emailEl) { emailEl.textContent = row.email || cloudUser.email || ""; emailEl.hidden = false; }
-  }
-
-  function queueDraftUpdate(localId, patch, delay) {
-    if (!cloudUser || !draftRowIds[localId]) return;
-    if (pendingTimers[localId]) clearTimeout(pendingTimers[localId].timer);
-    const run = async () => {
-      delete pendingTimers[localId];
-      const body = typeof patch === "function" ? patch() : patch;
-      const { error } = await sb.from("drafts").update(body).eq("id", draftRowIds[localId]).eq("user_id", cloudUser.id);
-      if (error) { console.warn("[ViralTray] save draft", error.message); showToast("Could not sync change"); }
-    };
-    pendingTimers[localId] = { run: run, timer: setTimeout(run, delay || 0) };
-  }
-
-  function flushPendingUpdates() {
-    return Promise.all(Object.keys(pendingTimers).map(id => {
-      clearTimeout(pendingTimers[id].timer);
-      return pendingTimers[id].run();
-    }));
-  }
-
-  function postMetadataFor(localId) {
-    const item = POST_DRAFTS_DATA.find(x => x.id === localId);
-    const edited = {};
-    ["V1", "V2", "V3", "V4"].forEach(v => {
-      const k = localId + ":" + v;
-      if (wsState.editedDrafts[k] !== undefined) edited[v] = wsState.editedDrafts[k];
-    });
-    const order = POST_DRAFTS_DATA.findIndex(x => x.id === localId);
-    return { local_id: localId, order: order < 0 ? 0 : order, kind: "post", item: item, selected_variant: wsState.selectedVariants[localId] || "V1", edited: edited };
-  }
-
-  // Wrap saveWorkspaceState so every local save also syncs to Supabase when signed in.
-  const __localSaveWorkspaceState = saveWorkspaceState;
-  let __lastSnapshot = null;
+  let __lastSnapshot = "";
   function cloudSnapshot() {
-    return JSON.stringify({ s: wsState.starredIds, e: wsState.editedDrafts, v: wsState.selectedVariants, r: wsState.completedReplies });
+    return JSON.stringify({
+      activeProfileId,
+      starred: wsState.starredIds,
+      variants: wsState.selectedVariants,
+      edits: wsState.editedDrafts,
+      replies: wsState.completedReplies,
+      replyTabs: wsState.replyTabs
+    });
   }
+
+  const pendingSaves = new Map();
+  let saveTimer = null;
+
+  function queueDraftUpdate(localId, patch) {
+    if (!cloudUser || !sb || !draftRowIds[localId]) return;
+    const prev = pendingSaves.get(localId) || {};
+    pendingSaves.set(localId, { ...prev, ...patch });
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushPendingUpdates, 700);
+  }
+
+  async function flushPendingUpdates() {
+    clearTimeout(saveTimer);
+    if (!cloudUser || !sb || !pendingSaves.size) return;
+    const batch = Array.from(pendingSaves.entries());
+    pendingSaves.clear();
+    for (const [localId, patch] of batch) {
+      const rowId = draftRowIds[localId];
+      if (!rowId) continue;
+      await sb.from("drafts").update(patch).eq("id", rowId).eq("user_id", cloudUser.id);
+    }
+  }
+
+  function syncChangesToCloud() {
+    const snap = cloudSnapshot();
+    if (snap === __lastSnapshot) return;
+    __lastSnapshot = snap;
+    if (!cloudUser || !sb) return;
+
+    POST_DRAFTS_DATA.forEach(p => {
+      const activeV = wsState.selectedVariants[p.id] || "V1";
+      const variants = {};
+      Object.keys(p.variants).forEach(k => {
+        variants[k] = {
+          score: p.variants[k].score,
+          angle: p.variants[k].angle,
+          text: wsState.editedDrafts[`${p.id}:${k}`] ?? p.variants[k].text
+        };
+      });
+      queueDraftUpdate(p.id, {
+        body: variants[activeV] ? variants[activeV].text : "",
+        variants: variants,
+        starred: wsState.starredIds.includes(p.id),
+        meta: {
+          local_id: p.id,
+          slot: p.slot,
+          format: p.format,
+          dateTag: p.dateTag,
+          quoteSource: p.quoteSource || null,
+          active_variant: activeV
+        }
+      });
+    });
+
+    REPLY_TARGETS_DATA.forEach(r => {
+      queueDraftUpdate(r.id, {
+        status: wsState.completedReplies.includes(r.id) ? "replied" : "ready",
+        meta: {
+          local_id: r.id,
+          handle: r.handle,
+          time: r.time,
+          metrics: r.metrics,
+          active_angle: wsState.replyTabs[r.id] || "sharp"
+        }
+      });
+    });
+  }
+
+  const __origSaveWorkspaceState = saveWorkspaceState;
   saveWorkspaceState = function () {
-    __localSaveWorkspaceState();
-    if (!cloudUser) return;
-    const prev = __lastSnapshot ? JSON.parse(__lastSnapshot) : null;
-    const now = JSON.parse(cloudSnapshot());
-    __lastSnapshot = cloudSnapshot();
-    if (!prev) return;
-    POST_DRAFTS_DATA.forEach(item => {
-      const id = item.id;
-      const starChanged = prev.s.includes(id) !== now.s.includes(id);
-      const variantChanged = (prev.v[id] || "V1") !== (now.v[id] || "V1");
-      const editChanged = ["V1", "V2", "V3", "V4"].some(v => prev.e[id + ":" + v] !== now.e[id + ":" + v]);
-      if (starChanged || variantChanged || editChanged) {
-        const activeV = wsState.selectedVariants[id] || "V1";
-        const editKey = id + ":" + activeV;
-        queueDraftUpdate(id, () => ({
-          starred: wsState.starredIds.includes(id),
-          body: wsState.editedDrafts[editKey] !== undefined ? wsState.editedDrafts[editKey] : item.variants[activeV].text,
-          metadata: postMetadataFor(id)
-        }), editChanged ? 600 : 0);
-      }
-    });
-    REPLY_TARGETS_DATA.forEach(rep => {
-      const id = rep.id;
-      if (prev.r.includes(id) !== now.r.includes(id)) {
-        queueDraftUpdate(id, () => ({ status: wsState.completedReplies.includes(id) ? "posted" : "ready" }), 0);
-      }
-    });
+    __origSaveWorkspaceState();
+    syncChangesToCloud();
   };
 
-  function setupSignOut() {
-    const btn = document.getElementById("drawerSignOutBtn");
-    if (!btn) return;
-    btn.hidden = false;
-    btn.addEventListener("click", async () => {
-      await flushPendingUpdates();
-      if (VT) await VT.signOut();
+  async function loadCloudProfile() {
+    if (!cloudUser || !VT) return;
+    const row = await VT.loadProfile(cloudUser.id);
+    if (!row) return;
+
+    const prevLocal = (() => {
       try {
-        localStorage.removeItem("viraltray-profile");
-        localStorage.removeItem("viraltray-waitlist-email");
-        localStorage.removeItem("viraltray-demo-mode");
-        localStorage.removeItem("viraltray-workspace-state");
-      } catch (e) {}
-      window.location.href = "login.html?mode=login";
-    });
+        return JSON.parse(localStorage.getItem("viraltray-profile") || "null");
+      } catch (e) {
+        return null;
+      }
+    })();
+
+    const local = VT.profileRowToLocal(row, prevLocal);
+    const h = local.handle ? (local.handle.startsWith("@") ? local.handle : "@" + local.handle) : mainProfile.handle;
+    const niches = Array.isArray(local.niches) && local.niches.length ? local.niches : mainProfile.niches;
+    const creators = Array.isArray(local.creators) && local.creators.length ? local.creators : mainProfile.creators;
+    const plat = local.platform || mainProfile.platform || "X";
+
+    mainProfile = {
+      id: null,
+      isMain: true,
+      platform: plat,
+      handle: h,
+      niches: niches,
+      creators: creators
+    };
+
+    profile.rawPlan = row.plan || (prevLocal && prevLocal.plan) || "";
+    profile.dropTime = isValidHHMM(row.drop_time) ? row.drop_time : "06:00";
+    profile.timezone = row.timezone || BROWSER_TIMEZONE;
+
+    // Persist dropTime & timezone locally and save browser timezone once if missing in DB
+    try {
+      const mergedLocal = {
+        ...(prevLocal || {}),
+        ...local,
+        dropTime: profile.dropTime,
+        timezone: profile.timezone
+      };
+      if (profile.rawPlan === "creator_pro" || (prevLocal && prevLocal.plan === "pro")) {
+        mergedLocal.plan = "pro";
+      }
+      localStorage.setItem("viraltray-profile", JSON.stringify(mergedLocal));
+    } catch (e) {}
+
+    if (!row.timezone) {
+      VT.saveProfile(cloudUser.id, { timezone: profile.timezone });
+    }
   }
 
-  // Initial boot (Supabase session check first)
-  (async function bootWorkspace() {
-    let session = null;
-    if (sb) { try { session = await VT.getSession(); } catch (e) { session = null; } }
-    if (session && session.user) {
-      cloudUser = session.user;
-      try { localStorage.removeItem("viraltray-demo-mode"); } catch (e) {}
-      try {
-        await loadCloudProfile();
-        await loadCloudDrafts();
-      } catch (e) {
-        console.warn("[ViralTray] cloud load", e);
-        showToast("Could not load your saved drafts");
-      }
-      __lastSnapshot = cloudSnapshot();
-      setupSignOut();
-    } else {
-      const banner = document.getElementById("vtDemoBanner");
-      if (banner) {
-        banner.hidden = false;
-        const fit = () => document.body.style.setProperty("--vt-banner-h", banner.offsetHeight + "px");
-        document.body.classList.add("vt-has-banner");
-        fit();
-        window.addEventListener("resize", fit);
+  async function loadExtraProfiles() {
+    if (!cloudUser || !sb) return;
+    const { data, error } = await sb
+      .from("creator_profiles")
+      .select("*")
+      .order("created_at", { ascending: true });
+
+    if (!error && Array.isArray(data)) {
+      extraProfiles = data.map(r => ({
+        id: r.id,
+        isMain: false,
+        platform: r.platform || "X",
+        handle: r.handle && r.handle.startsWith("@") ? r.handle : "@" + (r.handle || "creator"),
+        niches: Array.isArray(r.niches) ? r.niches : [],
+        favorite_creators: Array.isArray(r.favorite_creators) ? r.favorite_creators : [],
+        created_at: r.created_at
+      }));
+    }
+  }
+
+  async function loadCloudDrafts(creatorProfileId) {
+    if (!cloudUser || !sb) return;
+    const uid = cloudUser.id;
+    const profId = creatorProfileId || null;
+
+    resetLocalDataTemplates();
+
+    let query = sb.from("drafts").select("*").eq("user_id", uid);
+    query = profId ? query.eq("creator_profile_id", profId) : query.is("creator_profile_id", null);
+    let res = await query.order("day_date", { ascending: false });
+
+    if (res.error) return;
+    if (!res.data || res.data.length === 0) {
+      const seed = buildSeedRows(uid, profId);
+      const ins = await sb.from("drafts").insert(seed).select();
+      if (!ins.error && ins.data) {
+        res = ins;
+        if (!profId) {
+          showToast("Your starter drafts are ready");
+        }
       }
     }
-    switchTab(wsState.activeTab || "drafts");
-  })();
+    if (res.data && res.data.length) {
+      applyRowsToLocalData(res.data);
+      __lastSnapshot = cloudSnapshot();
+    }
+  }
+
+  async function switchActiveProfile(nextProfileId, silentToast) {
+    await flushPendingUpdates();
+    if (!cloudUser) {
+      saveWorkspaceState();
+    }
+
+    activeProfileId = nextProfileId || null;
+    persistActiveProfileId();
+    loadWsStateForProfile(activeProfileId);
+
+    hydrateProfileUI();
+
+    if (cloudUser && sb) {
+      await loadCloudDrafts(activeProfileId);
+    } else {
+      resetLocalDataTemplates();
+    }
+
+    __lastSnapshot = cloudSnapshot();
+    renderWorkspace();
+
+    if (!silentToast) {
+      showToast(`Switched to ${profile.handle}`);
+    }
+  }
+
+  function showDemoBanner() {
+    const b = document.getElementById("vtDemoBanner");
+    if (!b) return;
+    b.hidden = false;
+    document.body.classList.add("vt-has-banner");
+    const syncH = () => document.documentElement.style.setProperty("--vt-banner-h", b.offsetHeight + "px");
+    syncH();
+    window.addEventListener("resize", syncH);
+  }
+
+  async function bootWorkspace() {
+    const params = new URLSearchParams(window.location.search);
+    const isDemo = params.get("demo") === "1" || localStorage.getItem("viraltray-demo-mode") === "1";
+
+    if (!isDemo && VT && sb) {
+      const session = await VT.getSession();
+      if (session && session.user) {
+        cloudUser = session.user;
+        try { localStorage.removeItem("viraltray-demo-mode"); } catch (e) {}
+
+        const signOutBtn = document.getElementById("drawerSignOutBtn");
+        const emailLabel = document.getElementById("drawerAccountEmail");
+        if (signOutBtn) {
+          signOutBtn.hidden = false;
+          signOutBtn.addEventListener("click", async () => {
+            await VT.signOut();
+            try {
+              localStorage.removeItem("viraltray-profile");
+              localStorage.removeItem("viraltray-active-profile");
+            } catch (e) {}
+            window.location.href = "login.html?mode=login";
+          });
+        }
+        if (emailLabel && cloudUser.email) {
+          emailLabel.hidden = false;
+          emailLabel.textContent = "Signed in as " + cloudUser.email;
+        }
+
+        await loadCloudProfile();
+        await loadExtraProfiles();
+
+        // Validate activeProfileId exists in extraProfiles
+        if (activeProfileId && !extraProfiles.some(p => p.id === activeProfileId)) {
+          activeProfileId = null;
+          persistActiveProfileId();
+          loadWsStateForProfile(null);
+        }
+
+        hydrateProfileUI();
+        await loadCloudDrafts(activeProfileId);
+        renderWorkspace();
+        return;
+      }
+    }
+
+    // Demo / offline mode
+    if (activeProfileId && !extraProfiles.some(p => p.id === activeProfileId)) {
+      activeProfileId = null;
+      persistActiveProfileId();
+      loadWsStateForProfile(null);
+    }
+    hydrateProfileUI();
+    showDemoBanner();
+  }
+
+  // Initial render
+  if (workspaceMainWrap) {
+    workspaceMainWrap.classList.toggle("is-canvas-mode", wsState.activeTab === "canvas");
+  }
+  topTabButtons.forEach(btn => {
+    btn.setAttribute("aria-selected", String(btn.getAttribute("data-tab") === wsState.activeTab));
+  });
+  drawerTabButtons.forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-drawer-tab") === wsState.activeTab);
+  });
+  renderWorkspace();
+  bootWorkspace();
 })();
 </script>
 </body>
