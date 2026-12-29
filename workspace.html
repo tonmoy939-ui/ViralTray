@@ -3935,6 +3935,47 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     }
   ];
 
+  const STARTER_SLIDE_FNS = new Map();
+  UI_SHOWCASES_DATA.forEach(slot => {
+    (slot.slides || []).forEach(sl => {
+      STARTER_SLIDE_FNS.set(sl.id, { renderHTML: sl.renderHTML, drawCanvas: sl.drawCanvas });
+    });
+  });
+  const BASE_UI_SHOWCASES = JSON.parse(JSON.stringify(UI_SHOWCASES_DATA));
+
+  function hydrateStarterSlideFns(slot) {
+    if (!slot || !Array.isArray(slot.slides)) return slot;
+    slot.slides = slot.slides.map(sl => {
+      const fns = STARTER_SLIDE_FNS.get(sl.id);
+      if (!fns) return sl;
+      return Object.assign({}, sl, {
+        renderHTML: typeof sl.renderHTML === "function" ? sl.renderHTML : fns.renderHTML,
+        drawCanvas: typeof sl.drawCanvas === "function" ? sl.drawCanvas : fns.drawCanvas
+      });
+    });
+    return slot;
+  }
+
+  function renderSlideMarkup(slide) {
+    if (!slide) {
+      return `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#A1A1AA;font-size:13px;">Preview unavailable</div>`;
+    }
+    if (typeof slide.imageUrl === "string" && slide.imageUrl.trim()) {
+      return `<img src="${escapeHtml(slide.imageUrl)}" alt="${escapeHtml(slide.subtitle || slide.label || "UI slide")}" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:10px;background:#09090B;">`;
+    }
+    if (typeof slide.renderHTML === "function") {
+      return slide.renderHTML();
+    }
+    const fns = STARTER_SLIDE_FNS.get(slide.id);
+    if (fns && typeof fns.renderHTML === "function") {
+      return fns.renderHTML();
+    }
+    if (typeof slide.html === "string" && slide.html.trim()) {
+      return slide.html;
+    }
+    return `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#A1A1AA;font-size:13px;">Preview unavailable</div>`;
+  }
+
   const BASE_REPLY_TARGETS = [
     {
       id: "rep-01",
@@ -4324,20 +4365,40 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   }
 
   function exportSlideToPng(slot, slide) {
+    const slug = `${slot.id}-${slide.id}`.toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+    if (slide && typeof slide.imageUrl === "string" && slide.imageUrl.trim()) {
+      fetch(slide.imageUrl)
+        .then(r => { if (!r.ok) throw new Error("fetch failed"); return r.blob(); })
+        .then(blob => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.download = `viraltray-${slug}.png`;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+        })
+        .catch(() => { window.open(slide.imageUrl, "_blank", "noopener"); });
+      return;
+    }
+
     const canvas = document.createElement("canvas");
     canvas.width = 1200;
     canvas.height = 900;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    if (typeof slide.drawCanvas === "function") {
-      slide.drawCanvas(ctx);
+    const drawFn = typeof slide.drawCanvas === "function"
+      ? slide.drawCanvas
+      : (STARTER_SLIDE_FNS.get(slide.id) && STARTER_SLIDE_FNS.get(slide.id).drawCanvas);
+    if (typeof drawFn === "function") {
+      drawFn(ctx);
     } else {
-      drawCardHeader(ctx, slot.slotLabel.toUpperCase(), slot.title, slide.subtitle || slide.label);
+      drawCardHeader(ctx, (slot.slotLabel || "UI").toUpperCase(), slot.title, slide.subtitle || slide.label);
     }
 
     const link = document.createElement("a");
-    const slug = `${slot.id}-${slide.id}`.toLowerCase().replace(/[^a-z0-9-]+/g, "-");
     link.download = `viraltray-${slug}.png`;
     link.href = canvas.toDataURL("image/png");
     document.body.appendChild(link);
@@ -5826,7 +5887,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
                 title="Download 1200×900 PNG"
                 aria-label="Download ${escapeHtml(slot.title)} ${escapeHtml(activeSlide.label)} as 1200 by 900 PNG"
               >
-                ${activeSlide.renderHTML()}
+                ${renderSlideMarkup(activeSlide)}
               </div>
 
               <div class="vt-ui-actions">
@@ -6320,7 +6381,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
                       >
                         <span class="vt-board-check" aria-hidden="true">✓</span>
                         <div class="vt-mockup-stage" style="height:200px;pointer-events:none;">
-                          ${slide.renderHTML()}
+                          ${renderSlideMarkup(slide)}
                         </div>
                         <div class="vt-board-slide-meta">
                           <strong>${escapeHtml(slide.label)}</strong>
@@ -6748,78 +6809,70 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   function resetLocalDataTemplates() {
     Object.keys(draftRowIds).forEach(k => delete draftRowIds[k]);
     POST_DRAFTS_DATA.splice(0, POST_DRAFTS_DATA.length, ...cloneData(BASE_POST_DRAFTS));
+    UI_SHOWCASES_DATA.splice(0, UI_SHOWCASES_DATA.length, ...cloneData(BASE_UI_SHOWCASES).map(hydrateStarterSlideFns));
     REPLY_TARGETS_DATA.splice(0, REPLY_TARGETS_DATA.length, ...cloneData(BASE_REPLY_TARGETS));
   }
 
   function buildSeedRows(uid, creatorProfileId) {
-    const day = todayIsoDate();
+    const day = VT && typeof VT.todayISO === "function" ? VT.todayISO() : todayIsoDate();
     const profId = creatorProfileId || null;
     const rows = [];
-    POST_DRAFTS_DATA.forEach((p, idx) => {
-      const activeV = wsState.selectedVariants[p.id] || "V1";
-      const variants = {};
-      Object.keys(p.variants).forEach(k => {
-        variants[k] = {
-          score: p.variants[k].score,
-          angle: p.variants[k].angle,
-          text: wsState.editedDrafts[`${p.id}:${k}`] ?? p.variants[k].text
-        };
+    POST_DRAFTS_DATA.forEach((item, i) => {
+      const activeV = wsState.selectedVariants[item.id] || "V1";
+      const edited = {};
+      ["V1", "V2", "V3", "V4"].forEach(v => {
+        const k = item.id + ":" + v;
+        if (wsState.editedDrafts[k] !== undefined) edited[v] = wsState.editedDrafts[k];
       });
+      const bodyText = edited[activeV] !== undefined
+        ? edited[activeV]
+        : ((item.variants && item.variants[activeV] && item.variants[activeV].text) || "");
       rows.push({
         user_id: uid,
         creator_profile_id: profId,
-        slot_number: idx + 1,
-        kind: "post",
+        tab: "post_drafts",
+        title: item.slot + " · " + item.format,
+        body: bodyText,
+        captions: [],
+        source_author: item.quoteSource ? item.quoteSource.handle : null,
+        category: item.format,
         day_date: day,
-        title: p.slot,
-        body: variants[activeV] ? variants[activeV].text : "",
-        variants: variants,
-        starred: wsState.starredIds.includes(p.id),
         status: "ready",
-        meta: {
-          local_id: p.id,
-          slot: p.slot,
-          format: p.format,
-          dateTag: p.dateTag,
-          quoteSource: p.quoteSource || null,
-          active_variant: activeV
-        }
+        starred: wsState.starredIds.includes(item.id),
+        metadata: { local_id: item.id, order: i, kind: "post", item: item, selected_variant: activeV, edited: edited }
       });
     });
-    UI_SHOWCASES_DATA.forEach((u, idx) => {
+    UI_SHOWCASES_DATA.forEach((slot, i) => {
       rows.push({
         user_id: uid,
         creator_profile_id: profId,
-        slot_number: idx + 1,
-        kind: "ui_showcase",
+        tab: "ui_ideas",
+        title: slot.title,
+        body: (slot.captions && slot.captions[0]) || slot.title,
+        captions: slot.captions || [],
+        comment_prompt: slot.prompt || null,
+        category: slot.slotLabel || null,
         day_date: day,
-        title: u.title,
-        body: u.prompt,
-        variants: { captions: u.captions, prompt: u.prompt },
-        starred: false,
         status: "ready",
-        meta: { local_id: u.id, slotLabel: u.slotLabel, dateTag: u.dateTag }
+        starred: false,
+        metadata: { local_id: slot.id, order: i, kind: "ui", item: cloneData(slot) }
       });
     });
-    REPLY_TARGETS_DATA.forEach((r, idx) => {
+    REPLY_TARGETS_DATA.forEach((rep, i) => {
       rows.push({
         user_id: uid,
         creator_profile_id: profId,
-        slot_number: idx + 1,
-        kind: "reply_target",
+        tab: "reply_drafts",
+        title: rep.name + " · " + rep.handle,
+        body: (rep.drafts && rep.drafts.sharp) || rep.postText || "",
+        captions: [],
+        comment_prompt: (rep.drafts && rep.drafts.question) || null,
+        source_author: rep.handle,
+        category: "reply",
         day_date: day,
-        title: r.name,
-        body: r.postText,
-        variants: r.drafts,
+        status: wsState.completedReplies.includes(rep.id) ? "posted" : "ready",
         starred: false,
-        status: wsState.completedReplies.includes(r.id) ? "replied" : "ready",
-        meta: {
-          local_id: r.id,
-          handle: r.handle,
-          time: r.time,
-          metrics: r.metrics,
-          active_angle: wsState.replyTabs[r.id] || "sharp"
-        }
+        metadata: { local_id: rep.id, order: i, kind: "reply", item: rep }
       });
     });
     return rows;
@@ -6827,87 +6880,59 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
 
   function applyRowsToLocalData(rows) {
     if (!rows || !rows.length) return;
-    const posts = rows.filter(r => r.kind === "post").sort((a, b) => a.slot_number - b.slot_number);
-    const uis = rows.filter(r => r.kind === "ui_showcase").sort((a, b) => a.slot_number - b.slot_number);
-    const reps = rows.filter(r => r.kind === "reply_target").sort((a, b) => a.slot_number - b.slot_number);
-
+    const posts = [], uis = [], replies = [];
+    const starred = [], completed = [];
+    rows.forEach((r, idx) => {
+      const meta = r.metadata || {};
+      const lid = meta.local_id || (r.tab + "-" + idx);
+      if (draftRowIds[lid]) return;
+      if (r.tab === "post_drafts") {
+        ["V1", "V2", "V3", "V4"].forEach(v => { delete wsState.editedDrafts[lid + ":" + v]; });
+      }
+      draftRowIds[lid] = r.id;
+      if (r.tab === "post_drafts" && meta.item) {
+        posts.push({ order: meta.order !== undefined ? meta.order : idx, item: meta.item });
+        if (r.starred) starred.push(lid);
+        if (meta.selected_variant) wsState.selectedVariants[lid] = meta.selected_variant;
+        if (meta.edited && typeof meta.edited === "object") {
+          Object.keys(meta.edited).forEach(v => { wsState.editedDrafts[lid + ":" + v] = meta.edited[v]; });
+        }
+      } else if (r.tab === "ui_ideas" && meta.item) {
+        const slot = hydrateStarterSlideFns(Object.assign({}, meta.item, {
+          captions: Array.isArray(r.captions) && r.captions.length ? r.captions : meta.item.captions,
+          prompt: r.comment_prompt || meta.item.prompt
+        }));
+        uis.push({ order: meta.order !== undefined ? meta.order : idx, item: slot });
+      } else if (r.tab === "reply_drafts" && meta.item) {
+        replies.push({ order: meta.order !== undefined ? meta.order : idx, item: meta.item });
+        if (r.status === "posted") completed.push(lid);
+      }
+    });
+    const byOrder = (a, b) => a.order - b.order;
     if (posts.length) {
-      const nextStarred = [];
-      const nextEdited = {};
       POST_DRAFTS_DATA.length = 0;
-      posts.forEach((r, idx) => {
-        const meta = r.meta || {};
-        const localId = meta.local_id || `slot-0${idx + 1}`;
-        draftRowIds[localId] = r.id;
-        const vObj = r.variants && typeof r.variants === "object" ? r.variants : {
-          V1: { score: "9.0/10", angle: "Default", text: r.body || "" }
-        };
-        POST_DRAFTS_DATA.push({
-          id: localId,
-          slot: meta.slot || r.title || `SLOT 0${idx + 1}`,
-          format: meta.format || "Original Post",
-          dateTag: meta.dateTag || "Today",
-          quoteSource: meta.quoteSource || null,
-          variants: vObj
-        });
-        wsState.selectedVariants[localId] = meta.active_variant || "V1";
-        if (r.starred) nextStarred.push(localId);
-        Object.keys(vObj).forEach(k => {
-          if (vObj[k] && typeof vObj[k].text === "string") {
-            nextEdited[`${localId}:${k}`] = vObj[k].text;
-          }
-        });
-      });
-      wsState.starredIds = nextStarred;
-      wsState.editedDrafts = nextEdited;
+      posts.sort(byOrder).forEach(p => POST_DRAFTS_DATA.push(p.item));
+      wsState.starredIds = starred;
     }
-
     if (uis.length) {
-      uis.forEach((r, idx) => {
-        const target = UI_SHOWCASES_DATA[idx];
-        if (!target) return;
-        const meta = r.meta || {};
-        const localId = meta.local_id || target.id;
-        draftRowIds[localId] = r.id;
-        target.title = r.title || target.title;
-        if (r.variants && Array.isArray(r.variants.captions)) target.captions = r.variants.captions;
-        if (r.variants && typeof r.variants.prompt === "string") target.prompt = r.variants.prompt;
-        else if (r.body) target.prompt = r.body;
-      });
+      UI_SHOWCASES_DATA.length = 0;
+      uis.sort(byOrder).forEach(p => UI_SHOWCASES_DATA.push(p.item));
     }
-
-    if (reps.length) {
-      const done = [];
+    if (replies.length) {
       REPLY_TARGETS_DATA.length = 0;
-      reps.forEach((r, idx) => {
-        const meta = r.meta || {};
-        const localId = meta.local_id || `rep-0${idx + 1}`;
-        draftRowIds[localId] = r.id;
-        REPLY_TARGETS_DATA.push({
-          id: localId,
-          name: r.title || "Creator",
-          handle: meta.handle || "@creator",
-          time: meta.time || "1h ago",
-          metrics: meta.metrics || "",
-          postText: r.body || "",
-          drafts: r.variants && typeof r.variants === "object" ? r.variants : { sharp: "", question: "" }
-        });
-        if (meta.active_angle) wsState.replyTabs[localId] = meta.active_angle;
-        if (r.status === "replied") done.push(localId);
-      });
-      wsState.completedReplies = done;
+      replies.sort(byOrder).forEach(p => REPLY_TARGETS_DATA.push(p.item));
+      wsState.completedReplies = completed;
     }
   }
 
-  let __lastSnapshot = "";
+  let __lastSnapshot = null;
   function cloudSnapshot() {
     return JSON.stringify({
-      activeProfileId,
-      starred: wsState.starredIds,
-      variants: wsState.selectedVariants,
-      edits: wsState.editedDrafts,
-      replies: wsState.completedReplies,
-      replyTabs: wsState.replyTabs
+      p: activeProfileId,
+      s: wsState.starredIds,
+      e: wsState.editedDrafts,
+      v: wsState.selectedVariants,
+      r: wsState.completedReplies
     });
   }
 
@@ -6919,7 +6944,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     const prev = pendingSaves.get(localId) || {};
     pendingSaves.set(localId, { ...prev, ...patch });
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(flushPendingUpdates, 700);
+    saveTimer = setTimeout(flushPendingUpdates, 600);
   }
 
   async function flushPendingUpdates() {
@@ -6930,52 +6955,65 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     for (const [localId, patch] of batch) {
       const rowId = draftRowIds[localId];
       if (!rowId) continue;
-      await sb.from("drafts").update(patch).eq("id", rowId).eq("user_id", cloudUser.id);
+      const { error } = await sb.from("drafts").update(patch).eq("id", rowId).eq("user_id", cloudUser.id);
+      if (error) {
+        console.warn("[ViralTray] save draft", error.message);
+        showToast("Could not sync change");
+      }
     }
   }
 
-  function syncChangesToCloud() {
-    const snap = cloudSnapshot();
-    if (snap === __lastSnapshot) return;
-    __lastSnapshot = snap;
-    if (!cloudUser || !sb) return;
+  function postMetadataFor(localId) {
+    const item = POST_DRAFTS_DATA.find(x => x.id === localId);
+    const edited = {};
+    ["V1", "V2", "V3", "V4"].forEach(v => {
+      const k = localId + ":" + v;
+      if (wsState.editedDrafts[k] !== undefined) edited[v] = wsState.editedDrafts[k];
+    });
+    const order = POST_DRAFTS_DATA.findIndex(x => x.id === localId);
+    return {
+      local_id: localId,
+      order: order < 0 ? 0 : order,
+      kind: "post",
+      item: item,
+      selected_variant: wsState.selectedVariants[localId] || "V1",
+      edited: edited
+    };
+  }
 
-    POST_DRAFTS_DATA.forEach(p => {
-      const activeV = wsState.selectedVariants[p.id] || "V1";
-      const variants = {};
-      Object.keys(p.variants).forEach(k => {
-        variants[k] = {
-          score: p.variants[k].score,
-          angle: p.variants[k].angle,
-          text: wsState.editedDrafts[`${p.id}:${k}`] ?? p.variants[k].text
-        };
-      });
-      queueDraftUpdate(p.id, {
-        body: variants[activeV] ? variants[activeV].text : "",
-        variants: variants,
-        starred: wsState.starredIds.includes(p.id),
-        meta: {
-          local_id: p.id,
-          slot: p.slot,
-          format: p.format,
-          dateTag: p.dateTag,
-          quoteSource: p.quoteSource || null,
-          active_variant: activeV
-        }
-      });
+  function syncChangesToCloud() {
+    if (!cloudUser || !sb) return;
+    const prev = __lastSnapshot ? JSON.parse(__lastSnapshot) : null;
+    const nowStr = cloudSnapshot();
+    const now = JSON.parse(nowStr);
+    __lastSnapshot = nowStr;
+    if (!prev || prev.p !== now.p) return;
+
+    POST_DRAFTS_DATA.forEach(item => {
+      const id = item.id;
+      const starChanged = prev.s.includes(id) !== now.s.includes(id);
+      const variantChanged = (prev.v[id] || "V1") !== (now.v[id] || "V1");
+      const editChanged = ["V1", "V2", "V3", "V4"].some(v => prev.e[id + ":" + v] !== now.e[id + ":" + v]);
+      if (starChanged || variantChanged || editChanged) {
+        const activeV = wsState.selectedVariants[id] || "V1";
+        const editKey = id + ":" + activeV;
+        queueDraftUpdate(id, {
+          starred: wsState.starredIds.includes(id),
+          body: wsState.editedDrafts[editKey] !== undefined
+            ? wsState.editedDrafts[editKey]
+            : ((item.variants && item.variants[activeV] && item.variants[activeV].text) || ""),
+          metadata: postMetadataFor(id)
+        });
+      }
     });
 
-    REPLY_TARGETS_DATA.forEach(r => {
-      queueDraftUpdate(r.id, {
-        status: wsState.completedReplies.includes(r.id) ? "replied" : "ready",
-        meta: {
-          local_id: r.id,
-          handle: r.handle,
-          time: r.time,
-          metrics: r.metrics,
-          active_angle: wsState.replyTabs[r.id] || "sharp"
-        }
-      });
+    REPLY_TARGETS_DATA.forEach(rep => {
+      const id = rep.id;
+      if (prev.r.includes(id) !== now.r.includes(id)) {
+        queueDraftUpdate(id, {
+          status: wsState.completedReplies.includes(id) ? "posted" : "ready"
+        });
+      }
     });
   }
 
@@ -7067,7 +7105,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     query = profId ? query.eq("creator_profile_id", profId) : query.is("creator_profile_id", null);
     let res = await query.order("day_date", { ascending: false });
 
-    if (res.error) return;
+    if (res.error) { console.warn("[ViralTray] load drafts", res.error.message); return; }
     if (!res.data || res.data.length === 0) {
       const seed = buildSeedRows(uid, profId);
       const ins = await sb.from("drafts").insert(seed).select();
@@ -7135,6 +7173,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
         if (signOutBtn) {
           signOutBtn.hidden = false;
           signOutBtn.addEventListener("click", async () => {
+            await flushPendingUpdates();
             await VT.signOut();
             try {
               localStorage.removeItem("viraltray-profile");
