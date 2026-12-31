@@ -7,6 +7,12 @@
 
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+  // Save callback details before Supabase consumes and removes them from the URL.
+  var initialAuthParams = new URLSearchParams(location.search);
+  new URLSearchParams(location.hash.replace(/^#/, "")).forEach(function (v, k) {
+    initialAuthParams.set(k, v);
+  });
+
   var client = null;
   if (window.supabase && typeof window.supabase.createClient === "function") {
     client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -90,9 +96,17 @@
     return { ok: true, message: "Thanks! Your message has been received and we'll get back to you soon." };
   }
 
+  function confirmationRedirect() {
+    return new URL("confirmed.html", location.origin + location.pathname).href;
+  }
+
   async function signUp(email, password) {
     if (!client) return { error: { message: "Supabase library not loaded." } };
-    return client.auth.signUp({ email: String(email).trim().toLowerCase(), password: password });
+    return client.auth.signUp({
+      email: String(email).trim().toLowerCase(),
+      password: password,
+      options: { emailRedirectTo: confirmationRedirect() }
+    });
   }
 
   async function signIn(email, password) {
@@ -252,6 +266,8 @@
     getUser: getUser,
     joinWaitlist: joinWaitlist,
     submitSupportMessage: submitSupportMessage,
+    confirmationRedirect: confirmationRedirect,
+    initialAuthParams: initialAuthParams,
     signUp: signUp,
     signIn: signIn,
     signOut: signOut,

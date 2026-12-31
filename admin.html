@@ -28,11 +28,29 @@ button,input,textarea,select{font:inherit;color:inherit}
 .lock-card p{margin:0 0 18px;font-size:13px;color:var(--muted)}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px;color:#E4E4E7}
-input[type=text],input[type=email],input[type=password],input[type=number],input[type=time],input[type=date],textarea,select{
-  width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:9px;padding:9px 11px;font-size:13.5px;color:var(--text)
+html{color-scheme:dark}
+:where(input:not([type=checkbox],[type=radio],[type=hidden],[type=range],[type=button],[type=submit],[type=reset],[type=image]),textarea,select){
+  display:inline-block;width:100%;max-width:100%;min-width:0;min-height:40px;background:var(--bg);border:1px solid var(--border2);border-radius:9px;padding:9px 11px;font-size:13.5px;line-height:1.4;color:var(--text);transition:border-color .15s,box-shadow .15s
 }
-textarea{min-height:96px;resize:vertical}
-input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+input[type=color]{display:block;width:100%;padding:4px;cursor:pointer}
+select{cursor:pointer;text-overflow:ellipsis}
+select option,select optgroup{background:var(--card);color:var(--text)}
+textarea{display:block;min-height:96px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+:where(input:not([type=checkbox],[type=radio],[type=hidden],[type=range]),textarea,select):hover:not(:disabled){border-color:#52525B}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.15)}
+input:disabled,textarea:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{border-color:var(--danger)}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;margin:0 2px 0 0;flex:none;accent-color:var(--accent);cursor:pointer;vertical-align:middle}
+input[type=range]{width:100%;max-width:100%;accent-color:var(--accent)}
+input[type=file]{cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 8px}
+input[type=file]::file-selector-button{margin-right:8px;padding:4px 9px;border:1px solid var(--border2);border-radius:6px;background:var(--card2);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+input:-webkit-autofill{ -webkit-text-fill-color:var(--text);-webkit-box-shadow:0 0 0 1000px var(--bg) inset;caret-color:var(--text)}
+@media(max-width:639px){
+  :where(input:not([type=checkbox],[type=radio],[type=hidden],[type=range],[type=button],[type=submit],[type=reset],[type=image]),textarea,select){font-size:16px}
+  #adminShell .field input[type=file],#modalRoot .field input[type=file]{max-width:100%!important}
+}
+#adminShell .field input[type=file]{display:block}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:var(--card2);color:var(--text);white-space:nowrap}
 .btn:hover{border-color:#52525B}
 .btn:disabled{opacity:.55;cursor:not-allowed}
@@ -585,7 +603,7 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
       root.innerHTML =
         '<div class="card">' +
           '<div class="toolbar">' +
-            '<input id="uSearch" type="text" placeholder="Search email, handle, niche..." value="' + esc(state.usersSearch) + '" style="max-width:260px">' +
+            '<input id="uSearch" type="text" placeholder="Search email, handle, niche..." value="' + esc(state.usersSearch) + '" style="width:100%">' +
             '<div class="chips">' +
               ["all", "paid", "at_risk", "suspended", "unconfirmed"].map(function (f) {
                 var lbl = { all: "All", paid: "Paid", at_risk: "At-Risk", suspended: "Suspended", unconfirmed: "Unconfirmed" }[f];
@@ -643,14 +661,14 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
       (d.taste && d.taste.user_notes ? '<h3>User Notes</h3><div class="pre-box">' + esc(d.taste.user_notes) + '</div>' : '') +
       '<h3>Admin Actions</h3>' +
       '<div class="toolbar">' +
-        '<select id="dPlan" style="width:auto"><option value="free"' + (p.plan === "free" ? " selected" : "") + '>free</option><option value="early_bird"' + (p.plan === "early_bird" ? " selected" : "") + '>early_bird</option><option value="creator_pro"' + (p.plan === "creator_pro" ? " selected" : "") + '>creator_pro</option></select>' +
+        '<select id="dPlan" style="width:100%"><option value="free"' + (p.plan === "free" ? " selected" : "") + '>free</option><option value="early_bird"' + (p.plan === "early_bird" ? " selected" : "") + '>early_bird</option><option value="creator_pro"' + (p.plan === "creator_pro" ? " selected" : "") + '>creator_pro</option></select>' +
         '<button class="btn btn-sm btn-amber" id="dSavePlan">Set Plan</button>' +
         '<button class="btn btn-sm" id="dRegen">Regenerate Today&apos;s Tray</button>' +
         '<button class="btn btn-sm" id="dImpersonate">Impersonate (Read-Only)</button>' +
         '<button class="btn btn-sm ' + (p.suspended ? 'btn-ok' : 'btn-danger') + '" id="dSuspend">' + (p.suspended ? 'Unsuspend' : 'Suspend') + '</button>' +
       '</div>' +
       '<div class="toolbar">' +
-        '<input type="date" id="dDelDate" value="' + VT.todayISO() + '" style="width:auto">' +
+        '<input type="date" id="dDelDate" value="' + VT.todayISO() + '" style="width:100%">' +
         '<button class="btn btn-sm btn-danger" id="dDelDrafts">Delete Drafts for Date</button>' +
       '</div>'
     );
@@ -752,7 +770,7 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
           (manual.length ? '<div class="item-list">' + manual.map(function (m) { return '<div class="item-row"><div><strong>' + esc(m.x_handle || m.id) + '</strong></div><span class="badge warn">' + esc(m.plan) + '</span></div>'; }).join("") + '</div>' : '<div class="sub">None.</div>') +
         '</div>' +
         '<div class="card"><h2>Coupons &amp; Discounts</h2><p class="sub">Applies at checkout once payment provider is connected.</p>' +
-          '<div class="toolbar"><input id="cCode" placeholder="LAUNCH20" style="max-width:130px"><select id="cType" style="width:auto"><option value="percent">% off</option><option value="fixed_cents">Cents off</option></select><input id="cVal" type="number" placeholder="20" style="max-width:80px"><button class="btn btn-sm btn-amber" id="cAdd">Create</button></div>' +
+          '<div class="toolbar"><input id="cCode" placeholder="LAUNCH20" style="width:100%"><select id="cType" style="width:100%"><option value="percent">% off</option><option value="fixed_cents">Cents off</option></select><input id="cVal" type="number" placeholder="20" style="width:100%"><button class="btn btn-sm btn-amber" id="cAdd">Create</button></div>' +
           '<div class="item-list">' + (coupons.length ? coupons.map(function (c) {
             return '<div class="item-row"><div><strong class="mono">' + esc(c.code) + '</strong> · ' + (c.discount_type === "percent" ? c.amount + "% off" : fmtMoney(c.amount) + " off") + ' <span class="badge ' + (c.active ? 'ok' : '') + '">' + (c.active ? 'Active' : 'Off') + '</span></div>' +
               '<button class="btn btn-sm" data-ctog="' + c.id + '" data-cact="' + c.active + '">' + (c.active ? 'Disable' : 'Enable') + '</button></div>';
@@ -812,7 +830,7 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
         keys.map(function (item) {
           return '<div class="field" style="margin-top:12px"><label>' + esc(item.label) + ' (<span class="mono">' + item.k + '</span>)</label>' +
             '<textarea id="es_' + item.k + '">' + esc(settings[item.k] || "") + '</textarea>' +
-            '<div class="toolbar" style="margin-top:6px"><input id="en_' + item.k + '" placeholder="Version note (optional)" style="max-width:280px"><button class="btn btn-sm btn-amber" data-save-es="' + item.k + '">Save &amp; Version</button><button class="btn btn-sm" data-test-es="' + item.k + '">Test Preview</button></div></div>';
+            '<div class="toolbar" style="margin-top:6px"><input id="en_' + item.k + '" placeholder="Version note (optional)" style="width:100%"><button class="btn btn-sm btn-amber" data-save-es="' + item.k + '">Save &amp; Version</button><button class="btn btn-sm" data-test-es="' + item.k + '">Test Preview</button></div></div>';
         }).join("") +
       '</div>' +
       '<div class="card"><div class="card-h"><h2>Prompt Versions (' + versions.length + ')</h2></div>' +
@@ -826,8 +844,8 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
           '<div><div class="field"><label>Experiment Name</label><input id="abName" placeholder="Punchier Hooks v2"></div>' +
           '<div class="field"><label>Prompt Key</label><select id="abKey"><option value="posts_instructions">posts_instructions</option><option value="ui_ideas_instructions">ui_ideas_instructions</option><option value="replies_instructions">replies_instructions</option><option value="global_rules">global_rules</option></select></div>' +
           '<div class="field"><label>Variant B Split %</label><input id="abSplit" type="number" min="1" max="99" value="50"></div></div>' +
-          '<div><div class="field"><label>Version A (Control)</label><textarea id="abA" style="min-height:66px">' + esc(settings.posts_instructions || "") + '</textarea></div>' +
-          '<div class="field"><label>Version B (Challenger)</label><textarea id="abB" style="min-height:66px" placeholder="Write challenger instructions..."></textarea></div></div>' +
+          '<div><div class="field"><label>Version A (Control)</label><textarea id="abA" style="min-height:66px;width:100%">' + esc(settings.posts_instructions || "") + '</textarea></div>' +
+          '<div class="field"><label>Version B (Challenger)</label><textarea id="abB" style="min-height:66px;width:100%" placeholder="Write challenger instructions..."></textarea></div></div>' +
         '</div><button class="btn btn-sm btn-amber" id="abCreate">Create Experiment (starts OFF)</button>' +
         '<div class="item-list" style="margin-top:12px">' + exps.map(function (ex) {
           return '<div class="item-row"><div><strong>' + esc(ex.name) + '</strong> <span class="badge">' + esc(ex.setting_key) + '</span> <span class="badge ' + (ex.active ? 'ok' : '') + '">' + (ex.active ? 'Active' : 'Paused') + '</span> · Split B: ' + ex.split_percent + '%</div>' +
@@ -973,7 +991,7 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
             BUILTIN_NICHES.map(function (n) { return '<label class="chip" style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" value="' + esc(n) + '"> ' + esc(n) + '</label>'; }).join("") +
           '</div></div>' +
           '<div class="field"><label>Content (or upload .md/.txt/.json/.csv ≤200KB)</label><textarea id="kContent" placeholder="Paste playbooks, swipe formulas, or research..."></textarea></div>' +
-          '<div class="toolbar"><input type="file" id="kFile" accept=".md,.txt,.json,.csv" style="max-width:220px"><button class="btn btn-amber btn-sm" id="kSaveText">Add Text</button></div>' +
+          '<div class="toolbar"><input type="file" id="kFile" accept=".md,.txt,.json,.csv" style="width:100%"><button class="btn btn-amber btn-sm" id="kSaveText">Add Text</button></div>' +
         '</div>' +
         '<div class="card"><h2>Add UI Reference Image</h2><p class="sub">Uploaded to private <code>engine-knowledge</code> bucket. Sent to Gemini on UI-ideas calls.</p>' +
           '<div class="field"><label>Title</label><input id="kiTitle" placeholder="Minimal Dark Dashboard Card"></div>' +
@@ -1058,7 +1076,7 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
         '<div class="item-list">' + (drafts.length ? drafts.map(function (d) {
           return '<div class="item-row" style="flex-direction:column"><div style="width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><span class="badge">' + esc(d.tab) + '</span> <span class="mono">' + esc(d.day_date) + '</span> <strong>' + esc(d.user_email || d.x_handle || "") + '</strong></div></div>' +
             '<div style="font-size:13px;color:#E4E4E7;white-space:pre-wrap">' + esc(String(d.body || d.title || "").slice(0, 360)) + '</div>' +
-            '<div class="toolbar" style="margin:4px 0 0;width:100%"><input placeholder="Reason (optional)" data-qr="' + d.id + '" style="max-width:260px"><button class="btn btn-sm btn-ok" data-qf="good" data-qid="' + d.id + '" data-qtab="' + esc(d.tab) + '" data-qtxt="' + esc(String(d.body || d.title || "").slice(0, 260)) + '">👍 Good</button><button class="btn btn-sm btn-danger" data-qf="bad" data-qid="' + d.id + '" data-qtab="' + esc(d.tab) + '" data-qtxt="' + esc(String(d.body || d.title || "").slice(0, 260)) + '">👎 Bad</button></div></div>';
+            '<div class="toolbar" style="margin:4px 0 0;width:100%"><input placeholder="Reason (optional)" data-qr="' + d.id + '" style="width:100%"><button class="btn btn-sm btn-ok" data-qf="good" data-qid="' + d.id + '" data-qtab="' + esc(d.tab) + '" data-qtxt="' + esc(String(d.body || d.title || "").slice(0, 260)) + '">👍 Good</button><button class="btn btn-sm btn-danger" data-qf="bad" data-qid="' + d.id + '" data-qtab="' + esc(d.tab) + '" data-qtxt="' + esc(String(d.body || d.title || "").slice(0, 260)) + '">👎 Bad</button></div></div>';
         }).join("") : '<div class="sub">No engine-generated drafts found yet.</div>') + '</div></div>' +
       '<div class="card"><h2>Recent Quality Flags (' + flags.length + ')</h2><div class="item-list">' +
         (flags.length ? flags.map(function (f) {
@@ -1190,7 +1208,7 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
       (msgs.length ? msgs.map(function (m) {
         return '<div class="item-row" style="flex-direction:column"><div style="width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><strong>' + esc(m.name) + '</strong> (' + esc(m.email) + ') <span class="badge ' + (m.status === "open" ? "warn" : "ok") + '">' + esc(m.status) + '</span></div><span class="mono">' + esc(fmtDate(m.created_at)) + '</span></div>' +
           '<div class="pre-box" style="width:100%">' + esc(m.message) + '</div>' +
-          '<div class="toolbar" style="width:100%;margin:4px 0 0"><input data-snote="' + m.id + '" value="' + esc(m.admin_notes || "") + '" placeholder="Internal admin notes..." style="flex:1;min-width:180px">' +
+          '<div class="toolbar" style="width:100%;margin:4px 0 0"><input data-snote="' + m.id + '" value="' + esc(m.admin_notes || "") + '" placeholder="Internal admin notes..." style="width:100%">' +
           '<button class="btn btn-sm" data-ssave="' + m.id + '">Save Note</button>' +
           '<button class="btn btn-sm" data-stog="' + m.id + '" data-sst="' + m.status + '">' + (m.status === "open" ? "Close" : "Reopen") + '</button>' +
           '<button class="btn btn-sm btn-amber" data-srep="' + m.id + '" data-sem="' + esc(m.email) + '" data-snm="' + esc(m.name) + '">Queue Reply</button></div></div>';
@@ -1275,7 +1293,7 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
         '<div class="card"><h2>Feature Flags</h2><p class="sub">Risky features start OFF by default. Toggle here anytime.</p>' +
           '<div class="item-list">' + flags.map(function (f) {
             return '<div class="item-row"><div><strong class="mono">' + esc(f.key) + '</strong> <span class="badge ' + (f.enabled ? "ok" : "") + '">' + (f.enabled ? "ON" : "OFF") + '</span><div class="sub" style="margin:2px 0 0">' + esc(f.description || "") + '</div></div>' +
-              '<div style="display:flex;gap:6px;align-items:center"><input type="number" min="0" max="100" value="' + f.rollout_percent + '" data-fpct="' + f.key + '" style="width:64px;padding:5px 7px"><button class="btn btn-sm ' + (f.enabled ? 'btn-danger' : 'btn-ok') + '" data-ftog="' + f.key + '" data-fen="' + f.enabled + '">' + (f.enabled ? "Turn Off" : "Turn On") + '</button></div></div>';
+              '<div style="display:flex;gap:6px;align-items:center;width:100%;flex-wrap:wrap"><input aria-label="Rollout percentage" type="number" min="0" max="100" value="' + f.rollout_percent + '" data-fpct="' + f.key + '" style="width:100%"><button class="btn btn-sm ' + (f.enabled ? 'btn-danger' : 'btn-ok') + '" data-ftog="' + f.key + '" data-fen="' + f.enabled + '">' + (f.enabled ? "Turn Off" : "Turn On") + '</button></div></div>';
           }).join("") + '</div></div>' +
       '</div>' +
       '<div class="grid2">' +
@@ -1290,7 +1308,7 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
           '<button class="btn btn-amber btn-sm" id="saveAppSettings">Save Settings</button>' +
         '</div>' +
         '<div class="card"><h2>Admin Accounts</h2>' +
-          '<div class="toolbar"><input id="newAdminEmail" type="email" placeholder="teammate@example.com" style="flex:1"><button class="btn btn-sm btn-amber" id="addAdminBtn">Add Admin</button></div>' +
+          '<div class="toolbar"><input id="newAdminEmail" type="email" placeholder="teammate@example.com" style="width:100%"><button class="btn btn-sm btn-amber" id="addAdminBtn">Add Admin</button></div>' +
           '<div class="item-list">' + admins.map(function (a) {
             return '<div class="item-row"><div><strong>' + esc(a.email) + '</strong></div>' +
               (a.id === state.user.id ? '<span class="badge">You</span>' : '<button class="btn btn-sm btn-danger" data-rm-admin="' + esc(a.email) + '">Remove</button>') + '</div>';
@@ -1309,7 +1327,7 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
       var box = document.getElementById("mfaEnrollBox");
       box.innerHTML = '<div style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-bottom:8px"><img src="' + res.data.totp.qr_code + '" alt="TOTP QR" style="width:160px;height:160px;display:block"></div>' +
         '<div class="sub">Secret: <code class="mono">' + esc(res.data.totp.secret) + '</code></div>' +
-        '<div class="toolbar"><input id="enrCode" placeholder="6-digit code" maxlength="6" style="max-width:140px"><button class="btn btn-amber btn-sm" id="enrVerify">Verify &amp; Enable</button></div>';
+        '<div class="toolbar"><input id="enrCode" placeholder="6-digit code" maxlength="6" style="width:100%"><button class="btn btn-amber btn-sm" id="enrVerify">Verify &amp; Enable</button></div>';
       document.getElementById("enrVerify").addEventListener("click", async function () {
         var ch = await sb.auth.mfa.challenge({ factorId: res.data.id });
         if (ch.error) return showToast(ch.error.message);

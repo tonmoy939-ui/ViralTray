@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <script src="auth-gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViralTray — Email confirmation</title>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F59E0B'/%3E%3Crect x='5.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='5.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   VIRALTRAY DESIGN SYSTEM — EDITORIAL DARK & LIGHT TOKENS
+   ========================================================================== */
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --accent: #F59E0B;
+  --accent-hover: #D97706;
+  --accent-ink: #09090B;
+  --accent-soft: rgba(245, 158, 11, 0.12);
+
+  --success: #22C55E;
+  --success-bg: rgba(34, 197, 94, 0.12);
+  --success-text: #4ADE80;
+
+  --danger: #EF4444;
+  --danger-bg: rgba(239, 68, 68, 0.12);
+
+  --radius-card: 16px;
+  --radius-preview: 20px;
+  --radius-btn: 10px;
+  --radius-pill: 999px;
+
+  --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-theme="dark"] {
+  --bg: #09090B;
+  --surface: #111114;
+  --elevated: #18181B;
+  --border: #27272A;
+  --border-hover: #3F3F46;
+  --text: #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --nav-bg: rgba(9, 9, 11, 0.8);
+  --card-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --elevated: #F4F4F5;
+  --border: #E4E4E7;
+  --border-hover: #D4D4D8;
+  --text: #09090B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --nav-bg: rgba(250, 250, 250, 0.85);
+  --success-text: #16A34A;
+  --card-shadow: 0 20px 60px rgba(9, 9, 11, 0.08);
+  color-scheme: light;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background-color:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+@supports (overflow-x: clip){body{overflow-x:clip}}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1:focus{outline:none}
+.vt-col{width:100%;max-width:440px;margin:0 auto;padding:24px 20px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-start}
+.vt-card{display:flex;flex-direction:column;flex:1;min-width:0}
+.vt-top{height:44px;display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:8px}
+.vt-round{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--elevated);color:var(--text);display:inline-flex;align-items:center;justify-content:center;padding:0}
+#backBtn.off{visibility:hidden}
+.zg-logo{justify-self:center;display:inline-flex;align-items:center;gap:10px;font-weight:600}
+.zg-logo-mark{width:24px;height:24px;border-radius:6px;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center}
+.vt-progress{margin-top:12px}
+.vt-track{height:4px;border-radius:999px;background:var(--elevated);overflow:hidden}
+.vt-fill{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width 300ms ease}
+.vt-steplabel{margin-top:6px;font:12px var(--font-mono);color:var(--text-muted)}
+#loading{margin:80px auto}
+.vt-screen{display:flex;flex-direction:column;flex:1}
+.vt-screen.fwd{animation:inR 220ms cubic-bezier(.2,.8,.2,1)}
+.vt-screen.back{animation:inL 220ms cubic-bezier(.2,.8,.2,1)}
+@keyframes inR{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.vt-title{margin:32px 0 0;font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}
+.vt-subtitle{margin:8px 0 28px;font-size:16px;color:var(--text-secondary);overflow-wrap:anywhere}
+.mono{font-family:var(--font-mono);font-size:14px}
+.vt-link{background:none;border:0;padding:8px 4px;color:var(--text-secondary);font-size:15px}
+.vt-link:hover{color:var(--text)}
+.vt-inline{background:none;border:0;padding:0;color:var(--accent);font-size:inherit;text-decoration:underline}
+.vt-center{display:block;margin:10px auto 0;text-align:center}
+.vt-input{width:100%;height:56px;padding:0 16px;font-size:17px;background:var(--elevated);border:1px solid var(--border);border-radius:12px;outline:none;color:var(--text)}
+.vt-input::placeholder{color:var(--text-muted)}
+.vt-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.vt-input[aria-invalid="true"]{border-color:var(--danger)}
+.vt-input:disabled{opacity:.45}
+.vt-wrap{position:relative}
+.vt-at{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:17px;pointer-events:none}
+.vt-wrap.at .vt-input{padding-left:36px}
+.vt-wrap.pwd .vt-input{padding-right:78px}
+.vt-pwd-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text-secondary);font-size:12px}
+.vt-error{margin:8px 0 0;font-size:14px;color:var(--danger);animation:fade 200ms ease}
+.vt-error:empty{display:none}
+@keyframes fade{from{opacity:0}}
+.vt-hint{margin:10px 0 0;font-size:13px;color:var(--text-muted)}
+.vt-hint.met{color:var(--success-text)}
+.vt-actions{margin-top:auto;padding-top:28px}
+.vt-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border-radius:12px;font-size:16px;font-weight:600;border:1px solid transparent}
+.vt-btn-amber{background:var(--accent);color:var(--accent-ink)}
+.vt-btn-amber:hover:not(:disabled){background:var(--accent-hover)}
+.vt-btn:disabled{opacity:.45;cursor:not-allowed}
+.vt-btn-secondary{background:var(--elevated);border-color:var(--border);color:var(--text)}
+.vt-btn-secondary:hover{border-color:var(--border-hover)}
+.vt-btn+.vt-btn{margin-top:10px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:rot .7s linear infinite;flex:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+.vt-list{display:flex;flex-direction:column;gap:10px}
+.vt-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:16px;min-height:56px;background:var(--elevated);border:1.5px solid var(--border);border-radius:12px}
+.vt-plat{padding-block:0;height:56px}
+.vt-opt[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.vt-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-hover);display:flex;align-items:center;justify-content:center;flex:none}
+[aria-checked="true"] .vt-radio{border-color:var(--accent);background:var(--accent)}
+[aria-checked="true"] .vt-radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-ink)}
+.vt-opt b{font-weight:600}
+.vt-opt small{display:block;color:var(--text-secondary);font-size:13px;margin-top:2px}
+.vt-price{font:14px var(--font-mono);color:var(--accent)}
+.vt-tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:600;vertical-align:2px}
+.vt-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vt-count{display:block;text-align:right;font:12px var(--font-mono);color:var(--text-muted);margin-bottom:10px}
+.vt-chips{display:flex;flex-wrap:wrap;gap:8px}
+.vt-niche-chip{padding:6px 12px;min-height:38px;border-radius:999px;border:1px solid var(--border);background:var(--elevated);color:var(--text-secondary);font-size:13px;font-weight:500}
+.vt-niche-chip[aria-pressed="true"],.vt-chip[aria-pressed="true"],.vt-pill[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.vt-addrow{display:flex;gap:8px;margin-top:14px}
+.vt-addrow .vt-wrap{flex:1;min-width:0}
+.vt-add{flex:none;height:56px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--elevated);font-size:14px;font-weight:500}
+.vt-add:disabled{opacity:.45;cursor:not-allowed}
+#selectedCreators{margin-top:10px}
+.vt-sugg{margin-top:28px}
+.vt-sugg h2{margin:0 0 10px;font-size:14px;font-weight:600}
+.vt-label2{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--text-secondary);margin:14px 0 10px}
+.vt-label2 span:last-child{font:12px var(--font-mono);white-space:nowrap}
+.vt-search{height:44px;font-size:15px}
+.vt-pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding:2px}
+.vt-pills::-webkit-scrollbar{display:none}
+.vt-pill,.vt-chip{flex:none;border-radius:999px;border:1px solid var(--border);background:var(--elevated);color:var(--text)}
+.vt-pill{height:32px;padding:0 12px;font-size:13px}
+.vt-chip{height:34px;padding:0 12px;font-size:14px}
+.vt-chip:disabled{opacity:.4;cursor:not-allowed}
+.vt-summary-box{background:var(--elevated);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.vt-summary-row{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.vt-summary-row span{color:var(--text-secondary)}
+.vt-summary-row strong{text-align:right;overflow-wrap:anywhere;min-width:0}
+/* building */
+.vt-live{display:flex;align-items:center;gap:10px;margin-top:28px;font:12px var(--font-mono);color:var(--text-muted)}
+.vt-dot{position:relative;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.vt-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);animation:pulse 1.4s infinite}
+@keyframes pulse{from{transform:scale(1);opacity:1}to{transform:scale(1.6);opacity:0}}
+.vt-live+.vt-title{margin-top:14px;font-size:26px}
+.vt-barrow{display:flex;align-items:center;gap:12px;font:12px var(--font-mono);color:var(--text-muted)}
+.vt-bar{flex:1;height:6px;border-radius:999px;background:var(--elevated);transition:box-shadow .3s}
+.vt-bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--accent)}
+.vt-bar.glow{box-shadow:0 0 18px 2px var(--accent)}
+.vt-check{list-style:none;margin:20px 0 0;padding:0}
+.vt-check li{display:grid;grid-template-columns:20px 1fr auto;gap:10px;align-items:center;padding:7px 0;font-size:15px}
+.vt-check li>span:first-child{width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:var(--success-text);font-weight:700}
+.vt-check small{font-size:13px;color:var(--text-muted);text-align:right;max-width:110px;overflow-wrap:anywhere}
+.vt-check .spin{color:var(--accent)}
+.vt-drafts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.vt-draft{background:var(--elevated);border:1px solid var(--border);border-radius:12px;padding:14px;animation:up 260ms ease;scroll-margin-bottom:80px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.vt-tagline{display:flex;gap:8px;align-items:center;font:11px var(--font-mono);color:var(--accent);text-transform:uppercase;overflow-wrap:anywhere}
+.vt-v{border:1px solid var(--border);border-radius:999px;padding:0 8px;color:var(--text-muted)}
+.vt-draft p{margin:8px 0 0;font-size:15px}
+.caret{display:inline-block;width:2px;height:1em;background:var(--accent);vertical-align:-2px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sk{height:12px;border-radius:6px;margin-top:10px;background:linear-gradient(90deg,var(--border) 25%,var(--border-hover) 50%,var(--border) 75%);background-size:200% 100%;animation:shim 1.2s linear infinite}
+.sk+.sk{width:65%}
+@keyframes shim{from{background-position:200% 0}to{background-position:-200% 0}}
+.vt-foot{margin:20px 0 0;text-align:center;font-size:12px;color:var(--text-muted)}
+@media (min-width:640px){
+  .vt-col{justify-content:center}
+  .vt-card{flex:none;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px 36px;box-shadow:var(--card-shadow)}
+}
+@media (max-width:639px){
+  html{scroll-padding-bottom:190px}
+  body{padding-bottom:72px}
+  .vt-center{margin-top:4px}
+  .vt-col{min-height:calc(100vh - 72px);min-height:calc(100dvh - 72px);padding-bottom:0}
+  /* sits above the auth-gate Lock button instead of under it */
+  .vt-actions{position:sticky;bottom:48px;z-index:5;padding:16px 0 8px;background:linear-gradient(transparent,var(--bg) 30%)}
+  .vt-actions::after{content:"";position:absolute;left:0;right:0;top:100%;height:48px;background:var(--bg)}
+  #s-welcome .vt-actions,#s-ready .vt-actions{position:static;background:none}
+  #s-welcome .vt-actions::after,#s-ready .vt-actions::after{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+.vt-oauth{display:flex;align-items:center;justify-content:center;gap:10px}
+.vt-oauth svg{flex:0 0 auto}
+.vt-or{display:flex;align-items:center;gap:12px;margin:14px 0;color:var(--text-muted);font:500 12px var(--font-mono,ui-monospace);letter-spacing:.08em}
+.vt-or::before,.vt-or::after{content:"";flex:1;height:1px;background:var(--border)}
+#oauthError{margin-bottom:10px}
+
+/* Task 4: ready screen sizing on Android after OAuth redirect */
+.vt-col{width:100%;max-width:420px;margin:0 auto;padding:24px 16px;box-sizing:border-box}
+.vt-card{width:100%;max-width:420px;margin:0 auto;box-sizing:border-box}
+body{min-height:100dvh}
+#s-ready .vt-title{font-size:28px;font-weight:700}
+#s-ready .vt-subtitle{font-size:15px}
+#s-ready .vt-btn{height:48px;width:100%}
+/* Mobile overflow: long topics, creator handles and filter pills must fit the screen */
+html,body{overflow-x:hidden;max-width:100%}
+.vt-col,.vt-card,.vt-screen{width:100%;max-width:420px;min-width:0}
+.vt-screen{max-width:100%;overflow-wrap:anywhere}
+.vt-col *{max-width:100%}
+.vt-col form,.vt-list,.vt-chips,.vt-sugg,#suggestions,.vt-drafts{min-width:0}
+.vt-niche-chip,.vt-chip{white-space:normal;overflow-wrap:anywhere;height:auto;min-height:34px}
+.vt-pills{width:100%;min-width:0;flex-wrap:wrap;overflow-x:hidden}
+.vt-pill{flex:0 1 auto;height:auto;min-height:32px;white-space:normal;overflow-wrap:anywhere}
+.vt-label2{flex-wrap:wrap}
+.vt-label2 span:last-child{white-space:normal}
+.vt-opt>span,.vt-summary-row>*{min-width:0;overflow-wrap:anywhere}
+.vt-tag{white-space:normal}
+.vt-check li{grid-template-columns:20px minmax(0,1fr) auto}
+.vt-radio,.vt-dot,.spin{flex-shrink:0}
+a,#foot{overflow-wrap:anywhere}
+/* Avoid shifting the whole screen sideways during step transitions */
+@keyframes inR{from{opacity:0;transform:none}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:none}to{opacity:1;transform:none}}
+
+/* Email confirmation */
+.cf-icon{width:56px;height:56px;margin-top:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(245,158,11,.25)}
+.cf-icon.ok{background:var(--success-bg);color:var(--success-text);border-color:rgba(34,197,94,.25)}
+.cf-icon.bad{background:var(--danger-bg);color:var(--danger);border-color:rgba(239,68,68,.25)}
+.cf-icon+h1{margin-top:20px}
+.cf-email{padding:14px 16px;background:var(--elevated);border:1px solid var(--border);border-radius:12px;font-weight:600;text-align:center;overflow-wrap:anywhere;word-break:break-word}
+.cf-note{margin:14px 0 0;font-size:14px;color:var(--text-secondary)}
+.cf-label{display:block;margin:0 0 8px;font-size:14px;font-weight:500}
+.cf-status{font-size:14px;color:var(--success-text);margin:8px 0 0;text-align:center}
+.cf-status:empty,.cf-countdown:empty{display:none}
+.cf-countdown{margin:8px 0 0;text-align:center;font:12px/1.5 var(--font-mono);color:var(--text-secondary)}
+.cf-actions{position:static;background:none;margin-top:28px;padding:0}
+.cf-actions::after{display:none}
+.cf-screen .vt-btn{height:auto;min-height:52px;padding:12px 16px;text-align:center;white-space:normal}
+.cf-screen .vt-link{min-height:44px}
+</style>
+</head>
+<body>
+<div class="vt-col">
+<main class="vt-card">
+  <div class="vt-top">
+    <a href="index.html" class="vt-round" aria-label="Back to home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+    <a href="index.html" class="zg-logo" aria-label="ViralTray Home">
+        <span class="zg-logo-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+            <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2"/>
+            <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2"/>
+            <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2"/>
+            <rect x="9" y="9" width="5.5" height="5.5" rx="1.2"/>
+          </svg>
+        </span>
+        <span>ViralTray</span>
+      </a>
+    <button type="button" class="vt-round" id="themeToggle" aria-label="Toggle color theme" title="Toggle Light / Dark theme">
+          <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+  </div>
+
+  <section class="vt-screen cf-screen" id="confirmedScreen" aria-live="polite">
+    <div class="cf-icon" id="cfIcon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></div>
+    <h1 class="vt-title" id="cfTitle" tabindex="-1">Checking your email…</h1>
+    <p class="vt-subtitle" id="cfSub">Please wait a moment.</p>
+    <div class="cf-email" id="cfEmail" hidden></div>
+    <div class="vt-actions cf-actions">
+      <a href="workspace.html" class="vt-btn vt-btn-amber" id="cfContinue" hidden>Continue to workspace →</a>
+      <a href="login.html" class="vt-link vt-center" id="cfOnboarding" hidden>Finish setting up your profile</a>
+      <div id="cfRetry" hidden>
+      <form novalidate id="cfForm">
+        <label class="cf-label" for="cfInput">Email address</label>
+        <input class="vt-input" style="margin-bottom:12px" type="email" id="cfInput" autocomplete="email" inputmode="email" placeholder="you@domain.com">
+        <button type="submit" class="vt-btn vt-btn-amber" id="cfResend">Resend email</button>
+        <p class="cf-countdown" id="cfCountdown"></p>
+        <p class="cf-status" id="cfStatus" role="status" aria-live="polite"></p>
+        <div class="vt-error" id="cfError" role="alert"></div>
+      </form>
+      </div>
+      <a href="login.html?mode=login" class="vt-link vt-center">Back to sign in</a>
+    </div>
+  </section>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="supabase-client.js"></script>
+<script src="confirm-email.js"></script>
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const html = document.documentElement;
+  function setTheme(theme) {
+    const valid = theme === "light" ? "light" : "dark";
+    html.setAttribute("data-theme", valid);
+    $("themeIconSun").style.display = valid === "dark" ? "block" : "none";
+    $("themeIconMoon").style.display = valid === "light" ? "block" : "none";
+    try { localStorage.setItem("viraltray-theme", valid); } catch (e) {}
+  }
+  let theme = "dark";
+  try { theme = localStorage.getItem("viraltray-theme") || "dark"; } catch (e) {}
+  setTheme(theme);
+  $("themeToggle").addEventListener("click", () => setTheme(html.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+  const db = window.ViralTrayDB;
+  const cf = window.ViralTrayConfirm;
+  const pending = cf.stored();
+  const retry = cf.bindResend("cf", pending ? pending.email : "");
+
+  const check = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+  const alertIcon = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>';
+
+  function cleanUrl() {
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  }
+
+  function showRetry(title, text, isError) {
+    $("cfTitle").textContent = title;
+    $("cfSub").textContent = text;
+    if (isError) {
+      $("cfIcon").className = "cf-icon bad";
+      $("cfIcon").innerHTML = alertIcon;
+    }
+    $("cfEmail").hidden = true;
+    $("cfContinue").hidden = true;
+    $("cfOnboarding").hidden = true;
+    $("cfRetry").hidden = false;
+    retry.refresh();
+    cleanUrl();
+  }
+
+  async function finish() {
+    if (!db || !db.client) {
+      showRetry("Couldn't check your email", "The sign-in service could not load. Check your connection and reload this page, or go back to sign in.", true);
+      return;
+    }
+    const p = db.initialAuthParams;
+    if (p.get("error") || p.get("error_code") || p.get("error_description")) {
+      const expired = p.get("error_code") === "otp_expired" || /expired|invalid/i.test(p.get("error_description") || "");
+      showRetry(expired ? "This link has expired" : "This link didn't work",
+        "This confirmation link is invalid, has expired, or has already been used. Enter your email to get a new link. If you already confirmed your email, just sign in.", true);
+      return;
+    }
+
+    try {
+      const init = await db.client.auth.initialize();
+      if (init && init.error) throw init.error;
+
+      const tokenHash = p.get("token_hash");
+      if (tokenHash && ["signup", "email"].includes(p.get("type"))) {
+        const verified = await db.client.auth.verifyOtp({ token_hash: tokenHash, type: p.get("type") });
+        if (verified.error) throw verified.error;
+      }
+
+      const session = await db.getSession();
+      if (!session || !session.user) {
+        if (p.has("access_token") || p.has("code") || tokenHash) throw new Error("Confirmation session missing");
+        showRetry("Confirm your email", "Open the confirmation link in your email, or enter your email address below to receive a new link.", false);
+        return;
+      }
+
+      const result = await db.client.auth.getUser();
+      if (result.error || !result.data || !result.data.user) throw result.error || new Error("No user");
+      const user = result.data.user;
+      if (!user.email_confirmed_at && !user.confirmed_at) {
+        showRetry("Confirm your email", "Your email address hasn't been confirmed yet. Open the link in your email or request a new one below.", true);
+        retry.refresh(user.email || "");
+        return;
+      }
+
+      const profile = await cf.ensureProfile(user);
+      cf.clear(user.email);
+      try {
+        localStorage.removeItem("viraltray-demo-mode");
+        if (profile) {
+          const local = db.profileRowToLocal(profile, null);
+          localStorage.setItem("viraltray-profile", JSON.stringify(local));
+          localStorage.setItem("viraltray-waitlist-email", user.email || "");
+        }
+      } catch (e) {}
+
+      $("cfTitle").textContent = "Email confirmed, you're in";
+      $("cfSub").textContent = "Your email address is confirmed and you're signed in. Welcome to ViralTray.";
+      $("cfIcon").className = "cf-icon ok";
+      $("cfIcon").innerHTML = check;
+      $("cfEmail").textContent = user.email || "";
+      $("cfEmail").hidden = !user.email;
+      $("cfContinue").hidden = false;
+      $("cfRetry").hidden = true;
+      $("cfOnboarding").hidden = !!(profile && profile.onboarding_completed && profile.x_handle);
+      cleanUrl();
+      try { await db.applyMaintenanceAndBanner(profile); } catch (e) {}
+    } catch (err) {
+      showRetry("This link didn't work",
+        "We couldn't verify this confirmation link. It may have expired or already been used. Request a new link below, or try signing in.", true);
+    }
+  }
+  window.addEventListener("hashchange", () => {
+    if (/(access_token|error|error_code|error_description)=/.test(location.hash)) location.reload();
+  });
+  finish();
+})();
+</script>
+</body>
+</html>

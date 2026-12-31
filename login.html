@@ -238,6 +238,22 @@ a,#foot{overflow-wrap:anywhere}
 /* Avoid shifting the whole screen sideways during step transitions */
 @keyframes inR{from{opacity:0;transform:none}to{opacity:1;transform:none}}
 @keyframes inL{from{opacity:0;transform:none}to{opacity:1;transform:none}}
+
+/* Email confirmation */
+.cf-icon{width:56px;height:56px;margin-top:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(245,158,11,.25)}
+.cf-icon.ok{background:var(--success-bg);color:var(--success-text);border-color:rgba(34,197,94,.25)}
+.cf-icon.bad{background:var(--danger-bg);color:var(--danger);border-color:rgba(239,68,68,.25)}
+.cf-icon+h1{margin-top:20px}
+.cf-email{padding:14px 16px;background:var(--elevated);border:1px solid var(--border);border-radius:12px;font-weight:600;text-align:center;overflow-wrap:anywhere;word-break:break-word}
+.cf-note{margin:14px 0 0;font-size:14px;color:var(--text-secondary)}
+.cf-label{display:block;margin:0 0 8px;font-size:14px;font-weight:500}
+.cf-status{font-size:14px;color:var(--success-text);margin:8px 0 0;text-align:center}
+.cf-status:empty,.cf-countdown:empty{display:none}
+.cf-countdown{margin:8px 0 0;text-align:center;font:12px/1.5 var(--font-mono);color:var(--text-secondary)}
+.cf-actions{position:static;background:none;margin-top:28px;padding:0}
+.cf-actions::after{display:none}
+.cf-screen .vt-btn{height:auto;min-height:52px;padding:12px 16px;text-align:center;white-space:normal}
+.cf-screen .vt-link{min-height:44px}
 </style>
 </head>
 <body>
@@ -311,6 +327,24 @@ a,#foot{overflow-wrap:anywhere}
         <p class="vt-hint" id="authStatusNote" role="status" hidden></p>
       </div>
     </form>
+  </section>
+
+  <section class="vt-screen cf-screen" id="s-confirm" hidden>
+    <div class="cf-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></div>
+    <h1 class="vt-title" id="confirmTitle" tabindex="-1">Check your inbox</h1>
+    <p class="vt-subtitle" id="confirmSub">We sent a confirmation link to</p>
+    <div class="cf-email" id="confirmEmail"></div>
+    <p class="cf-note">Open the link in that email to confirm your address. Can't find it? Check your spam folder.</p>
+    <div class="vt-actions cf-actions">
+      <form novalidate id="cfForm">
+        <button type="submit" class="vt-btn vt-btn-amber" id="cfResend">Resend email</button>
+        <p class="cf-countdown" id="cfCountdown"></p>
+        <p class="cf-status" id="cfStatus" role="status" aria-live="polite"></p>
+        <div class="vt-error" id="cfError" role="alert"></div>
+      </form>
+      <div style="margin-top:10px"><button type="button" class="vt-btn vt-btn-secondary" id="confirmDifferent">Use a different email</button></div>
+      <button type="button" class="vt-link vt-center" id="confirmBack">Back to sign in</button>
+    </div>
   </section>
 
   <section class="vt-screen" id="s-plan" hidden>
@@ -416,6 +450,7 @@ a,#foot{overflow-wrap:anywhere}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="supabase-client.js"></script>
+<script src="confirm-email.js"></script>
 <script>
 window.addEventListener("error", () => { try { const l=document.getElementById("loading"); if (l) l.hidden = true; const w=document.getElementById("s-welcome"); if (w && !document.querySelector(".vt-screen:not([hidden])")) w.hidden = false; } catch (e) {} });
 /* ==========================================================================
@@ -576,7 +611,7 @@ const CREATOR_SUGGESTIONS = [
       $("progressFill").style.width = (step / TOTAL * 100) + "%";
       $("stepLabel").textContent = `Step ${step} of ${TOTAL}` + (id === "s-creators" ? " · Optional" : "");
     }
-    backBtn.classList.toggle("off", !navStack.length || ["s-welcome", "s-building", "s-ready"].includes(id));
+    backBtn.classList.toggle("off", (!navStack.length && id !== "s-confirm") || ["s-welcome", "s-building", "s-ready"].includes(id));
     $("foot").hidden = !(id === "s-welcome" || id === "s-ready");
     window.scrollTo(0, 0);
 
@@ -598,6 +633,7 @@ const CREATOR_SUGGESTIONS = [
   function go(id) { navStack.push(current); show(id, "fwd"); }
   function reset(id) { navStack = []; show(id, "fwd"); }
   backBtn.addEventListener("click", () => {
+    if (current === "s-confirm") { $("confirmBack").click(); return; }
     if (authBusy || !navStack.length) return;
     show(navStack.pop(), "back");
   });
@@ -715,6 +751,47 @@ const CREATOR_SUGGESTIONS = [
     else go("s-plan");
   }
 
+  function showConfirmInbox(email, fromSignup) {
+    const cf = window.ViralTrayConfirm;
+    const address = String(email || "").trim().toLowerCase();
+    if (cf) {
+      cf.remember(address, !!fromSignup);
+      cf.loginResend.refresh(address);
+    }
+    $("confirmSub").textContent = fromSignup
+      ? "We sent a confirmation link to"
+      : "Please confirm your email before signing in. Open the link we sent to";
+    $("confirmEmail").textContent = address;
+    passwordInput.value = "";
+    reset("s-confirm");
+    $("confirmTitle").focus({ preventScroll: true });
+  }
+
+  if (window.ViralTrayConfirm) {
+    window.ViralTrayConfirm.loginResend = window.ViralTrayConfirm.bindResend("cf", "");
+  }
+
+  $("confirmDifferent").addEventListener("click", () => {
+    setMode("signup");
+    state.email = "";
+    emailInput.value = "";
+    passwordInput.value = "";
+    $("emailError").textContent = "";
+    emailInput.removeAttribute("aria-invalid");
+    try { localStorage.removeItem("viraltray-waitlist-email"); } catch (e) {}
+    reset("s-welcome");
+    go("s-email");
+  });
+
+  $("confirmBack").addEventListener("click", () => {
+    setMode("login");
+    emailInput.value = state.email;
+    passwordInput.value = "";
+    $("emailError").textContent = "";
+    reset("s-welcome");
+    go("s-email");
+  });
+
   step1Form.addEventListener("submit", async e => {
     e.preventDefault();
     if (authBusy) return;
@@ -755,6 +832,10 @@ const CREATOR_SUGGESTIONS = [
           showStep1Error("This email already has an account. Switch to Log in.");
           return;
         }
+        if (data && data.user && !data.session && window.ViralTrayConfirm) {
+          next = () => showConfirmInbox(email, true);
+          return;
+        }
         if (!data || !data.session) {
           authStatusNote.hidden = false;
           authStatusNote.textContent = "Almost done! Check your inbox to confirm your email, then come back and log in.";
@@ -765,7 +846,19 @@ const CREATOR_SUGGESTIONS = [
         next = () => go("s-plan");
       } else {
         const { data, error } = await db.signIn(email, pwd);
-        if (error) { showStep1Error(friendlyAuthError(error)); return; }
+        if (error) {
+          if (window.ViralTrayConfirm && (error.code === "email_not_confirmed" || /email not confirmed/i.test(String(error.message || "")))) {
+            next = () => showConfirmInbox(email, false);
+            return;
+          }
+          showStep1Error(friendlyAuthError(error)); return;
+        }
+        const cf = window.ViralTrayConfirm;
+        const pending = cf && cf.stored();
+        if (pending && pending.email === String(email).trim().toLowerCase()) {
+          await cf.ensureProfile(data.user);
+          cf.clear(email);
+        }
         const row = await syncLocalProfileFromDb(data.user);
         authedEmail = email.toLowerCase();
         next = () => afterLogin(row);
