@@ -1581,6 +1581,100 @@ a {
 @media(max-width:539px){
  .zg-features-grid.zg-features-grid{grid-template-columns:1fr}
 }
+
+/* Homepage product showcase */
+#showcase{--sc-green:#4ADE80;--sc-green-bg:rgba(34,197,94,.12);--sc-green-border:rgba(74,222,128,.25);--sc-why-bg:rgba(245,158,11,.12);--sc-why-border:rgba(245,158,11,.28);--sc-why-text:#FDE68A;overflow:hidden;text-align:left}
+html[data-theme="light"] #showcase{--sc-green:#166534;--sc-green-bg:#DCFCE7;--sc-green-border:#BBF7D0;--sc-why-bg:#FFF4DC;--sc-why-border:#FDE2AD;--sc-why-text:#78350F}
+.sc-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px}
+.sc-tabs{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.sc-tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-secondary);font-size:14px;font-weight:600;white-space:nowrap;transition:background .18s,color .18s}
+.sc-tab:hover{background:var(--elevated);color:var(--text)}
+.sc-tab[aria-selected="true"]{background:var(--accent-soft);color:var(--text);border-color:rgba(245,158,11,.35)}
+.sc-count{display:inline-flex;align-items:center;justify-content:center;min-width:23px;padding:1px 6px;border-radius:999px;background:var(--elevated);color:var(--text-secondary);font-size:11px;line-height:1.5}
+.sc-tab[aria-selected="true"] .sc-count{background:var(--accent);color:#09090B}
+.sc-progress{height:3px;background:var(--border);border-radius:999px;overflow:hidden;margin-bottom:20px}
+.sc-progress>span{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit}
+.sc-tuned,.sc-score{display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;padding:4px 10px;border-radius:999px;background:var(--sc-green-bg);border:1px solid var(--sc-green-border);color:var(--sc-green);font-size:12px;font-weight:600;line-height:1.4}
+.sc-tuned{flex:none;padding:6px 12px}
+.sc-tuned svg{flex:none}
+.sc-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;transition:opacity .18s ease}
+.sc-panel[hidden]{display:none!important}
+.sc-panel.sc-leaving{opacity:0}
+.sc-panel.sc-entering{animation:sc-fade .26s ease both}
+@keyframes sc-fade{from{opacity:0}to{opacity:1}}
+.sc-card{display:flex;flex-direction:column;gap:16px;min-width:0;padding:20px;border:1px solid var(--border);border-radius:16px;background:var(--bg);overflow-wrap:anywhere}
+.sc-card.is-selected{border-color:var(--accent);box-shadow:0 0 0 1px rgba(245,158,11,.15)}
+.sc-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.sc-chip{display:inline-flex;padding:4px 10px;border-radius:999px;background:var(--elevated);border:1px solid var(--border);color:var(--text-secondary);font-size:12px;font-weight:500;line-height:1.4}
+.sc-text{margin:0;color:var(--text);font-size:16px;line-height:1.65;flex:1;white-space:pre-wrap}
+.sc-why{display:flex;align-items:flex-start;gap:9px;padding:12px 14px;border:1px solid var(--sc-why-border);border-radius:10px;background:var(--sc-why-bg);color:var(--sc-why-text)}
+.sc-why svg{flex:none;margin-top:2px}
+.sc-why p{margin:0;font-size:13px;font-weight:500;line-height:1.55}
+.sc-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:auto}
+#showcase .sc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12.5px;font-weight:600;line-height:1.3;text-decoration:none;transition:background .18s,border-color .18s}
+#showcase .sc-btn:hover{border-color:var(--border-hover);background:var(--elevated)}
+#showcase .sc-btn.sc-x,#showcase .sc-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#09090B}
+#showcase .sc-btn.sc-x:hover,#showcase .sc-btn[aria-pressed="true"]:hover{background:#FBBF24;border-color:#FBBF24}
+.sc-pick[aria-pressed="true"] svg,.sc-save[aria-pressed="true"] svg{fill:currentColor}
+.sc-title{margin:0;font-size:18px;line-height:1.35;font-weight:600;color:var(--text)}
+.sc-quote{margin:0;padding:12px 14px;border-left:2px solid var(--border-hover);border-radius:0 10px 10px 0;background:var(--elevated);color:var(--text-secondary)}
+.sc-quote p{margin:6px 0 0;font-size:13px;line-height:1.55}
+.sc-handle{display:flex;align-items:center;gap:7px;font-size:12px}
+.sc-handle>span{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--sc-why-text);font-weight:700}
+.sc-thumb{height:220px;flex:none;border-radius:12px;overflow:hidden;position:relative;padding:20px 20px 0;background:#202024;border:1px solid var(--border)}
+.sc-app{height:100%;background:#111114;border:1px solid #2D2D31;border-bottom:0;border-radius:10px 10px 0 0;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.3);color:#FAFAFA}
+.sc-app-bar{height:30px;display:flex;align-items:center;gap:5px;padding:0 10px;border-bottom:1px solid #27272A}
+.sc-app-bar>span{width:6px;height:6px;border-radius:50%;background:#52525B}
+.sc-app-bar b{margin-left:8px;font-size:10px;font-weight:500;color:#D4D4D8}
+.sc-app-body{display:flex;height:calc(100% - 30px)}
+.sc-app-body aside{width:38px;flex:none;padding:10px 8px;border-right:1px solid #27272A;display:flex;flex-direction:column;gap:12px}
+.sc-app-body aside i{display:block;height:16px;border-radius:4px;background:#27272A}
+.sc-app-body aside i.on{background:#F59E0B}
+.sc-app-main{flex:1;min-width:0;padding:10px;display:flex;flex-direction:column;gap:8px}
+.sc-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sc-kpis>div,.sc-chart{background:#18181B;border:1px solid #27272A;border-radius:7px;padding:7px 10px}
+.sc-kpis small{display:block;font-size:9px;line-height:1.3;color:#A1A1AA}
+.sc-kpis strong{display:block;font-size:18px;line-height:1.2;color:#FAFAFA}
+.sc-chart{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px}
+.sc-chart-title{font-size:9px;line-height:1.3;color:#D4D4D8}
+.sc-bars{display:flex;align-items:flex-end;gap:6px;flex:1;min-height:0}
+.sc-bars i{flex:1;background:#3F3F46;border-radius:3px 3px 0 0}
+.sc-bars i.hi{background:#F59E0B}
+.sc-thumb-mobile{background:#EDE4D6;display:flex;justify-content:center;padding-top:16px}
+.sc-phone{width:190px;height:100%;background:#FFFFFF;color:#18181B;border:5px solid #27272A;border-bottom:0;border-radius:22px 22px 0 0;padding:7px 12px 0;box-shadow:0 10px 25px rgba(60,40,20,.18)}
+.sc-phone-notch{width:42px;height:4px;border-radius:9px;background:#27272A;margin:0 auto 9px}
+.sc-phone-hi{font-size:9px;line-height:1.3;color:#71717A}
+.sc-phone-title{font-size:13px;font-weight:700;line-height:1.35;margin:2px 0 9px}
+.sc-focus{background:#18181B;color:#FAFAFA;border-radius:9px;padding:8px 10px;margin-bottom:9px}
+.sc-focus small{display:block;font-size:8px;line-height:1.2;color:#D4D4D8}
+.sc-focus strong{display:block;font-size:22px;line-height:1.2;margin:2px 0 5px}
+.sc-focus>div{height:3px;background:#3F3F46;border-radius:9px}
+.sc-focus i{display:block;width:60%;height:100%;background:#F59E0B;border-radius:9px}
+.sc-task{display:flex;align-items:center;gap:6px;margin-top:5px;padding:5px;border:1px solid #F0F0F0;border-radius:6px;font-size:8px;line-height:1.2}
+.sc-task i{display:inline-flex;align-items:center;justify-content:center;flex:none;width:12px;height:12px;border:1px solid #D4D4D8;border-radius:3px;font-style:normal;color:#166534;background:#F4F4F5}
+.sc-float{position:absolute;right:6%;bottom:22px;display:flex;align-items:center;gap:7px;padding:9px 11px;border-radius:10px;background:#FFF;color:#18181B;box-shadow:0 8px 22px rgba(60,40,20,.18)}
+.sc-float>span{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:#FEF3C7;color:#B45309}
+.sc-float b,.sc-float small{display:block;line-height:1.3}
+.sc-float b{font-size:10px}.sc-float small{font-size:8px;color:#71717A}
+.sc-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:1100px){
+ .sc-float{display:none}
+}
+@media(max-width:767px){
+ .sc-header{flex-wrap:wrap;gap:12px}
+ .sc-tuned{order:-1;margin-left:auto}
+ .sc-tabs{flex-basis:100%;gap:4px}
+ .sc-tab{flex:1 1 auto;min-width:0;padding:7px 5px;gap:5px;font-size:13px}
+ .sc-count{min-width:20px;padding:1px 5px}
+ .sc-panel{grid-template-columns:minmax(0,1fr)}
+ #preview-drafts .sc-card:nth-child(2){display:none}
+ .sc-card{padding:16px}
+ .sc-progress{margin-bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .sc-panel,.sc-panel.sc-entering{transition:none;animation:none}
+ .sc-progress>span{width:0!important}
+}
 </style>
 <style>
 .vt-pricing{grid-template-columns:minmax(0,1fr);gap:16px}
@@ -1695,37 +1789,85 @@ a {
     <!-- ==================== 3. INTERACTIVE WORKSPACE PREVIEW ==================== -->
     <section class="zg-workspace-sec" id="workspace" aria-label="Interactive Workspace Preview">
       <div class="zg-container">
-        <div class="zg-preview-box">
-          <div class="zg-preview-topbar">
-            <div class="zg-profile-pill">
-              <span class="zg-profile-avatar" id="previewAvatarLetter">V</span>
-              <span id="previewProfileLabel">@zimgrids · X</span>
+        <div class="zg-preview-box sc-box" id="showcase">
+            <div class="sc-header">
+              <div class="sc-tabs" role="tablist" aria-label="Workspace tabs">
+                <button type="button" role="tab" id="tab-drafts" class="sc-tab" data-tab="drafts" aria-selected="true" aria-controls="preview-drafts" tabindex="0"><span>Posts</span><span class="sc-count">10</span></button>
+                <button type="button" role="tab" id="tab-uiboard" class="sc-tab" data-tab="uiboard" aria-selected="false" aria-controls="preview-uiboard" tabindex="-1"><span>UI Ideas</span><span class="sc-count">10</span></button>
+                <button type="button" role="tab" id="tab-inspirations" class="sc-tab" data-tab="inspirations" aria-selected="false" aria-controls="preview-inspirations" tabindex="-1"><span>Replies</span><span class="sc-count">15</span></button>
+              </div>
+              <div class="sc-tuned"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6-2.6 7.9-2.6-7.9L1.5 12l7.9-2.6L12 1.5z"/></svg><span>Tuned by 12 of your likes</span></div>
             </div>
-
-            <div class="zg-preview-tabs" role="tablist" aria-label="Workspace tabs">
-              <button type="button" role="tab" id="tab-drafts" class="zg-ptab" data-tab="drafts" aria-selected="true" aria-controls="previewContent">
-                <span>Post Drafts</span>
-                <span class="zg-ptab-count">10</span>
-              </button>
-              <button type="button" role="tab" id="tab-uiboard" class="zg-ptab" data-tab="uiboard" aria-selected="false" aria-controls="previewContent">
-                <span>UI Board</span>
-                <span class="zg-ptab-count">8</span>
-              </button>
-              <button type="button" role="tab" id="tab-inspirations" class="zg-ptab" data-tab="inspirations" aria-selected="false" aria-controls="previewContent">
-                <span>Inspirations</span>
-                <span class="zg-ptab-count">24</span>
-              </button>
+            <div class="sc-progress" aria-hidden="true"><span id="showcaseProgress"></span></div>
+            <div id="previewContent">
+              <div class="sc-panel" id="preview-drafts" role="tabpanel" aria-labelledby="tab-drafts" tabindex="0">
+                <article class="sc-card is-selected" data-sc-card="0">
+ <div class="sc-meta"><span class="sc-chip">Variation 1 of 4</span><span class="sc-score">Viral score: High</span></div>
+ <p class="sc-text">Stop writing &quot;Supercharge your workflow with AI&quot; on your homepage. Tell me the exact 45-minute chore you eliminate before 9 AM.</p>
+ <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this draft: going viral in SaaS this week, similar to creators you follow</p></div>
+ <div class="sc-actions"><button type="button" class="sc-btn sc-pick" data-sc-pick="0" aria-pressed="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Top Pick</span></button><a class="sc-btn sc-x" href="https://x.com/intent/post?text=Stop%20writing%20%22Supercharge%20your%20workflow%20with%20AI%22%20on%20your%20homepage.%20Tell%20me%20the%20exact%2045-minute%20chore%20you%20eliminate%20before%209%20AM." target="_blank" rel="noopener noreferrer" data-sc-post="Stop writing &quot;Supercharge your workflow with AI&quot; on your homepage. Tell me the exact 45-minute chore you eliminate before 9 AM.">Post on X</a><button type="button" class="sc-btn" data-sc-copy="Stop writing &quot;Supercharge your workflow with AI&quot; on your homepage. Tell me the exact 45-minute chore you eliminate before 9 AM."><span>Copy</span></button></div>
+ </article>
+                <article class="sc-card" data-sc-card="1">
+ <div class="sc-meta"><span class="sc-chip">Variation 2 of 4</span><span class="sc-score">Viral score: Medium</span></div>
+ <p class="sc-text">Every great designer has a folder called &quot;v2_rejected_final&quot; with cleaner layouts than what actually shipped.</p>
+ <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this draft: relatable designer humor is trending in UI/UX</p></div>
+ <div class="sc-actions"><button type="button" class="sc-btn sc-pick" data-sc-pick="1" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Top Pick</span></button><a class="sc-btn sc-x" href="https://x.com/intent/post?text=Every%20great%20designer%20has%20a%20folder%20called%20%22v2_rejected_final%22%20with%20cleaner%20layouts%20than%20what%20actually%20shipped." target="_blank" rel="noopener noreferrer" data-sc-post="Every great designer has a folder called &quot;v2_rejected_final&quot; with cleaner layouts than what actually shipped.">Post on X</a><button type="button" class="sc-btn" data-sc-copy="Every great designer has a folder called &quot;v2_rejected_final&quot; with cleaner layouts than what actually shipped."><span>Copy</span></button></div>
+ </article>
+              </div>
+              <div class="sc-panel" id="preview-uiboard" role="tabpanel" aria-labelledby="tab-uiboard" tabindex="0" hidden>
+                <article class="sc-card">
+ <div class="sc-thumb sc-thumb-dash" aria-hidden="true">
+ <div class="sc-app">
+  <div class="sc-app-bar"><span></span><span></span><span></span><b>Project overview</b></div>
+  <div class="sc-app-body">
+   <aside><i class="on"></i><i></i><i></i><i></i></aside>
+   <div class="sc-app-main">
+    <div class="sc-kpis"><div><small>Active projects</small><strong>8</strong></div><div><small>Tasks today</small><strong>12</strong></div></div>
+    <div class="sc-chart"><div class="sc-chart-title">Weekly progress</div><div class="sc-bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:44%"></i><i style="height:72%"></i><i class="hi" style="height:92%"></i><i style="height:62%"></i><i style="height:78%"></i></div></div>
+   </div>
+  </div>
+ </div>
+</div>
+ <h3 class="sc-title">Dark SaaS Dashboard</h3>
+ <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this idea: trending in UI/UX, with compact layouts and warm accent colors</p></div>
+ <div class="sc-actions"><button type="button" class="sc-btn sc-save" data-sc-save="0" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save</span></button><a class="sc-btn sc-x" href="canvas.html">Open canvas</a></div>
+ </article>
+                <article class="sc-card">
+ <div class="sc-thumb sc-thumb-mobile" aria-hidden="true">
+ <div class="sc-phone">
+  <div class="sc-phone-notch"></div>
+  <div class="sc-phone-hi">Good morning</div>
+  <div class="sc-phone-title">Your focus for today</div>
+  <div class="sc-focus"><small>Focus session</small><strong>25:00</strong><div><i></i></div></div>
+  <div class="sc-task"><i>✓</i><span>Review wireframes</span></div>
+  <div class="sc-task"><i></i><span>Plan the next screen</span></div>
+ </div>
+ <div class="sc-float"><span>✦</span><div><b>Daily checklist</b><small>3 small steps</small></div></div>
+</div>
+ <h3 class="sc-title">Calm Focus Planner</h3>
+ <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this idea: trending in UI/UX, where simple mobile screens help people focus on one task</p></div>
+ <div class="sc-actions"><button type="button" class="sc-btn sc-save" data-sc-save="1" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save</span></button><a class="sc-btn sc-x" href="canvas.html">Open canvas</a></div>
+ </article>
+              </div>
+              <div class="sc-panel" id="preview-inspirations" role="tabpanel" aria-labelledby="tab-inspirations" tabindex="0" hidden>
+                <article class="sc-card">
+ <div class="sc-meta"><span class="sc-chip">Reply draft</span><span class="sc-score">Viral score: High</span></div>
+ <blockquote class="sc-quote"><div class="sc-handle"><span aria-hidden="true">S</span><b translate="no">@sample_founder</b></div><p>What's one thing you changed on your landing page that made it easier to understand?</p></blockquote>
+ <p class="sc-text">Swap the big promise for a short before-and-after. Show one person's task, then show how you make it easier.</p>
+ <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this reply: practical advice makes it easy to join a conversation about SaaS</p></div>
+ <div class="sc-actions"><a class="sc-btn sc-x" href="https://x.com/intent/post?text=Swap%20the%20big%20promise%20for%20a%20short%20before-and-after.%20Show%20one%20person's%20task%2C%20then%20show%20how%20you%20make%20it%20easier." target="_blank" rel="noopener noreferrer" data-sc-post="Swap the big promise for a short before-and-after. Show one person's task, then show how you make it easier.">Reply on X</a><button type="button" class="sc-btn" data-sc-copy="Swap the big promise for a short before-and-after. Show one person's task, then show how you make it easier."><span>Copy</span></button></div>
+ </article>
+                <article class="sc-card">
+ <div class="sc-meta"><span class="sc-chip">Reply draft</span><span class="sc-score">Viral score: Medium</span></div>
+ <blockquote class="sc-quote"><div class="sc-handle"><span aria-hidden="true">S</span><b translate="no">@sample_designer</b></div><p>Do you keep your unused design explorations or delete them?</p></blockquote>
+ <p class="sc-text">I keep them with a one-line note on why they didn't ship. It saves me from solving the same problem twice.</p>
+ <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this reply: shares a useful design habit and adds a new perspective to the thread</p></div>
+ <div class="sc-actions"><a class="sc-btn sc-x" href="https://x.com/intent/post?text=I%20keep%20them%20with%20a%20one-line%20note%20on%20why%20they%20didn't%20ship.%20It%20saves%20me%20from%20solving%20the%20same%20problem%20twice." target="_blank" rel="noopener noreferrer" data-sc-post="I keep them with a one-line note on why they didn't ship. It saves me from solving the same problem twice.">Reply on X</a><button type="button" class="sc-btn" data-sc-copy="I keep them with a one-line note on why they didn't ship. It saves me from solving the same problem twice."><span>Copy</span></button></div>
+ </article>
+              </div>
             </div>
-
-            <div class="zg-score-badge" id="previewTopScore">
-              Slot 1 · 9.4/10
-            </div>
+            <div class="sc-sr" id="showcaseStatus" role="status" aria-live="polite"></div>
           </div>
-
-          <div id="previewContent" role="tabpanel" aria-labelledby="tab-drafts">
-            <!-- Rendered and updated interactively by vanilla JS -->
-          </div>
-        </div>
       </div>
     </section>
 
@@ -2151,490 +2293,188 @@ function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, ch => ({
     }
   }
 
-  // 2. Interactive Workspace Preview Data & State
-  const DRAFT_CARDS = [
-    {
-      slot: "Slot 1",
-      activeVariant: "V1",
-      topPick: true,
-      variants: {
-        V1: {
-          score: "9.4/10",
-          text: "Most AI products fail on the landing page, not the model.\n\nIf a visitor needs 40 seconds to decode what your tool actually replaces, no gradient or 3D blob will save conversion.\n\nClarity beats cleverness every single time."
-        },
-        V2: {
-          score: "9.1/10",
-          text: "A 5-second audit I run on every SaaS hero section:\n\n1. Can I tell who it's for?\n2. Is the outcome concrete?\n3. Does the visual show real product UI?\n\nFix those three and signups jump without touching ad spend."
-        },
-        V3: {
-          score: "8.9/10",
-          text: "Stop writing \"Supercharge your workflow with AI\" on your homepage.\n\nTell me the exact 45-minute chore you eliminate before 9 AM."
-        },
-        V4: {
-          score: "9.2/10",
-          text: "Great design taste in 2026 isn't adding more motion.\n\nIt's removing 60% of the clutter so the primary action feels inevitable."
-        }
-      }
-    },
-    {
-      slot: "Slot 2",
-      activeVariant: "V1",
-      topPick: false,
-      variants: {
-        V1: {
-          score: "9.3/10",
-          text: "The best UI components never announce themselves.\n\nYou click once, the state updates in 16ms, and your brain stays completely inside the work.\n\nSpeed is an aesthetic."
-        },
-        V2: {
-          score: "9.0/10",
-          text: "Why Linear-style interfaces feel so calm:\n\n• 1px hairlines instead of heavy drop shadows\n• Monospace numbers for instant scanning\n• Zero decorative badges competing for attention"
-        },
-        V3: {
-          score: "8.8/10",
-          text: "Every great designer has a folder called \"v2_rejected_final\" with cleaner layouts than what actually shipped."
-        },
-        V4: {
-          score: "9.1/10",
-          text: "Before adding a new feature to your dashboard, ask: what can we delete so the core screen breathes again?"
-        }
+  // 2. Interactive product showcase
+  (function initShowcase() {
+    const box = document.getElementById("showcase");
+    if (!box) return;
+    const tabs = Array.from(box.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(box.querySelectorAll('[role="tabpanel"]'));
+    const progress = document.getElementById("showcaseProgress");
+    const status = document.getElementById("showcaseStatus");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const duration = 6000;
+    let active = 0;
+    let elapsed = 0;
+    let last = performance.now();
+    let hovered = false;
+    let transitionTimer = null;
+    let transitionTarget = 0;
+    const copyTimers = new Map();
+
+    function t(text) {
+      return window.ViralTrayI18n ? window.ViralTrayI18n.t(text) : text;
+    }
+    function drawProgress() {
+      progress.style.width = (motion.matches ? 0 : Math.min(100, elapsed / duration * 100)) + "%";
+    }
+    function show(index) {
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== index;
+        panel.classList.remove("sc-leaving", "sc-entering");
+      });
+      active = index;
+      if (!motion.matches) {
+        void panels[index].offsetWidth;
+        panels[index].classList.add("sc-entering");
       }
     }
-  ];
-
-  const UI_BOARD_CARDS = [
-    {
-      id: "dash",
-      title: "Dark SaaS Dashboard",
-      captions: [
-        "1px hairlines + warm amber highlights keep dense metrics readable at a glance.",
-        "Designing for speed: high-contrast KPI cards with zero decorative noise.",
-        "How I structure dark editorial dashboards so primary numbers pop in 0.5s."
-      ],
-      renderMockup: () => `
-        <div class="zg-ui-mockup">
-          <div class="mock-dash-top">
-            <div class="mock-dots"><span></span><span></span><span></span></div>
-            <span style="font-family:var(--font-mono);font-size:9px;color:#4ADE80;">+24.8% MRR</span>
-          </div>
-          <div class="mock-kpis">
-            <div class="mock-kpi"><small>ACTIVE SEATS</small><strong>2,840</strong></div>
-            <div class="mock-kpi"><small>RETENTION</small><strong>96.4%</strong></div>
-          </div>
-          <div class="mock-bars">
-            <i style="height:40%"></i>
-            <i style="height:58%"></i>
-            <i style="height:48%"></i>
-            <i style="height:75%"></i>
-            <i class="hi" style="height:95%"></i>
-            <i style="height:68%"></i>
-          </div>
-        </div>
-      `
-    },
-    {
-      id: "pricing",
-      title: "Mobile Pricing Sheet",
-      captions: [
-        "Mobile pricing shouldn't require horizontal scrolling. Stack tiers with clear contrast.",
-        "A thumb-friendly bottom sheet pricing layout that converts on iOS Safari.",
-        "Highlighting one recommended tier reduces decision fatigue by half."
-      ],
-      renderMockup: () => `
-        <div class="zg-ui-mockup">
-          <div class="mock-sheet">
-            <div class="mock-sheet-pill"></div>
-            <div class="mock-tier active"><span>Early Bird</span><span style="font-family:var(--font-mono);color:#F59E0B;">$15</span></div>
-            <div class="mock-tier"><span>Creator Pro</span><span style="font-family:var(--font-mono);color:#A1A1AA;">$20</span></div>
-            <div class="mock-sheet-cta">Claim $15 Early Bird</div>
-          </div>
-        </div>
-      `
-    },
-    {
-      id: "palette",
-      title: "Color Palette Strip",
-      captions: [
-        "My go-to dark editorial palette: #09090B obsidian base paired with #F59E0B amber.",
-        "Four tokens that carry an entire SaaS design system without muddy grays.",
-        "Save this swatch strip for your next dark-mode interface build."
-      ],
-      renderMockup: () => `
-        <div class="zg-ui-mockup">
-          <div class="mock-swatches">
-            <div class="mock-swatch" style="background:#09090B;color:#A1A1AA;">#09090B</div>
-            <div class="mock-swatch" style="background:#18181B;color:#FAFAFA;">#18181B</div>
-            <div class="mock-swatch" style="background:#F59E0B;color:#09090B;font-weight:700;">#F59E0B</div>
-            <div class="mock-swatch" style="background:#22C55E;color:#09090B;font-weight:700;">#22C55E</div>
-          </div>
-        </div>
-      `
-    }
-  ];
-
-  const INSPIRATION_CARDS = [
-    {
-      handle: "@hridoyreh",
-      quotes: "1,018 quotes",
-      text: "📂 SaaS Roadmap\n┣ 📂 Idea & Discovery\n┣ 📂 Landing Page Validation\n┗ 📂 Distribution Engine",
-      why: "ASCII folder checklists trigger reflexive bookmarks and quote-tweet additions from builders."
-    },
-    {
-      handle: "@elvin_not_11",
-      quotes: "642 quotes",
-      text: "It's wild that you can traverse 20 years of UI design history in 3 clicks inside legacy settings screens.",
-      why: "Deadpan 1-sentence UI observation invites designers to quote with their own screenshots."
-    },
-    {
-      handle: "@amananimates",
-      quotes: "419 quotes",
-      text: "AI made shipping UI 10x faster, which accidentally made real visual taste 10x more valuable.",
-      why: "Validates craft-focused builders and sparks high-signal debate in the quote-tweets."
-    }
-  ];
-
-  let activePreviewTab = "drafts";
-  let focusedCardIdx = 0;
-  let openCaptionCardId = null;
-  const previewContent = document.getElementById("previewContent");
-  const previewTopScore = document.getElementById("previewTopScore");
-
-  // Restore saved variant & Top Pick selections ("viraltray-preview-state")
-  function loadPreviewState() {
-    try {
-      const raw = localStorage.getItem("viraltray-preview-state");
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      if (Array.isArray(saved)) {
-        saved.forEach((item, idx) => {
-          if (DRAFT_CARDS[idx] && item) {
-            if (item.activeVariant && DRAFT_CARDS[idx].variants[item.activeVariant]) {
-              DRAFT_CARDS[idx].activeVariant = item.activeVariant;
-            }
-            if (typeof item.topPick === "boolean") {
-              DRAFT_CARDS[idx].topPick = item.topPick;
-            }
-          }
-        });
+    function select(index) {
+      const changed = index !== transitionTarget;
+      elapsed = 0;
+      last = performance.now();
+      drawProgress();
+      tabs.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+      });
+      if (transitionTimer !== null) {
+        clearTimeout(transitionTimer);
+        transitionTimer = null;
       }
-    } catch (e) {}
-  }
-
-  function savePreviewState() {
-    try {
-      const payload = DRAFT_CARDS.map(c => ({
-        activeVariant: c.activeVariant,
-        topPick: c.topPick
-      }));
-      localStorage.setItem("viraltray-preview-state", JSON.stringify(payload));
-    } catch (e) {}
-  }
-
-  loadPreviewState();
-
-  function renderPreview() {
-    previewContent.setAttribute("aria-labelledby", "tab-" + activePreviewTab);
-
-    if (activePreviewTab === "drafts") {
-      const activeCard = DRAFT_CARDS[focusedCardIdx] || DRAFT_CARDS[0];
-      const leadScore = activeCard.variants[activeCard.activeVariant].score;
-      previewTopScore.textContent = activeCard.slot + " · " + leadScore;
-
-      previewContent.innerHTML = `
-        <div class="zg-drafts-grid">
-          ${DRAFT_CARDS.map((card, idx) => {
-            const current = card.variants[card.activeVariant];
-            const xIntentUrl = "https://x.com/intent/post?text=" + encodeURIComponent(current.text);
-            return `
-              <article class="zg-draft-card ${card.topPick ? "is-top-pick" : ""}" data-card-idx="${idx}">
-                <div>
-                  <div class="zg-draft-head">
-                    <div class="zg-draft-meta-left">
-                      <span class="zg-slot-pill">${card.slot}</span>
-                      <div class="zg-variant-pills" role="group" aria-label="Variants for ${card.slot}">
-                        ${["V1", "V2", "V3", "V4"].map(v => `
-                          <button type="button" class="zg-vpill ${card.activeVariant === v ? "active" : ""}" data-variant="${v}" data-card="${idx}" aria-pressed="${card.activeVariant === v}">
-                            ${v}
-                          </button>
-                        `).join("")}
-                      </div>
-                    </div>
-                    <span class="zg-card-score">${current.score}</span>
-                  </div>
-                  <p class="zg-draft-copy" style="margin-top:14px;">${escapeHtml(current.text)}</p>
-                </div>
-
-                <div class="zg-draft-foot">
-                  <button type="button" class="zg-pick-btn" aria-pressed="${card.topPick}" data-pick="${idx}">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="${card.topPick ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                    </svg>
-                    <span>Top Pick</span>
-                  </button>
-
-                  <div class="zg-draft-actions">
-                    <a href="${xIntentUrl}" target="_blank" rel="noopener noreferrer" class="zg-post-x-btn">
-                      <span>Post on X</span>
-                    </a>
-                    <button type="button" class="zg-copy-btn" data-copy="${idx}">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="9" y="9" width="13" height="13" rx="2"/>
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                      </svg>
-                      <span>Copy</span>
-                    </button>
-                  </div>
-                </div>
-              </article>
-            `;
-          }).join("")}
-        </div>
-      `;
-
-      // Bind V1-V4 pills
-      previewContent.querySelectorAll("[data-variant]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const cIdx = Number(btn.getAttribute("data-card"));
-          const vKey = btn.getAttribute("data-variant");
-          focusedCardIdx = cIdx;
-          DRAFT_CARDS[cIdx].activeVariant = vKey;
-          savePreviewState();
-          renderPreview();
-        });
-      });
-
-      // Bind Top Pick star toggle
-      previewContent.querySelectorAll("[data-pick]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const cIdx = Number(btn.getAttribute("data-pick"));
-          focusedCardIdx = cIdx;
-          DRAFT_CARDS[cIdx].topPick = !DRAFT_CARDS[cIdx].topPick;
-          savePreviewState();
-          renderPreview();
-        });
-      });
-
-      // Bind Copy button ("Copied ✓" for 1.5s)
-      previewContent.querySelectorAll("[data-copy]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const cIdx = Number(btn.getAttribute("data-copy"));
-          focusedCardIdx = cIdx;
-          const card = DRAFT_CARDS[cIdx];
-          const text = card.variants[card.activeVariant].text;
-          copyToClipboard(text, () => {
-            btn.classList.add("copied");
-            btn.innerHTML = `<span>Copied ✓</span>`;
-            setTimeout(() => {
-              if (document.body.contains(btn)) {
-                btn.classList.remove("copied");
-                btn.innerHTML = `
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="9" y="9" width="13" height="13" rx="2"/>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                  </svg>
-                  <span>Copy</span>
-                `;
-              }
-            }, 1500);
-          });
-        });
-      });
-
-    } else if (activePreviewTab === "uiboard") {
-      previewTopScore.textContent = "Score 9.4/10";
-      previewContent.innerHTML = `
-        <div class="zg-uiboard-grid">
-          ${UI_BOARD_CARDS.map(item => `
-            <article class="zg-ui-card">
-              ${item.renderMockup()}
-              <h3 class="zg-ui-title">${escapeHtml(item.title)}</h3>
-              <div class="zg-ui-pills">
-                <button type="button" class="zg-ui-pill-btn" data-dl-png="${item.id}">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-                  </svg>
-                  <span>Download PNG</span>
-                </button>
-                <button type="button" class="zg-ui-pill-btn" data-toggle-cap="${item.id}">
-                  <span>3 short captions</span>
-                </button>
-              </div>
-              ${openCaptionCardId === item.id ? `
-                <div class="zg-ui-captions-drawer">
-                  ${item.captions.map((cap, ci) => `
-                    <div class="zg-ui-cap-item">
-                      <span>${escapeHtml(cap)}</span>
-                      <button type="button" class="zg-vpill" data-copy-cap="${item.id}:${ci}">Copy</button>
-                    </div>
-                  `).join("")}
-                </div>
-              ` : ""}
-            </article>
-          `).join("")}
-        </div>
-      `;
-
-      previewContent.querySelectorAll("[data-toggle-cap]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-toggle-cap");
-          openCaptionCardId = openCaptionCardId === id ? null : id;
-          renderPreview();
-        });
-      });
-
-      previewContent.querySelectorAll("[data-copy-cap]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const [id, idxStr] = btn.getAttribute("data-copy-cap").split(":");
-          const found = UI_BOARD_CARDS.find(x => x.id === id);
-          if (!found) return;
-          copyToClipboard(found.captions[Number(idxStr)], () => {
-            btn.textContent = "Copied ✓";
-            setTimeout(() => { btn.textContent = "Copy"; }, 1500);
-          });
-        });
-      });
-
-      previewContent.querySelectorAll("[data-dl-png]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-dl-png");
-          const found = UI_BOARD_CARDS.find(x => x.id === id);
-          if (!found) return;
-          exportMiniCardPng(found.title, id);
-          const span = btn.querySelector("span");
-          if (span) {
-            span.textContent = "Saved PNG ✓";
-            setTimeout(() => { span.textContent = "Download PNG"; }, 1500);
-          }
-        });
-      });
-
-    } else {
-      previewTopScore.textContent = "Radar · Top 3";
-      previewContent.innerHTML = `
-        <div class="zg-insp-grid">
-          ${INSPIRATION_CARDS.map((item, i) => `
-            <article class="zg-insp-card">
-              <div>
-                <div class="zg-insp-top">
-                  <span class="zg-insp-handle">${escapeHtml(item.handle)}</span>
-                  <span class="zg-quote-badge">${escapeHtml(item.quotes)}</span>
-                </div>
-                <p class="zg-insp-text" style="margin-top:12px;white-space:pre-line;">${escapeHtml(item.text)}</p>
-              </div>
-              <div>
-                <div class="zg-insp-why">
-                  <strong>Why it worked:</strong> ${escapeHtml(item.why)}
-                </div>
-                <div class="zg-insp-foot">
-                  <button type="button" class="zg-ui-pill-btn" data-copy-insp="${i}">
-                    <span>Copy example</span>
-                  </button>
-                </div>
-              </div>
-            </article>
-          `).join("")}
-        </div>
-      `;
-
-      previewContent.querySelectorAll("[data-copy-insp]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.getAttribute("data-copy-insp"));
-          const item = INSPIRATION_CARDS[idx];
-          if (!item) return;
-          copyToClipboard(item.text, () => {
-            const span = btn.querySelector("span");
-            if (span) {
-              span.textContent = "Copied ✓";
-              setTimeout(() => { span.textContent = "Copy example"; }, 1500);
-            }
-          });
-        });
-      });
-    }
-  }
-
-  function exportMiniCardPng(title, slug) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1200;
-    canvas.height = 675;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.fillStyle = "#09090B";
-    ctx.fillRect(0, 0, 1200, 675);
-    ctx.strokeStyle = "#27272A";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(36, 36, 1128, 603);
-    ctx.fillStyle = "#F59E0B";
-    ctx.fillRect(72, 76, 32, 32);
-    ctx.fillStyle = "#FAFAFA";
-    ctx.font = "600 24px Inter, sans-serif";
-    ctx.fillText("ViralTray UI Board", 118, 100);
-    ctx.font = "700 44px Inter, sans-serif";
-    ctx.fillText(title, 72, 185);
-    ctx.fillStyle = "#A1A1AA";
-    ctx.font = "400 21px Inter, sans-serif";
-    ctx.fillText("Exported from ViralTray · X-safe 16:9 showcase frame", 72, 224);
-
-    if (slug === "dash") {
-      const heights = [110, 155, 130, 205, 265, 185];
-      heights.forEach((hVal, i) => {
-        ctx.fillStyle = i === 4 ? "#F59E0B" : "#27272A";
-        ctx.fillRect(72 + i * 175, 575 - hVal, 135, hVal);
-      });
-    } else if (slug === "pricing") {
-      ctx.fillStyle = "#18181B";
-      ctx.strokeStyle = "#F59E0B";
-      ctx.lineWidth = 3;
-      ctx.fillRect(72, 275, 490, 285);
-      ctx.strokeRect(72, 275, 490, 285);
-      ctx.fillStyle = "#F59E0B";
-      ctx.font = "700 32px Inter, sans-serif";
-      ctx.fillText("Early Bird · $15/mo", 104, 340);
-      ctx.fillStyle = "#18181B";
-      ctx.strokeStyle = "#27272A";
-      ctx.fillRect(598, 275, 490, 285);
-      ctx.strokeRect(598, 275, 490, 285);
-      ctx.fillStyle = "#FAFAFA";
-      ctx.fillText("Creator Pro · $20/mo", 630, 340);
-    } else {
-      const swatches = ["#09090B", "#18181B", "#F59E0B", "#22C55E"];
-      swatches.forEach((hex, i) => {
-        ctx.fillStyle = hex;
-        ctx.fillRect(72 + i * 268, 275, 244, 290);
-        ctx.strokeStyle = "#27272A";
-        ctx.strokeRect(72 + i * 268, 275, 244, 290);
-        ctx.fillStyle = i >= 2 ? "#09090B" : "#FAFAFA";
-        ctx.font = "600 22px monospace";
-        ctx.fillText(hex, 96 + i * 268, 535);
-      });
+      transitionTarget = index;
+      if (index === active) {
+        panels[active].classList.remove("sc-leaving");
+        return;
+      }
+      if (!changed && motion.matches) {
+        show(index);
+        return;
+      }
+      if (motion.matches) {
+        show(index);
+      } else {
+        panels[active].classList.add("sc-leaving");
+        transitionTimer = setTimeout(() => {
+          transitionTimer = null;
+          show(transitionTarget);
+        }, 180);
+      }
     }
 
-    const link = document.createElement("a");
-    link.download = "viraltray-" + slug + ".png";
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-  }
-
-  const previewTabs = Array.from(document.querySelectorAll(".zg-ptab"));
-  previewTabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => {
-      activePreviewTab = tab.getAttribute("data-tab");
-      previewTabs.forEach(t => {
-        t.setAttribute("aria-selected", String(t === tab));
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => select(index));
+      tab.addEventListener("keydown", e => {
+        let next = -1;
+        if (e.key === "ArrowRight") next = (index + 1) % tabs.length;
+        else if (e.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = tabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        tabs[next].focus();
+        select(next);
       });
-      renderPreview();
     });
 
-    tab.addEventListener("keydown", e => {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      e.preventDefault();
-      const dir = e.key === "ArrowRight" ? 1 : -1;
-      const nextTab = previewTabs[(index + dir + previewTabs.length) % previewTabs.length];
-      nextTab.focus();
-      nextTab.click();
-    });
-  });
+    box.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hovered = true; });
+    box.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hovered = false; });
+    box.addEventListener("pointermove", e => { if (e.pointerType === "mouse") hovered = true; });
 
-  renderPreview();
+    // Pointer selections restart rotation; keyboard focus keeps the current tab in place.
+    let keyboardFocus = false;
+    box.addEventListener("pointerdown", () => { keyboardFocus = false; });
+    box.addEventListener("keydown", () => { keyboardFocus = true; });
+    box.addEventListener("focusin", e => {
+      if (e.target.matches && e.target.matches(":focus-visible") && !box.matches(":hover")) keyboardFocus = true;
+      else if (e.target.matches && e.target.matches(":focus-visible")) keyboardFocus = keyboardFocus || !pointerInside;
+    });
+    let pointerInside = false;
+    box.addEventListener("pointerdown", () => { pointerInside = true; }, true);
+    document.addEventListener("keydown", () => { pointerInside = false; }, true);
+
+    setInterval(() => {
+      const now = performance.now();
+      const delta = now - last;
+      last = now;
+      const focused = box.contains(document.activeElement);
+      const paused = hovered || (focused && keyboardFocus) || document.hidden;
+      if (motion.matches) {
+        elapsed = 0;
+      } else if (!paused) {
+        elapsed += Math.min(delta, 250);
+        if (elapsed >= duration) select((transitionTarget + 1) % tabs.length);
+      }
+      drawProgress();
+    }, 50);
+
+    function motionChanged() {
+      elapsed = 0;
+      drawProgress();
+      if (motion.matches && transitionTimer !== null) {
+        clearTimeout(transitionTimer);
+        transitionTimer = null;
+        show(transitionTarget);
+      }
+    }
+    if (motion.addEventListener) motion.addEventListener("change", motionChanged);
+    else if (motion.addListener) motion.addListener(motionChanged);
+
+    box.querySelectorAll("[data-sc-pick]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const selected = btn.getAttribute("data-sc-pick");
+        box.querySelectorAll("[data-sc-pick]").forEach(other => {
+          const on = other.getAttribute("data-sc-pick") === selected;
+          other.setAttribute("aria-pressed", String(on));
+          other.closest(".sc-card").classList.toggle("is-selected", on);
+        });
+      });
+    });
+
+    box.querySelectorAll("[data-sc-copy]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        copyToClipboard(t(btn.getAttribute("data-sc-copy")), () => {
+          const label = btn.querySelector("span");
+          label.textContent = t("Copied ✓");
+          status.textContent = t("Copied ✓");
+          clearTimeout(copyTimers.get(btn));
+          copyTimers.set(btn, setTimeout(() => { label.textContent = t("Copy"); }, 1500));
+        });
+      });
+    });
+
+    box.querySelectorAll("[data-sc-post]").forEach(link => {
+      link.addEventListener("click", () => {
+        link.href = "https://x.com/intent/post?text=" + encodeURIComponent(t(link.getAttribute("data-sc-post")));
+      });
+    });
+
+    const saveKey = "viraltray-showcase-saved";
+    let saved = [];
+    try {
+      const value = JSON.parse(localStorage.getItem(saveKey) || "[]");
+      if (Array.isArray(value)) saved = value;
+    } catch (e) {}
+    function renderSaved() {
+      box.querySelectorAll("[data-sc-save]").forEach(btn => {
+        const on = saved.includes(btn.getAttribute("data-sc-save"));
+        btn.setAttribute("aria-pressed", String(on));
+        btn.querySelector("span").textContent = t(on ? "Saved" : "Save");
+      });
+    }
+    box.querySelectorAll("[data-sc-save]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-sc-save");
+        saved = saved.includes(id) ? saved.filter(x => x !== id) : saved.concat(id);
+        try { localStorage.setItem(saveKey, JSON.stringify(saved)); } catch (e) {}
+        renderSaved();
+      });
+    });
+    renderSaved();
+    document.addEventListener("DOMContentLoaded", renderSaved);
+    document.addEventListener("click", e => {
+      if (e.target.closest && e.target.closest("[data-vt-lang]")) setTimeout(renderSaved, 0);
+    });
+  })();
 
   // 3. FAQ Accordion
   document.querySelectorAll("#faqAccordion .zg-faq-trigger").forEach(trigger => {
