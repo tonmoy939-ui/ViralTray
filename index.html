@@ -4,7 +4,14 @@
   <script src="auth-gate.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ViralTray — Wake up to ready-to-post drafts, every morning.</title>
+<title>ViralTray | Daily AI Content Ideas for X Creators</title>
+<meta name="description" content="Get daily X post drafts, UI design ideas, and reply suggestions shaped around your niche, tone, and taste. Create more consistently with ViralTray.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ViralTray | Daily AI Content Ideas for X Creators">
+<meta property="og:description" content="Get daily X post drafts, UI design ideas, and reply suggestions shaped around your niche, tone, and taste. Create more consistently with ViralTray.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ViralTray | Daily AI Content Ideas for X Creators">
+<meta name="twitter:description" content="Get daily X post drafts, UI design ideas, and reply suggestions shaped around your niche, tone, and taste. Create more consistently with ViralTray.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F59E0B'/%3E%3Crect x='5.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='5.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1556,6 +1563,24 @@ a {
 .zg-waitlist-msg.ok { color: var(--success-text); }
 .zg-waitlist-msg.err { color: #EF4444; }
 @media (max-width: 520px) { .zg-waitlist-row { flex-direction: column; } }
+.zg-problem-card{display:flex;align-items:flex-start;gap:12px}
+.zg-problem-card p{margin:0;color:var(--text);line-height:1.6}
+.zg-problem-card svg{flex:none;margin-top:4px}
+.zg-step-number{font-family:var(--font-mono);font-weight:600;color:var(--accent)}
+.zg-taste-card{display:flex;align-items:center}
+.zg-taste-card p{margin:0;color:var(--text-secondary);font-size:18px;line-height:1.7}
+.zg-price-description{margin:12px 0 0;font-size:14px;line-height:1.55;color:var(--text-secondary,#A1A1AA)}
+.zg-guarantee{color:var(--text);font-weight:500}
+#how-it-works{scroll-margin-top:80px}
+@media(min-width:1024px){.zg-audience-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:540px) and (max-width:767px){
+ #features .zg-features-grid > :last-child,
+ #how-it-works .zg-features-grid > :last-child,
+ #problem .zg-features-grid > :last-child{grid-column:1/-1}
+}
+@media(max-width:539px){
+ .zg-features-grid.zg-features-grid{grid-template-columns:1fr}
+}
 </style>
 <style>
 .vt-pricing{grid-template-columns:minmax(0,1fr);gap:16px}
@@ -1641,28 +1666,28 @@ a {
       <div class="zg-container">
         <div class="zg-hero-pill">
           <span class="zg-hero-pill-dot" aria-hidden="true"></span>
-          <span>Built for X, LinkedIn, Threads &amp; Instagram</span>
+          <span>Built for X</span>
         </div>
 
         <h1 class="zg-h1 zg-hero-title">
-          Wake up to ready-to-post drafts, every morning.
+          Never Run Out of Things to Post
         </h1>
 
         <p class="zg-hero-sub">
-          ViralTray studies what is actually going viral in your niche, writes 4 scored variants for every post, and organizes your UI showcases and inspirations in one calm workspace.
+          Start every morning with fresh ideas shaped around your niche and personal taste.
         </p>
 
         <div class="zg-hero-actions">
           <a href="login.html" class="zg-btn-amber">
-            Get started
+            Get Started
           </a>
-          <a href="#workspace" class="zg-btn-secondary">
-            See live workspace
+          <a href="#how-it-works" class="zg-btn-secondary">
+            See How It Works
           </a>
         </div>
 
         <p class="zg-hero-trust">
-          No auto-posting bots. No account ban risk. You review, pick, and post.
+          Your voice. Your ideas. Your call.
         </p>
       </div>
     </section>
@@ -1704,140 +1729,123 @@ a {
       </div>
     </section>
 
-    <!-- ==================== 4. PROBLEM -> SOLUTION COMPARISON ==================== -->
-    <section class="zg-section">
+    <!-- ==================== 4. PROBLEM ==================== -->
+    <section class="zg-section" id="problem">
       <div class="zg-container">
         <div class="zg-sec-header">
-          <h2 class="zg-h2">Replace morning friction with a calm daily ritual.</h2>
-          <p class="zg-sec-sub">Stop wasting your best creative energy deciding what to write before you even start building.</p>
+          <h2 class="zg-h2">Staying Active on X Is Hard</h2>
         </div>
+        <div class="zg-features-grid ">
+            <article class="zg-compare-card zg-problem-card">
+              <svg class="zg-icon-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              <p>You want to post daily, but coming up with ideas takes time.</p>
+            </article>
+            <article class="zg-compare-card zg-problem-card">
+              <svg class="zg-icon-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              <p>You spend more time thinking about posts than actually writing them.</p>
+            </article>
+            <article class="zg-compare-card zg-problem-card">
+              <svg class="zg-icon-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              <p>You see great content on X but struggle to find your own angle.</p>
+            </article>
+        </div>
+      </div>
+    </section>
 
+    <section class="zg-section" id="how-it-works">
+      <div class="zg-container">
+        <div class="zg-sec-header">
+          <h2 class="zg-h2">A Better Way to Create Every Day</h2>
+        </div>
+        <div class="zg-features-grid ">
+            <article class="zg-feat-card zg-copy-card">
+              <div class="zg-feat-icon zg-step-number" aria-hidden="true">1</div>
+              <h3 class="zg-feat-title">Set Your Taste</h3>
+              <p class="zg-feat-desc">Tell ViralTray your niche, favourite creators, and the tone you want.</p>
+            </article>
+            <article class="zg-feat-card zg-copy-card">
+              <div class="zg-feat-icon zg-step-number" aria-hidden="true">2</div>
+              <h3 class="zg-feat-title">Get Your Tray</h3>
+              <p class="zg-feat-desc">Receive 10 post drafts, 10 UI ideas, and 15 replies every morning.</p>
+            </article>
+            <article class="zg-feat-card zg-copy-card">
+              <div class="zg-feat-icon zg-step-number" aria-hidden="true">3</div>
+              <h3 class="zg-feat-title">Make It Yours</h3>
+              <p class="zg-feat-desc">Like, edit, copy, post, or skip drafts. Your next tray learns from your choices.</p>
+            </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="zg-section" id="features">
+      <div class="zg-container">
+        <div class="zg-sec-header">
+          <h2 class="zg-h2">Everything You Need to Stay Active</h2>
+        </div>
+        <div class="zg-features-grid ">
+            <article class="zg-feat-card zg-copy-card">
+              <div class="zg-feat-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg></div>
+              <h3 class="zg-feat-title">Post Drafts</h3>
+              <p class="zg-feat-desc">Get 10 ready-to-use post ideas inspired by what already works for small and growing accounts on X.</p>
+            </article>
+            <article class="zg-feat-card zg-copy-card">
+              <div class="zg-feat-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg></div>
+              <h3 class="zg-feat-title">UI Design Ideas</h3>
+              <p class="zg-feat-desc">Explore 10 visual design ideas on a canvas. Find inspiration for your next design or project.</p>
+            </article>
+            <article class="zg-feat-card zg-copy-card">
+              <div class="zg-feat-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+              <h3 class="zg-feat-title">Reply Drafts</h3>
+              <p class="zg-feat-desc">Get 15 reply ideas to join conversations, share your thoughts, and stay active in your niche.</p>
+            </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="zg-section" id="learns-your-taste">
+      <div class="zg-container">
+        <div class="zg-sec-header">
+          <h2 class="zg-h2">The More You Use It, The Better</h2>
+        </div>
         <div class="zg-compare-grid">
-          <article class="zg-compare-card">
-            <h3 class="zg-compare-title">The old way</h3>
-            <ul class="zg-compare-list">
-              <li>
-                <svg class="zg-icon-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                <span>Staring at a blank composer for 45 minutes</span>
-              </li>
-              <li>
-                <svg class="zg-icon-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                <span>Generic AI prompts that sound robotic</span>
-              </li>
-              <li>
-                <svg class="zg-icon-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                <span>Bookmarks scattered across 4 apps</span>
-              </li>
-              <li>
-                <svg class="zg-icon-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                <span>Risky auto-posters that get accounts locked</span>
-              </li>
-            </ul>
+          <article class="zg-compare-card zg-taste-card">
+            <p>ViralTray pays attention to what you like and skip. Every choice helps it understand your taste, so future trays feel closer to your voice and interests.</p>
           </article>
-
           <article class="zg-compare-card zimgrid-way">
-            <h3 class="zg-compare-title">
-              <span>The ViralTray way</span>
-              <span class="zg-popular-badge">10 min / day</span>
-            </h3>
+            <h3 class="zg-compare-title">Feedback that shapes your tray:</h3>
             <ul class="zg-compare-list">
-              <li>
-                <svg class="zg-icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                <span>10 fresh niche drafts waiting before breakfast</span>
-              </li>
-              <li>
-                <svg class="zg-icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                <span>4 scored variants (V1–V4) modeled on real viral quotes</span>
-              </li>
-              <li>
-                <svg class="zg-icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                <span>Post Drafts, UI Board &amp; Inspirations in one clean tab</span>
-              </li>
-              <li>
-                <svg class="zg-icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                <span>100% safe: one-click copy or open in X yourself</span>
-              </li>
+              <li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Like drafts that feel right.</span></li>
+              <li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Skip ideas that don't fit.</span></li>
+              <li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Mark drafts you've posted.</span></li>
+              <li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Edit or copy what you want.</span></li>
             </ul>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 5. FEATURE GRID ==================== -->
-    <section class="zg-section" id="features">
+    <section class="zg-section" id="who-its-for">
       <div class="zg-container">
         <div class="zg-sec-header">
-          <h2 class="zg-h2">Built for creators who value signal and craft.</h2>
-          <p class="zg-sec-sub">Every module is engineered to turn live niche momentum into high-taste posts and visuals.</p>
+          <h2 class="zg-h2">Made for People Building on X</h2>
         </div>
-
-        <div class="zg-features-grid">
-          <article class="zg-feat-card">
-            <div class="zg-feat-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"/>
-                <circle cx="12" cy="12" r="4"/>
-                <path d="M12 3v3M21 12h-3"/>
-              </svg>
-            </div>
-            <h3 class="zg-feat-title">Most-Quoted Radar</h3>
-            <p class="zg-feat-desc">Tracks the highest-quoted recent posts in your niche and studies the top 15 quotes' tone.</p>
-          </article>
-
-          <article class="zg-feat-card">
-            <div class="zg-feat-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3l2.6 5.3L20.5 9l-4.2 4.1 1 5.8L12 16.2l-5.3 2.7 1-5.8L3.5 9l5.9-.7L12 3z"/>
-              </svg>
-            </div>
-            <h3 class="zg-feat-title">V1–V4 Scored Variants</h3>
-            <p class="zg-feat-desc">Every slot comes with 4 distinct angles scored out of 10 so you pick winners in seconds.</p>
-          </article>
-
-          <article class="zg-feat-card">
-            <div class="zg-feat-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="18" height="18" rx="3"/>
-                <path d="M3 9h18M9 21V9"/>
-              </svg>
-            </div>
-            <h3 class="zg-feat-title">UI Showcase Board</h3>
-            <p class="zg-feat-desc">Organize carousels, zoom-check layouts, copy 3 short captions, and download all slides as a ZIP.</p>
-          </article>
-
-          <article class="zg-feat-card">
-            <div class="zg-feat-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="4" width="8" height="7" rx="1.5"/>
-                <rect x="14" y="4" width="8" height="7" rx="1.5"/>
-                <rect x="8" y="13" width="8" height="7" rx="1.5"/>
-              </svg>
-            </div>
-            <h3 class="zg-feat-title">Multi-Profile &amp; Multi-Platform</h3>
-            <p class="zg-feat-desc">Switch cleanly between X, LinkedIn, Threads, and Instagram profiles from one drawer.</p>
-          </article>
-
-          <article class="zg-feat-card">
-            <div class="zg-feat-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="17" rx="2.5"/>
-                <path d="M8 2v4M16 2v4M3 10h18"/>
-              </svg>
-            </div>
-            <h3 class="zg-feat-title">Permanent Daily Archive</h3>
-            <p class="zg-feat-desc">Jump between Today, past dates, or All without losing a single draft or top pick.</p>
-          </article>
-
-          <article class="zg-feat-card">
-            <div class="zg-feat-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                <path d="M9 12l2 2 4-4"/>
-              </svg>
-            </div>
-            <h3 class="zg-feat-title">Zero Ban Risk</h3>
-            <p class="zg-feat-desc">Built for manual review and posting. No shady browser automation or stolen session cookies.</p>
-          </article>
+        <div class="zg-features-grid zg-audience-grid">
+            <article class="zg-feat-card zg-copy-card">
+              <h3 class="zg-feat-title">Small Creators</h3>
+              <p class="zg-feat-desc">Build a posting habit without spending hours thinking of ideas.</p>
+            </article>
+            <article class="zg-feat-card zg-copy-card">
+              <h3 class="zg-feat-title">Designers</h3>
+              <p class="zg-feat-desc">Find fresh UI inspiration and share your design thoughts.</p>
+            </article>
+            <article class="zg-feat-card zg-copy-card">
+              <h3 class="zg-feat-title">Marketers</h3>
+              <p class="zg-feat-desc">Keep your content ideas flowing and join more conversations.</p>
+            </article>
+            <article class="zg-feat-card zg-copy-card">
+              <h3 class="zg-feat-title">Founders</h3>
+              <p class="zg-feat-desc">Share what you're building and stay present in your niche.</p>
+            </article>
         </div>
       </div>
     </section>
@@ -1846,32 +1854,48 @@ a {
     <section class="zg-section" id="pricing">
       <div class="zg-container">
         <div class="zg-sec-header">
-          <h2 class="zg-h2">Simple, transparent pricing.</h2>
-          <p class="zg-sec-sub">Lock in our Early Bird rate forever or scale across multiple creator brands.</p>
+          <h2 class="zg-h2">Pick Your Daily Tray</h2>
+          <p class="zg-sec-sub">Start with one profile or manage up to three. Cancel anytime.</p>
         </div>
         <div class="zg-pricing-grid vt-pricing">
           <article class="zg-price-card early-bird">
             <div>
               <div class="zg-price-top"><span class="zg-badge-early">EARLY BIRD</span></div>
               <h3 class="zg-price-name">Early Bird</h3>
-              <div class="zg-price-amount">$15<span class="zg-price-period">/mo</span></div>
-              <ul class="zg-price-bullets"><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>1 profile</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Daily tray: 10 posts + 10 UI ideas + 15 reply angles</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Price locked forever</span></li></ul>
+              <div class="zg-price-amount">$15<span class="zg-price-period">/ month</span></div>
+              <p class="zg-price-description">Your personal content tray, at a locked price.</p>
+              <ul class="zg-price-bullets"><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>1 X profile</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>10 daily post drafts</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>10 daily UI ideas</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>15 daily reply drafts</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Price locked forever</span></li></ul>
             </div>
-            <a href="#waitlist" class="zg-price-btn early-bird" data-pricing-waitlist>Join the waitlist</a>
+            <a href="login.html?plan=early-bird" class="zg-price-btn early-bird">Get Early Bird</a>
           </article>
-          <article class="zg-price-card">
+          <article class="zg-price-card ">
             <div>
               <div class="zg-price-top"><span class="zg-badge-standard">CREATOR PRO</span></div>
               <h3 class="zg-price-name">Creator Pro</h3>
-              <div class="zg-price-amount">$20<span class="zg-price-period">/mo</span></div>
-              <ul class="zg-price-bullets"><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Up to 3 profiles</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Everything in Early Bird</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Priority support</span></li></ul>
+              <div class="zg-price-amount">$20<span class="zg-price-period">/ month</span></div>
+              <p class="zg-price-description">More profiles and priority refresh.</p>
+              <ul class="zg-price-bullets"><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Up to 3 profiles</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>10 daily post drafts</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>10 daily UI ideas</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>15 daily reply drafts</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Priority refresh</span></li></ul>
             </div>
-            <a href="#waitlist" class="zg-price-btn standard" data-pricing-waitlist>Join the waitlist</a>
+            <a href="login.html?plan=pro" class="zg-price-btn standard">Get Creator Pro</a>
           </article>
         </div>
-        <p class="vt-pricing-note">Payments open at launch.</p>
+        <p class="vt-pricing-note zg-guarantee">Try it for 7 days. Get your first payment back if you're not happy.</p>
+        <p class="vt-pricing-note" style="margin-top:8px">Payments open at launch.</p>
       </div>
     </section>
+
+    <!-- Testimonials are disabled until real customer quotes are available.
+    <section class="zg-section" id="testimonials" data-feature="testimonials">
+      <div class="zg-container">
+        <div class="zg-sec-header"><h2 class="zg-h2">What Creators Are Saying</h2></div>
+        <div class="zg-features-grid">
+          <blockquote class="zg-feat-card"><p>[PLACEHOLDER]</p><footer>[PLACEHOLDER] [PLACEHOLDER]</footer></blockquote>
+          <blockquote class="zg-feat-card"><p>[PLACEHOLDER]</p><footer>[PLACEHOLDER] [PLACEHOLDER]</footer></blockquote>
+          <blockquote class="zg-feat-card"><p>[PLACEHOLDER]</p><footer>[PLACEHOLDER] [PLACEHOLDER]</footer></blockquote>
+        </div>
+      </div>
+    </section>
+    -->
 
     <!-- ==================== 7. FAQ ACCORDION ==================== -->
     <section class="zg-section" id="faq">
@@ -1884,51 +1908,71 @@ a {
         <div class="zg-faq-wrap" id="faqAccordion">
           <div class="zg-faq-item open">
             <button type="button" class="zg-faq-trigger" id="faq-q-1" aria-expanded="true" aria-controls="faq-a-1">
-              <span>Does ViralTray auto-post to my X account?</span>
+              <span>Does ViralTray post for me?</span>
               <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="zg-faq-panel" id="faq-a-1" role="region" aria-labelledby="faq-q-1">
-              No, ViralTray never asks for your password, session cookies, or automated posting permissions. You review your daily drafts in a calm workspace, copy your favorite variant in one click, and publish it directly yourself.
+              No. ViralTray gives you ready-to-use drafts. You choose what to copy, edit, and post on X yourself.
             </div>
           </div>
 
           <div class="zg-faq-item">
             <button type="button" class="zg-faq-trigger" id="faq-q-2" aria-expanded="false" aria-controls="faq-a-2">
-              <span>Can I use it for LinkedIn and Threads too?</span>
+              <span>Which niches does ViralTray support?</span>
               <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="zg-faq-panel" id="faq-a-2" role="region" aria-labelledby="faq-q-2">
-              Yes, ViralTray formats drafts and carousel captions specifically for X, LinkedIn, Threads, and Instagram. On Creator Pro ($20/month), you can manage up to 3 connected creator profiles or brands from a single drawer.
+              You choose your niche during onboarding. ViralTray uses it, along with your favourite creators and preferred tone, to shape your content.
             </div>
           </div>
 
           <div class="zg-faq-item">
             <button type="button" class="zg-faq-trigger" id="faq-q-3" aria-expanded="false" aria-controls="faq-a-3">
-              <span>How are the V1–V4 variants written?</span>
+              <span>How does the AI learn my taste?</span>
               <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="zg-faq-panel" id="faq-a-3" role="region" aria-labelledby="faq-q-3">
-              Our Most-Quoted Radar analyzes outlier viral posts and studies the top 15 quote-tweets to see what phrasing actually resonates. Each slot then generates four distinct structural angles—such as a sharp observation, tactical breakdown, or contrarian contrast—scored out of 10.
+              Tap Like, Not for me, Posted, Copied, or Edit on drafts. ViralTray uses your feedback to shape future trays.
             </div>
           </div>
 
           <div class="zg-faq-item">
             <button type="button" class="zg-faq-trigger" id="faq-q-4" aria-expanded="false" aria-controls="faq-a-4">
-              <span>What happens to yesterday's drafts?</span>
+              <span>Can I cancel my subscription anytime?</span>
               <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="zg-faq-panel" id="faq-a-4" role="region" aria-labelledby="faq-q-4">
-              Every daily board is saved automatically in your permanent daily archive so nothing ever disappears. You can jump between Today, specific past dates, or view all your starred Top Picks in one place.
+              Yes. You can cancel anytime. You don't have to stay subscribed if ViralTray is no longer right for you.
             </div>
           </div>
 
           <div class="zg-faq-item">
             <button type="button" class="zg-faq-trigger" id="faq-q-5" aria-expanded="false" aria-controls="faq-a-5">
-              <span>How does pricing work and can I cancel anytime?</span>
+              <span>Can I get a refund?</span>
               <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="zg-faq-panel" id="faq-a-5" role="region" aria-labelledby="faq-q-5">
-              ViralTray is $15/month for Early Bird and $20/month for Creator Pro. You can cancel or switch plans in one click from your workspace billing settings with zero lock-in, and your access continues through the end of your current billing period.
+              Yes. You get a 7-day money-back guarantee on your first payment.
+            </div>
+          </div>
+
+          <div class="zg-faq-item">
+            <button type="button" class="zg-faq-trigger" id="faq-q-6" aria-expanded="false" aria-controls="faq-a-6">
+              <span>Does ViralTray support Bangla?</span>
+              <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="zg-faq-panel" id="faq-a-6" role="region" aria-labelledby="faq-q-6">
+              Yes. ViralTray is available in both English and Bangla.
+            </div>
+          </div>
+
+          <div class="zg-faq-item">
+            <button type="button" class="zg-faq-trigger" id="faq-q-7" aria-expanded="false" aria-controls="faq-a-7">
+              <span>What's the difference between the plans?</span>
+              <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="zg-faq-panel" id="faq-a-7" role="region" aria-labelledby="faq-q-7">
+              Early Bird gives you one profile at $15/month, with the price locked forever. Creator Pro costs $20/month and supports up to three profiles with priority refresh.
             </div>
           </div>
         </div>
@@ -1939,14 +1983,14 @@ a {
     <section class="zg-section" id="waitlist">
       <div class="zg-container">
         <div class="zg-final-box">
-          <h2 class="zg-h2">Stop starting from a blank page.</h2>
+          <h2 class="zg-h2">Make Tomorrow's Content Easier</h2>
           <p class="zg-sec-sub" style="max-width:520px;margin:14px auto 0;">
-            Get daily scored drafts, viral quote breakdowns, and UI showcase boards delivered to your workspace every morning.
+            Get fresh ideas every morning and spend less time wondering what to post.
           </p>
 
           <div class="zg-final-actions">
             <a href="login.html" class="zg-btn-amber">
-              Get started →
+              Get Your Tray
             </a>
           </div>
           <form id="waitlistForm" class="zg-waitlist-form" novalidate>
@@ -1964,7 +2008,7 @@ a {
 
   <footer class="zg-footer">
     <div class="zg-container zg-footer-inner">
-      <div>© 2026 ViralTray. Built for creators who care about taste.</div>
+      <div>A little help for your daily X presence.<br>© 2026 ViralTray</div>
       <div class="zg-footer-links">
         <a href="#features">Features</a>
         <a href="#workspace">Workspace</a>
