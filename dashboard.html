@@ -68,7 +68,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#F59E0B}
 #sNichePicker{margin-top:10px}
 #sNichePicker summary{cursor:pointer;color:#A1A1AA;font-size:13px}
 #sNichePicker .vt-ns-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
-@media(min-width:720px){.vt-ns-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:720px){.vt-ns-grid,#sNichePicker .vt-ns-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:340px){.vt-ns-grid,#sNichePicker .vt-ns-grid{grid-template-columns:1fr}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -160,17 +160,18 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#F59E0B}
           <div>
             <label for="sNiche">Niches (comma-separated)</label>
             <input id="sNiche" type="text" placeholder="UI/UX Design, AI Tools">
-          <details id="sNichePicker">
-            <summary>Choose from curated topics</summary>
-            <div class="vt-ns-grid" id="sNicheOptions"></div>
-            <p class="vt-ns-error" id="sNicheError" role="alert"></p>
-          </details>
+          >
           </div>
           <div>
             <label for="sDrop">Daily tray time</label>
             <input id="sDrop" type="time" value="06:00">
           </div>
         </div>
+        <details id="sNichePicker" style="margin-top:14px">
+            <summary>Choose from curated topics</summary>
+            <div class="vt-ns-grid" id="sNicheOptions"></div>
+            <p class="vt-ns-error" id="sNicheError" role="alert"></p>
+          </details
         <label for="sCreators">Favourite creators (comma-separated handles)</label>
         <input id="sCreators" type="text" placeholder="@levelsio, @steveschoger, @dan_abramov">
         <div class="vt-ns">
