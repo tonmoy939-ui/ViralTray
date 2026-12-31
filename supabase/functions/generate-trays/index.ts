@@ -113,6 +113,7 @@ type Target = {
   voice: string;
   date: string;
   label: string;
+  counts: TrayCounts;
 };
 
 type PartKey = "posts" | "ui_ideas" | "replies";
@@ -136,6 +137,41 @@ const PARTS: { key: PartKey; tab: string; settingKey: string; schema: unknown }[
     schema: obj({ replies: arr(obj({ creator: S, handle: S, typical_post: S, sharp: S, question: S }), 15) }),
   },
 ];
+
+type TrayCounts = Record<PartKey, number>;
+
+function trayCounts(p: Pick<Profile, "plan" | "is_admin"> | null | undefined): TrayCounts {
+  if (p && (p.is_admin === true || p.plan === "creator_pro")) {
+    return { posts: 10, ui_ideas: 10, replies: 15 };
+  }
+  return { posts: 10, ui_ideas: 5, replies: 8 };
+}
+
+function countsFor(t: Target): TrayCounts {
+  return t.counts ?? trayCounts(null);
+}
+
+function schemaFor(part: (typeof PARTS)[number], count: number): unknown {
+  const schema = structuredClone(part.schema) as { properties: Record<string, { minItems: number; maxItems: number }> };
+  schema.properties[part.key].minItems = count;
+  schema.properties[part.key].maxItems = count;
+  return schema;
+}
+
+function instructionsFor(part: (typeof PARTS)[number], instructions: string, count: number): string {
+  const labels: Record<PartKey, string> = { posts: "posts", ui_ideas: "UI ideas", replies: "reply angles" };
+  const adjusted = instructions.replace(
+    /\b(?:Create|Generate|Write|Return)\s+(?:exactly\s+)?\d+\s+(posts|UI ideas|reply angles|replies)\b/gi,
+    (match: string) => {
+      const m = match.match(/^(Create|Generate|Write|Return)\s+(?:exactly\s+)?\d+\s+(.+)$/i)!;
+      const noun = m[2].toLowerCase();
+      const key: PartKey = noun === "posts" ? "posts" : noun === "ui ideas" ? "ui_ideas" : "replies";
+      return key === part.key ? m[1] + " exactly " + count + " " + m[2] : match;
+    },
+  );
+  return adjusted + "\nRequired count for this tray: create exactly " + count + " " + labels[part.key] +
+    ". This count overrides any different count for these items above.";
+}
 
 async function hasEngineTray(sb: SupabaseClient, t: Target, tab?: string): Promise<boolean> {
   let q = sb.from("drafts").select("id", { count: "exact", head: true })
@@ -165,6 +201,7 @@ async function targetsForUser(sb: SupabaseClient, p: Profile): Promise<Target[]>
     voice: p.voice_tone || "sharp-casual",
     date: lp.date,
     label: lp.label,
+    counts: trayCounts(p),
   }];
   if (p.plan === "creator_pro") {
     const { data, error } = await sb.from("creator_profiles")
@@ -182,6 +219,7 @@ async function targetsForUser(sb: SupabaseClient, p: Profile): Promise<Target[]>
         voice: p.voice_tone || "sharp-casual",
         date: lp.date,
         label: lp.label,
+        counts: trayCounts(p),
       });
     }
   }
@@ -423,7 +461,7 @@ function buildRows(t: Target, out: any, expMeta: Record<string, string>) {
   const cp = t.creatorProfileId ? t.creatorProfileId.slice(0, 8) + "-" : "";
   const base = { user_id: t.userId, creator_profile_id: t.creatorProfileId, day_date: t.date, status: "ready", starred: false };
 
-  const posts = Array.isArray(out?.posts) ? out.posts.slice(0, 10) : [];
+  const posts = Array.isArray(out?.posts) ? out.posts.slice(0, countsFor(t).posts) : [];
   posts.forEach((p: any, i: number) => {
     const id = `eng-${tag}-${cp}post-${String(i + 1).padStart(2, "0")}`;
     const slot = `SLOT ${String(i + 1).padStart(2, "0")}`;
@@ -443,7 +481,7 @@ function buildRows(t: Target, out: any, expMeta: Record<string, string>) {
     });
   });
 
-  const uis = Array.isArray(out?.ui_ideas) ? out.ui_ideas.slice(0, 10) : [];
+  const uis = Array.isArray(out?.ui_ideas) ? out.ui_ideas.slice(0, countsFor(t).ui_ideas) : [];
   uis.forEach((u: any, i: number) => {
     const id = `eng-${tag}-${cp}ui-${String(i + 1).padStart(2, "0")}`;
     const title = str(u?.title, `UI idea ${i + 1}`);
@@ -462,7 +500,7 @@ function buildRows(t: Target, out: any, expMeta: Record<string, string>) {
     });
   });
 
-  const replies = Array.isArray(out?.replies) ? out.replies.slice(0, 15) : [];
+  const replies = Array.isArray(out?.replies) ? out.replies.slice(0, countsFor(t).replies) : [];
   replies.forEach((r: any, i: number) => {
     const id = `eng-${tag}-${cp}rep-${String(i + 1).padStart(2, "0")}`;
     let handle = str(r?.handle, "");
@@ -522,7 +560,7 @@ async function generateFor(sb: SupabaseClient, t: Target, mode: string, ctx: Awa
       const imgs = part.key === "ui_ideas" ? knowledge.uiImages : [];
       const prompt = buildPrompt(
         t,
-        effectiveSettings[part.settingKey] || DEFAULT_SETTINGS[part.settingKey],
+        instructionsFor(part, effectiveSettings[part.settingKey] || DEFAULT_SETTINGS[part.settingKey], countsFor(t)[part.key]),
         effectiveSettings.global_rules || DEFAULT_SETTINGS.global_rules,
         taste,
         knowledge.textBlock,
@@ -534,7 +572,7 @@ async function generateFor(sb: SupabaseClient, t: Target, mode: string, ctx: Awa
       let lastError: unknown = null;
       for (let attempt = 1; attempt <= 2; attempt++) {
         try {
-          const g = await callGemini(prompt, part.schema, imgs);
+          const g = await callGemini(prompt, schemaFor(part, countsFor(t)[part.key]), imgs);
           totalIn += g.inputTokens;
           totalOut += g.outputTokens;
           usedModel = g.model;
@@ -701,8 +739,9 @@ Deno.serve(async (req) => {
       const instructions = oKey !== "global_rules" && oVal ? oVal : ctx.settings[part.settingKey];
       const knowledge = await loadKnowledgeForTarget(sb, t.nichesList);
       const taste = await loadAndRefreshTaste(sb, t.userId, false);
-      const prompt = buildPrompt(t, instructions, globalRules, taste, knowledge.textBlock, ctx.badFlags, ctx.goodFlags, false);
-      const g = await callGemini(prompt, part.schema);
+      const prompt = buildPrompt(t, instructionsFor(part, instructions || DEFAULT_SETTINGS[part.settingKey], countsFor(t)[part.key]), globalRules, taste, knowledge.textBlock, ctx.badFlags, ctx.goodFlags, false);
+      const g = await callGemini(prompt, schemaFor(part, countsFor(t)[part.key]));
+      if (Array.isArray(g.parsed?.[part.key])) g.parsed[part.key] = g.parsed[part.key].slice(0, countsFor(t)[part.key]);
       return json({ mode: "preview", tab: part.tab, sample: g.parsed, tokens: { input: g.inputTokens, output: g.outputTokens } });
     }
 

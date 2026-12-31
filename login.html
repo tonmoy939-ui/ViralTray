@@ -360,7 +360,7 @@ a,#foot{overflow-wrap:anywhere}
     <p class="vt-subtitle">You can change this anytime.</p>
     <form novalidate id="planForm" style="display:contents">
       <div class="vt-list" role="radiogroup" aria-label="Plan selection">
-        <button type="button" role="radio" class="vt-opt vt-plan-opt" data-plan="early-bird"><span><b>Early Bird</b><span class="vt-tag">Best for starting</span><small><span class="vt-price">$15/mo</span> · 1 profile · Locked forever</small></span><span class="vt-radio"></span></button>
+        <button type="button" role="radio" class="vt-opt vt-plan-opt" data-plan="early-bird"><span><b>Early Bird</b><span class="vt-tag">Best for starting</span><small><span class="vt-price">$15/mo</span> · 1 profile</small></span><span class="vt-radio"></span></button>
         <button type="button" role="radio" class="vt-opt vt-plan-opt" data-plan="pro"><span><b>Creator Pro</b><small><span class="vt-price">$20/mo</span> · Up to 3 profiles · Priority refresh</small></span><span class="vt-radio"></span></button>
       </div>
       <div class="vt-actions"><button type="submit" class="vt-btn vt-btn-amber">Continue</button></div>
@@ -1272,7 +1272,7 @@ const CREATOR_SUGGESTIONS = [
   /* ---------- Ready ---------- */
   document.querySelector("#s-ready form").addEventListener("submit", e => { e.preventDefault(); $("openWorkspace").click(); });
   function renderSummary() {
-    const planText = state.plan === "pro" ? "Creator Pro ($20/mo)" : "Early Bird ($15/mo · Locked forever)";
+    const planText = state.plan === "pro" ? "Creator Pro ($20/mo)" : "Early Bird ($15/mo)";
     $("readyTitle").textContent = `You're all set, ${state.handle} 🎉`;
     $("summaryBox").innerHTML = [["Plan", planText], ["Platform", state.platform], ["Handle", state.handle], ["Niches", state.niches.join(", ")]]
       .map(r => `<div class="vt-summary-row"><span>${r[0]}</span><strong>${escapeHtml(r[1])}</strong></div>`).join("");
