@@ -1582,6 +1582,34 @@ a {
  .zg-features-grid.zg-features-grid{grid-template-columns:1fr}
 }
 
+
+#showcase{--sc-sk-base:#232326;--sc-sk-shine:#302D28}
+html[data-theme="light"] #showcase{--sc-sk-base:#ECECEE;--sc-sk-shine:#F7F1E8}
+.sc-skeletons{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0;pointer-events:none!important;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(to bottom,#000 45%,rgba(0,0,0,.35) 100%);mask-image:linear-gradient(to bottom,#000 45%,rgba(0,0,0,.35) 100%)}
+.sc-skeleton{display:flex;flex-direction:column;gap:14px;min-width:0;padding:20px;border:1px solid var(--border);border-radius:16px;background:var(--bg);overflow:hidden}
+.sc-skeleton,.sc-skeleton *{pointer-events:none!important;user-select:none;-webkit-user-select:none}
+.sc-sk-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sc-sk-lines{display:flex;flex-direction:column;gap:9px;padding:2px 0}
+.sc-sk-actions{display:flex;gap:8px;margin-top:auto}
+.sc-sk-bar{display:block;max-width:100%;background:linear-gradient(100deg,var(--sc-sk-base) 20%,var(--sc-sk-shine) 50%,var(--sc-sk-base) 80%);background-size:220% 100%;animation:sc-shimmer 2.4s ease-in-out infinite}
+.sc-sk-chip{width:104px;height:24px;border-radius:999px}
+.sc-sk-pill{width:124px;height:24px;border-radius:999px}
+.sc-sk-line{width:100%;height:12px;border-radius:6px}
+.sc-sk-line:nth-child(2){width:84%}
+.sc-sk-line:nth-child(3){width:62%}
+.sc-sk-why{width:100%;height:38px;border-radius:10px}
+.sc-sk-button{width:90px;height:32px;border-radius:8px;flex:0 1 90px}
+.sc-sk-button:nth-child(2){width:104px;flex-basis:104px}
+.sc-sk-button:last-child{width:64px;flex-basis:64px}
+@keyframes sc-shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+@media(max-width:767px){
+ .sc-skeletons{grid-template-columns:minmax(0,1fr)}
+ .sc-skeleton{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ .sc-sk-bar{animation:none!important;background:var(--sc-sk-base)}
+}
+
 /* Homepage product showcase */
 #showcase{--sc-green:#4ADE80;--sc-green-bg:rgba(34,197,94,.12);--sc-green-border:rgba(74,222,128,.25);--sc-why-bg:rgba(245,158,11,.12);--sc-why-border:rgba(245,158,11,.28);--sc-why-text:#FDE68A;overflow:hidden;text-align:left}
 html[data-theme="light"] #showcase{--sc-green:#166534;--sc-green-bg:#DCFCE7;--sc-green-border:#BBF7D0;--sc-why-bg:#FFF4DC;--sc-why-border:#FDE2AD;--sc-why-text:#78350F}
@@ -1813,6 +1841,20 @@ html[data-theme="light"] #showcase{--sc-green:#166534;--sc-green-bg:#DCFCE7;--sc
  <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this draft: relatable designer humor is trending in UI/UX</p></div>
  <div class="sc-actions"><button type="button" class="sc-btn sc-pick" data-sc-pick="1" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Top Pick</span></button><a class="sc-btn sc-x" href="https://x.com/intent/post?text=Every%20great%20designer%20has%20a%20folder%20called%20%22v2_rejected_final%22%20with%20cleaner%20layouts%20than%20what%20actually%20shipped." target="_blank" rel="noopener noreferrer" data-sc-post="Every great designer has a folder called &quot;v2_rejected_final&quot; with cleaner layouts than what actually shipped.">Post on X</a><button type="button" class="sc-btn" data-sc-copy="Every great designer has a folder called &quot;v2_rejected_final&quot; with cleaner layouts than what actually shipped."><span>Copy</span></button></div>
  </article>
+                <div class="sc-skeletons" aria-hidden="true" inert>
+<div class="sc-skeleton" aria-hidden="true" inert>
+ <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
+ <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
+ <span class="sc-sk-bar sc-sk-why"></span>
+ <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+ </div>
+<div class="sc-skeleton" aria-hidden="true" inert>
+ <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
+ <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
+ <span class="sc-sk-bar sc-sk-why"></span>
+ <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+ </div>
+                </div>
               </div>
               <div class="sc-panel" id="preview-uiboard" role="tabpanel" aria-labelledby="tab-uiboard" tabindex="0" hidden>
                 <article class="sc-card">
@@ -1848,6 +1890,20 @@ html[data-theme="light"] #showcase{--sc-green:#166534;--sc-green-bg:#DCFCE7;--sc
  <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this idea: trending in UI/UX, where simple mobile screens help people focus on one task</p></div>
  <div class="sc-actions"><button type="button" class="sc-btn sc-save" data-sc-save="1" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save</span></button><a class="sc-btn sc-x" href="canvas.html">Open canvas</a></div>
  </article>
+                <div class="sc-skeletons" aria-hidden="true" inert>
+<div class="sc-skeleton" aria-hidden="true" inert>
+ <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
+ <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
+ <span class="sc-sk-bar sc-sk-why"></span>
+ <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+ </div>
+<div class="sc-skeleton" aria-hidden="true" inert>
+ <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
+ <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
+ <span class="sc-sk-bar sc-sk-why"></span>
+ <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+ </div>
+                </div>
               </div>
               <div class="sc-panel" id="preview-inspirations" role="tabpanel" aria-labelledby="tab-inspirations" tabindex="0" hidden>
                 <article class="sc-card">
@@ -1864,6 +1920,20 @@ html[data-theme="light"] #showcase{--sc-green:#166534;--sc-green-bg:#DCFCE7;--sc
  <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this reply: shares a useful design habit and adds a new perspective to the thread</p></div>
  <div class="sc-actions"><a class="sc-btn sc-x" href="https://x.com/intent/post?text=I%20keep%20them%20with%20a%20one-line%20note%20on%20why%20they%20didn't%20ship.%20It%20saves%20me%20from%20solving%20the%20same%20problem%20twice." target="_blank" rel="noopener noreferrer" data-sc-post="I keep them with a one-line note on why they didn't ship. It saves me from solving the same problem twice.">Reply on X</a><button type="button" class="sc-btn" data-sc-copy="I keep them with a one-line note on why they didn't ship. It saves me from solving the same problem twice."><span>Copy</span></button></div>
  </article>
+                <div class="sc-skeletons" aria-hidden="true" inert>
+<div class="sc-skeleton" aria-hidden="true" inert>
+ <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
+ <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
+ <span class="sc-sk-bar sc-sk-why"></span>
+ <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+ </div>
+<div class="sc-skeleton" aria-hidden="true" inert>
+ <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
+ <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
+ <span class="sc-sk-bar sc-sk-why"></span>
+ <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+ </div>
+                </div>
               </div>
             </div>
             <div class="sc-sr" id="showcaseStatus" role="status" aria-live="polite"></div>
