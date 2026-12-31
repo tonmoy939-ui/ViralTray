@@ -259,6 +259,7 @@
   window.ViralTrayDB = {
     client: client,
     SUPABASE_URL: SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY: SUPABASE_PUBLISHABLE_KEY,
     EMAIL_RE: EMAIL_RE,
     readJSON: readJSON,
     writeJSON: writeJSON,

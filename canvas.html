@@ -78,6 +78,14 @@ body.vt-has-banner .top{top:var(--vt-banner-h)}
 body.vt-has-banner .stage{top:calc(52px + var(--vt-banner-h));height:calc(100vh - 52px - var(--vt-banner-h));height:calc(100dvh - 52px - var(--vt-banner-h))}
 body.vt-has-banner .toast{top:calc(64px + var(--vt-banner-h))}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ViralTray">
+<script src="./pwa.js" defer></script>
+<script src="./i18n-dict.js" defer></script>
+<script src="./i18n.js" defer></script>
 </head>
 <body>
 <div id="vtDemoBanner" role="status" hidden style="position:sticky;top:0;z-index:25;display:flex;justify-content:center;align-items:center;gap:8px;padding:7px 14px;font:500 12.5px/1.4 var(--font-sans);background:var(--accent-soft);color:var(--text);border-bottom:1px solid var(--border);">
@@ -130,6 +138,7 @@ body.vt-has-banner .toast{top:calc(64px + var(--vt-banner-h))}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="supabase-client.js"></script>
+<script src="./onboarding-route.js"></script>
 <script>
 (function () {
 "use strict";

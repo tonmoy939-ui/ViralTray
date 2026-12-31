@@ -52,6 +52,14 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#F59E0B}
 .ref-code{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ref-code code{background:#0A0A0B;border:1px solid #27272A;border-radius:8px;padding:8px 12px;font-size:13px;color:#F59E0B;word-break:break-all;flex:1;min-width:0}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ViralTray">
+<script src="./pwa.js" defer></script>
+<script src="./i18n-dict.js" defer></script>
+<script src="./i18n.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -163,6 +171,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#F59E0B}
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
   <script src="supabase-client.js"></script>
+<script src="./onboarding-route.js"></script>
   <script>
     (async function () {
       var VT = window.ViralTrayDB;
