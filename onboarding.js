@@ -39,15 +39,27 @@
     return /^[A-Za-z0-9_]{1,15}$/.test(s) ? "@" + s : null;
   }
 
+  var curated = window.ViralTrayNiches;
+  var showAllSuggestions = false;
+  var NI_CURATED = curated ? curated.list.map(function (n) { return n.name; }) : [];
+
   function suggestions() {
     var out = [];
-    state.niches.forEach(function (n) {
-      (SUGGESTIONS[n] || []).forEach(function (h) { if (!has(out, h)) out.push(h); });
-    });
-    ["@levelsio", "@gregisenberg", "@steveschoger", "@marclou", "@thejustinwelsh"].forEach(function (h) {
-      if (out.length < 5 && !has(out, h)) out.push(h);
-    });
-    return out;
+    var selected = curated ? curated.match(state.niches) : [];
+    if (selected.length) {
+      // Round-robin across both curated niches and any previous topics.
+      var groups = state.niches.map(function (n) {
+        var legacy = Object.keys(SUGGESTIONS).filter(function (k) { return same(k, n); })[0];
+        if (legacy) return SUGGESTIONS[legacy];
+        return curated.match([n]).length ? curated.accounts([n]).map(function (a) { return a.handle; }) : [];
+      });
+      for (var i = 0; i < 10; i++) {
+        groups.forEach(function (g) { if (g[i] && !has(out, g[i])) out.push(g[i]); });
+      }
+      return out;
+    }
+    if (curated) return curated.accounts([]).map(function (a) { return a.handle; });
+    return ["@levelsio", "@gregisenberg", "@steveschoger", "@marclou", "@thejustinwelsh"];
   }
 
   function chip(parent, label, selected, fn, description) {
@@ -61,7 +73,17 @@
       small.textContent = description;
       b.appendChild(small);
     }
-    b.addEventListener("click", function () { if (!saving) { error(""); fn(); renderChoices(); } });
+    b.dataset.choice = label;
+    b.addEventListener("click", function () {
+      if (saving) return;
+      error(""); fn(); renderChoices();
+      if (parent.id === "nicheChips" || parent.id === "previousNicheChips" || parent.id === "creatorSuggestions") {
+        Array.prototype.some.call(parent.children, function (el) {
+          if (el.dataset.choice === label) { el.focus({ preventScroll: true }); return true; }
+          return false;
+        });
+      }
+    });
     parent.appendChild(b);
   }
 
@@ -79,8 +101,11 @@
 
   function renderChoices() {
     var nc = $("nicheChips"); nc.textContent = "";
-    var all = NI.concat(state.niches.filter(function (n) { return !has(NI, n); }));
-    all.forEach(function (n) { chip(nc, n, has(state.niches, n), function () { toggleNiche(n); }); });
+    NI_CURATED.forEach(function (n) { chip(nc, n, has(state.niches, n), function () { toggleNiche(n); }); });
+    var pc = $("previousNicheChips"); pc.textContent = "";
+    var previous = NI.concat(state.niches.filter(function (n) { return !has(NI, n) && !has(NI_CURATED, n); }));
+    previous.forEach(function (n) { chip(pc, n, has(state.niches, n), function () { toggleNiche(n); }); });
+    if (state.niches.some(function (n) { return !has(NI_CURATED, n); })) $("previousTopics").open = true;
 
     var cc = $("chosenCreators"); cc.textContent = "";
     state.creators.forEach(function (h) {
@@ -90,9 +115,36 @@
     $("creatorCount").textContent = state.creators.length + " of 5 selected";
 
     var sc = $("creatorSuggestions"); sc.textContent = "";
-    suggestions().slice(0, 8).forEach(function (h) {
-      chip(sc, h, has(state.creators, h), function () { toggleCreator(h); });
+    var suggested = suggestions();
+    var visible = showAllSuggestions ? suggested : suggested.slice(0, 10);
+    visible.forEach(function (h) {
+      var picked = has(state.creators, h);
+      chip(sc, h, picked, function () { toggleCreator(h); });
+      var b = sc.lastChild;
+      b.classList.add("creator-suggestion");
+      var a = curated && curated.account(h);
+      if (a) {
+        var meta = document.createElement("small");
+        var group = curated.list.filter(function (n) { return n.accounts.indexOf(a) >= 0; })[0];
+        var topic = document.createElement("span");
+        topic.textContent = group ? group.name : "";
+        var followers = document.createElement("span");
+        followers.textContent = a.followers + " followers";
+        meta.appendChild(topic);
+        meta.appendChild(document.createTextNode(" · "));
+        meta.appendChild(followers);
+        b.appendChild(meta);
+      }
+      var action = document.createElement("span");
+      action.className = "suggestion-action";
+      action.textContent = picked ? "Added" : "Add";
+      b.appendChild(action);
+      b.setAttribute("aria-label", (picked ? "Remove " : "Add ") + h);
     });
+    var more = $("moreSuggestions");
+    more.hidden = suggested.length <= 10;
+    more.textContent = showAllSuggestions ? "Show fewer suggestions" : "Show more suggestions";
+    more.setAttribute("aria-expanded", String(showAllSuggestions));
     var tc = $("toneChips"); tc.textContent = "";
     TONES.forEach(function (t) { chip(tc, t[1], state.tone === t[0], function () { state.tone = t[0]; }, t[2]); });
     var gc = $("goalChips"); gc.textContent = "";
@@ -102,9 +154,12 @@
   function addCustomNiche() {
     var raw = $("customNiche").value.trim();
     if (!raw) return true;
-    var parts = raw.split(",").map(function (s) { return s.trim().replace(/\s+/g, " "); }).filter(Boolean);
+    var parts = (curated ? curated.split(raw) : raw.split(",")).map(function (s) { return s.trim().replace(/\s+/g, " "); }).filter(Boolean);
     var next = state.niches.slice();
-    parts.forEach(function (p) { if (!has(next, p)) next.push(p); });
+    parts.forEach(function (p) {
+      var known = NI_CURATED.concat(NI).filter(function (n) { return same(n, p); })[0] || p;
+      if (!has(next, known)) next.push(known);
+    });
     if (next.length > 5) { error("You can choose up to 5 topics."); return false; }
     state.niches = next;
     $("customNiche").value = "";
@@ -289,7 +344,7 @@
   }
 
   function fillDefaults() {
-    if (!state.niches.length) state.niches = ["AI Tools"];
+    if (!state.niches.length) state.niches = [NI_CURATED[0] ? "Tech & AI news" : "AI Tools"];
     if (state.creators.length < 3) state.creators = suggestions().slice(0, 3);
     if (!state.tone) state.tone = "sharp-casual";
   }
@@ -311,6 +366,11 @@
     else finish();
   });
 
+  $("moreSuggestions").addEventListener("click", function () {
+    if (saving) return;
+    showAllSuggestions = !showAllSuggestions;
+    renderChoices();
+  });
   $("back").addEventListener("click", function () { if (!saving && step > 0) showStep(step - 1, true); });
   $("skipStep").addEventListener("click", function () {
     if (saving) return;
@@ -365,7 +425,7 @@
         if (profile && profile.suspended) { location.replace("./workspace.html"); return; }
         if (profile && !window.ViralTrayOnboarding.needs(profile)) { location.replace("./workspace.html"); return; }
         if (profile) {
-          state.niches = String(profile.niche || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 5);
+          state.niches = (curated ? curated.split(profile.niche) : String(profile.niche || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean)).slice(0, 5);
           (profile.favorite_creators || []).forEach(function (raw) {
             var h = normalizeHandle(raw);
             if (h && !has(state.creators, h) && state.creators.length < 5) state.creators.push(h);

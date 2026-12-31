@@ -244,7 +244,7 @@
 
   function profileRowToLocal(row, previousLocal) {
     var prev = previousLocal || {};
-    var niches = row && row.niche ? String(row.niche).split(",").map(function (s) { return s.trim(); }).filter(Boolean) : (prev.niches || []);
+    var niches = row && row.niche ? (window.ViralTrayNiches ? window.ViralTrayNiches.split(row.niche) : String(row.niche).replace(/Movies,\s*TV\s*&\s*entertainment/ig, "Movies\uE000 TV & entertainment").split(",").map(function (s) { return s.trim().replace(/\uE000/g, ","); }).filter(Boolean)) : (prev.niches || []);
     return {
       email: (row && row.email) || prev.email || "",
       plan: prev.plan || "early-bird",

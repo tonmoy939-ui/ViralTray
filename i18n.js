@@ -28,13 +28,15 @@
 
   function bnWord(s) {
     var key = lookup.get(normalize(s));
-    return key ? dict.bn[key] : s;
+    if (key) return dict.bn[key];
+    return Object.prototype.hasOwnProperty.call(dict.bn || {}, normalize(s)) ? dict.bn[normalize(s)] : s;
   }
   var patterns = [
     [/^Step (\d+) of (\d+)$/, function (m) { return "ধাপ " + m[1] + " / " + m[2]; }],
     [/^(\d+) of (\d+) selected$/, function (m) { return m[2] + "টির মধ্যে " + m[1] + "টি বেছে নেওয়া হয়েছে"; }],
     [/^(\d+) selected$/, function (m) { return m[1] + "টি নির্বাচিত"; }],
     [/^(\d+)\/(\d+) added$/, function (m) { return m[2] + "টির মধ্যে " + m[1] + "টি যোগ হয়েছে"; }],
+    [/^Add (@[A-Za-z0-9_]+)$/, function (m) { return m[1] + " যোগ করুন"; }],
     [/^Remove (@[A-Za-z0-9_]+)$/, function (m) { return m[1] + " সরিয়ে ফেলুন"; }],
     [/^Remove (.+)\? Its drafts will be deleted too\.$/, function (m) { return m[1] + " সরিয়ে ফেলবেন? এর ড্রাফটগুলোও মুছে যাবে।"; }],
     [/^Removed (.+)$/, function (m) { return m[1] + " সরিয়ে ফেলা হয়েছে"; }],
@@ -45,7 +47,7 @@
     [/^Angle: (.+)$/, function (m) { return "দৃষ্টিভঙ্গি: " + m[1]; }],
     [/^(\d+) \/ (\d+) chars$/, function (m) { return m[1] + " / " + m[2] + " অক্ষর"; }],
     [/^(\d+) chars$/, function (m) { return m[1] + " অক্ষর"; }],
-    [/^Topics: (.+)$/, function (m) { return "বিষয়: " + m[1].split(", ").map(bnWord).join(", "); }],
+    [/^Topics: (.+)$/, function (m) { return "বিষয়: " + (window.ViralTrayNiches ? window.ViralTrayNiches.split(m[1]) : m[1].split(", ")).map(bnWord).join(", "); }],
     [/^Creators: (.+)$/, function (m) { return "ক্রিয়েটর: " + m[1]; }],
     [/^Tone: (.+)$/, function (m) { return "লেখার ধরন: " + bnWord(m[1]); }],
     [/^Goal: (.+)$/, function (m) { return "লক্ষ্য: " + bnWord(m[1]); }],
@@ -82,6 +84,7 @@
     if (lang !== "bn" || !s) return source;
     var key = lookup.get(s);
     if (key) return dict.bn[key];
+    if (Object.prototype.hasOwnProperty.call(dict.bn || {}, s)) return dict.bn[s];
     for (var i = 0; i < patterns.length; i++) {
       var m = s.match(patterns[i][0]);
       if (m) return patterns[i][1](m);
