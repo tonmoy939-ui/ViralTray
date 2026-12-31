@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<script src="auth-gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Taste &amp; Dashboard — ViralTray</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F59E0B'/%3E%3Crect x='5.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='5.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#0A0A0B;color:#F4F4F5;font-family:"Inter",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden;min-height:100vh}
+a{color:#F59E0B;text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:50;height:60px;padding:0 16px;background:rgba(10,10,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid #232326;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:#F4F4F5;text-decoration:none}
+.logo-mark{width:24px;height:24px;border-radius:6px;background:#F59E0B;color:#09090B;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.top-actions{display:flex;align-items:center;gap:8px}
+.btn-ghost{background:transparent;border:1px solid #27272A;color:#F4F4F5;border-radius:9px;padding:7px 12px;font:500 13px/1 inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn-ghost:hover{border-color:#3F3F46;text-decoration:none}
+.btn-amber{background:#F59E0B;color:#09090B;border:0;border-radius:9px;padding:9px 16px;font:600 13.5px/1 inherit;cursor:pointer}
+.btn-amber:disabled{opacity:.6;cursor:not-allowed}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+.page-head{margin-bottom:20px}
+.page-head h1{margin:0 0 4px;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.page-head p{margin:0;color:#A1A1AA;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:720px){.grid.two{grid-template-columns:1fr 1fr}}
+.card{background:#141416;border:1px solid #232326;border-radius:14px;padding:20px;min-width:0}
+.card h2{margin:0 0 6px;font-size:16px;font-weight:600}
+.card .sub{margin:0 0 14px;font-size:13px;color:#A1A1AA}
+.kpi-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:560px){.kpi-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:#0A0A0B;border:1px solid #232326;border-radius:10px;padding:12px}
+.kpi-val{font-size:22px;font-weight:700;line-height:1.1}
+.kpi-lbl{font-size:12px;color:#A1A1AA;margin-top:4px}
+.taste-box{background:#0A0A0B;border:1px solid #232326;border-radius:10px;padding:14px;white-space:pre-wrap;font-size:13.5px;color:#E4E4E7;line-height:1.6}
+.empty{color:#A1A1AA;font-size:13.5px;background:#0A0A0B;border:1px dashed #27272A;border-radius:10px;padding:16px}
+label{display:block;font-size:13px;font-weight:500;color:#E4E4E7;margin:12px 0 6px}
+label:first-of-type{margin-top:0}
+input,textarea,select{width:100%;background:#0A0A0B;border:1px solid #27272A;border-radius:10px;padding:10px 12px;color:#F4F4F5;font:400 14px/1.5 inherit}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#F59E0B}
+.row-end{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.status{font-size:13px;color:#22C55E}
+.status.err{color:#EF4444}
+.chip-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:#0A0A0B;border:1px solid #27272A;border-radius:999px;padding:4px 10px;font-size:12px;color:#E4E4E7}
+.ref-code{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ref-code code{background:#0A0A0B;border:1px solid #27272A;border-radius:8px;padding:8px 12px;font-size:13px;color:#F59E0B;word-break:break-all;flex:1;min-width:0}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="workspace.html" class="logo">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2"/>
+          <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2"/>
+          <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2"/>
+          <rect x="9" y="9" width="5.5" height="5.5" rx="1.2"/>
+        </svg>
+      </span>
+      <span>ViralTray</span>
+    </a>
+    <div class="top-actions">
+      <a href="workspace.html" class="btn-ghost">← Back to Tray</a>
+      <button type="button" class="btn-ghost" id="signOutBtn">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1>Your Taste &amp; Dashboard</h1>
+      <p id="subLine">See what ViralTray has learned from your likes, edits and posts — and steer the AI directly.</p>
+    </div>
+
+    <div class="grid" style="margin-bottom:16px">
+      <section class="card">
+        <h2>Your feedback signals</h2>
+        <p class="sub">Every like, edit, copy and post teaches tomorrow's tray to sound more like you.</p>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-val" id="kLiked">0</div><div class="kpi-lbl">Liked</div></div>
+          <div class="kpi"><div class="kpi-val" id="kPosted">0</div><div class="kpi-lbl">Posted</div></div>
+          <div class="kpi"><div class="kpi-val" id="kCopied">0</div><div class="kpi-lbl">Copied</div></div>
+          <div class="kpi"><div class="kpi-val" id="kEdited">0</div><div class="kpi-lbl">Edited</div></div>
+        </div>
+        <div class="chip-list" id="topTabs"></div>
+      </section>
+    </div>
+
+    <div class="grid two">
+      <section class="card">
+        <h2>What the AI learned about you</h2>
+        <p class="sub" id="tasteUpdated">Automatically refreshed after every 5 new feedback actions.</p>
+        <div id="tasteBox" class="empty">Loading your taste profile...</div>
+      </section>
+
+      <section class="card">
+        <h2>Tell the AI about you</h2>
+        <p class="sub">Add topics you love, words you hate, or style rules. Included in every daily tray.</p>
+        <label for="userNotes">Your personal style notes</label>
+        <textarea id="userNotes" maxlength="1500" placeholder="Example: Keep posts punchy under 200 chars. Focus on dark-mode SaaS UI craft, indie building, and real design critiques. Never use exclamation marks or hype words."></textarea>
+        <div class="row-end">
+          <span class="status" id="notesStatus"></span>
+          <button type="button" class="btn-amber" id="saveNotesBtn">Save notes</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid" style="margin-top:16px">
+      <section class="card">
+        <h2>Creator settings</h2>
+        <p class="sub">Controls your handle, niche, voice tone and daily tray time.</p>
+        <div class="grid two">
+          <div>
+            <label for="sHandle">X handle</label>
+            <input id="sHandle" type="text" placeholder="@yourhandle">
+          </div>
+          <div>
+            <label for="sVoice">Voice tone</label>
+            <select id="sVoice">
+              <option value="sharp-casual">Sharp &amp; casual</option>
+              <option value="direct-founder">Direct founder</option>
+              <option value="thoughtful-designer">Thoughtful designer</option>
+              <option value="contrarian-punchy">Contrarian &amp; punchy</option>
+              <option value="friendly-educator">Friendly educator</option>
+            </select>
+          </div>
+          <div>
+            <label for="sNiche">Niches (comma-separated)</label>
+            <input id="sNiche" type="text" placeholder="UI/UX Design, AI Tools">
+          </div>
+          <div>
+            <label for="sDrop">Daily tray time</label>
+            <input id="sDrop" type="time" value="06:00">
+          </div>
+        </div>
+        <label for="sCreators">Favourite creators (comma-separated handles)</label>
+        <input id="sCreators" type="text" placeholder="@levelsio, @steveschoger, @dan_abramov">
+        <div class="row-end">
+          <span class="status" id="settingsStatus"></span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="login.html" class="btn-ghost">Full onboarding</a>
+            <button type="button" class="btn-amber" id="saveSettingsBtn">Save settings</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="refCard" hidden>
+        <h2>Invite a creator</h2>
+        <p class="sub">Share your personal invite link. Signups through this link are attributed to your account.</p>
+        <div class="ref-code">
+          <code id="refLinkText"></code>
+          <button type="button" class="btn-ghost" id="copyRefBtn">Copy link</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+  <script src="supabase-client.js"></script>
+  <script>
+    (async function () {
+      var VT = window.ViralTrayDB;
+      if (!VT || !VT.client) return;
+      var sb = VT.client;
+      var session = await VT.getSession();
+      if (!session || !session.user) {
+        location.replace("login.html?next=dashboard.html");
+        return;
+      }
+      var user = session.user;
+      VT.recordActivity(user.id);
+
+      document.getElementById("signOutBtn").addEventListener("click", async function () {
+        await VT.signOut();
+        location.href = "login.html";
+      });
+
+      var [prof, tasteRes, fbRes, showRef] = await Promise.all([
+        VT.loadProfile(user.id),
+        sb.from("user_taste").select("summary, user_notes, updated_at").eq("user_id", user.id).maybeSingle(),
+        sb.from("draft_feedback").select("action, tab, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(500),
+        VT.isFlagEnabled("referral_banner", user.id)
+      ]);
+
+      if (prof) {
+        VT.applyMaintenanceAndBanner(prof);
+        document.getElementById("sHandle").value = prof.x_handle || "";
+        document.getElementById("sNiche").value = prof.niche || "";
+        document.getElementById("sVoice").value = prof.voice_tone || "sharp-casual";
+        document.getElementById("sDrop").value = prof.drop_time || "06:00";
+        document.getElementById("sCreators").value = Array.isArray(prof.favorite_creators) ? prof.favorite_creators.join(", ") : "";
+        if (showRef && prof.referral_code) {
+          var link = location.origin + location.pathname.replace(/[^/]*$/, "") + "login.html?ref=" + encodeURIComponent(prof.referral_code);
+          document.getElementById("refLinkText").textContent = link;
+          document.getElementById("refCard").hidden = false;
+          document.getElementById("copyRefBtn").addEventListener("click", function () {
+            navigator.clipboard && navigator.clipboard.writeText(link);
+            this.textContent = "Copied!";
+            var self = this;
+            setTimeout(function () { self.textContent = "Copy link"; }, 1800);
+          });
+        }
+      }
+
+      // Taste summary & notes
+      var taste = tasteRes.data;
+      var tasteBox = document.getElementById("tasteBox");
+      if (taste && taste.summary && taste.summary.trim()) {
+        tasteBox.className = "taste-box";
+        tasteBox.textContent = taste.summary;
+        if (taste.updated_at) {
+          document.getElementById("tasteUpdated").textContent = "Last updated " + new Date(taste.updated_at).toLocaleString();
+        }
+      } else {
+        tasteBox.className = "empty";
+        tasteBox.textContent = "No AI taste summary yet. Like, edit, copy or mark 5 drafts as posted in your tray and ViralTray will automatically build your taste profile on the next run.";
+      }
+      document.getElementById("userNotes").value = (taste && taste.user_notes) || "";
+
+      // Feedback stats
+      var fb = fbRes.data || [];
+      var counts = { like: 0, posted: 0, copied: 0, edited: 0, dislike: 0 };
+      var tabLikes = {};
+      fb.forEach(function (r) {
+        if (counts[r.action] !== undefined) counts[r.action]++;
+        if (r.action === "like" || r.action === "posted") {
+          tabLikes[r.tab] = (tabLikes[r.tab] || 0) + 1;
+        }
+      });
+      document.getElementById("kLiked").textContent = counts.like;
+      document.getElementById("kPosted").textContent = counts.posted;
+      document.getElementById("kCopied").textContent = counts.copied;
+      document.getElementById("kEdited").textContent = counts.edited;
+      var tabLabels = { post_drafts: "Post Drafts", ui_ideas: "UI Ideas", reply_drafts: "Replies" };
+      var chips = Object.keys(tabLikes).sort(function (a, b) { return tabLikes[b] - tabLikes[a]; })
+        .map(function (t) { return '<span class="chip">' + (tabLabels[t] || t) + ': ' + tabLikes[t] + ' positive</span>'; });
+      if (counts.dislike > 0) chips.push('<span class="chip">' + counts.dislike + ' marked not for me</span>');
+      document.getElementById("topTabs").innerHTML = chips.join("");
+
+      // Save user notes
+      document.getElementById("saveNotesBtn").addEventListener("click", async function () {
+        var btn = this;
+        var st = document.getElementById("notesStatus");
+        btn.disabled = true; st.textContent = ""; st.className = "status";
+        var notes = document.getElementById("userNotes").value.trim();
+        var res = await sb.from("user_taste").upsert(
+          { user_id: user.id, user_notes: notes, summary: (taste && taste.summary) || "", updated_at: new Date().toISOString() },
+          { onConflict: "user_id" }
+        );
+        btn.disabled = false;
+        if (res.error) { st.className = "status err"; st.textContent = "Could not save: " + res.error.message; }
+        else { st.textContent = "Saved ✓ — included in your next tray."; }
+      });
+
+      // Save settings
+      document.getElementById("saveSettingsBtn").addEventListener("click", async function () {
+        var btn = this;
+        var st = document.getElementById("settingsStatus");
+        btn.disabled = true; st.textContent = ""; st.className = "status";
+        var creators = document.getElementById("sCreators").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+        var res = await VT.saveProfile(user.id, {
+          x_handle: document.getElementById("sHandle").value.trim(),
+          niche: document.getElementById("sNiche").value.trim(),
+          voice_tone: document.getElementById("sVoice").value,
+          drop_time: document.getElementById("sDrop").value || "06:00",
+          favorite_creators: creators
+        });
+        btn.disabled = false;
+        if (res.error) { st.className = "status err"; st.textContent = "Could not save: " + res.error.message; }
+        else { st.textContent = "Settings saved ✓"; }
+      });
+    })();
+  </script>
+</body>
+</html>

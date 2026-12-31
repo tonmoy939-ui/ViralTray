@@ -508,6 +508,8 @@ async function syncCanvas() {
   const db = window.ViralTrayDB;
   const session = db ? await db.getSession() : null;
   if (!session) return showDemoBanner();
+  db.recordActivity(session.user.id);
+  db.loadProfile(session.user.id).then(function (p) { if (p) db.applyMaintenanceAndBanner(p); });
   const res = await db.client.from("canvas_items").select("*").eq("user_id", session.user.id).order("sort_order");
   if (res.error) return console.warn("[ViralTray] load canvas", res.error.message);
   if (!res.data.length) {

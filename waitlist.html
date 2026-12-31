@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Join the Waitlist — ViralTray</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F59E0B'/%3E%3Crect x='5.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='5.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#0A0A0B;color:#F4F4F5;font-family:"Inter",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden;min-height:100vh;display:flex;flex-direction:column}
+a{color:#F59E0B;text-decoration:none}
+.vt-topbar{height:64px;padding:0 20px;display:flex;align-items:center;border-bottom:1px solid #232326}
+.vt-logo{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:#F4F4F5}
+.vt-logo-mark{width:24px;height:24px;border-radius:6px;background:#F59E0B;color:#09090B;display:inline-flex;align-items:center;justify-content:center}
+.wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.card{max-width:460px;width:100%;background:#141416;border:1px solid #232326;border-radius:16px;padding:28px}
+h1{margin:0 0 8px;font-size:26px;font-weight:700;letter-spacing:-.02em}
+p{margin:0 0 20px;color:#A1A1AA;font-size:14.5px}
+label{display:block;font-size:13px;font-weight:500;color:#F4F4F5;margin-bottom:6px}
+input,select{width:100%;background:#0A0A0B;border:1px solid #27272A;border-radius:10px;padding:10px 12px;color:#F4F4F5;font:400 14px/1.4 inherit;margin-bottom:14px}
+input:focus,select:focus{outline:none;border-color:#F59E0B}
+button{width:100%;background:#F59E0B;color:#09090B;border:0;border-radius:10px;padding:11px 16px;font:600 14.5px/1 inherit;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.msg{margin-top:12px;font-size:13.5px}
+.msg.ok{color:#22C55E}
+.msg.err{color:#EF4444}
+.vt-footer{border-top:1px solid #232326;padding:24px 20px;text-align:center;font-size:13px;color:#A1A1AA}
+.vt-footer a{color:#A1A1AA}
+</style>
+</head>
+<body>
+  <header class="vt-topbar">
+    <a href="index.html" class="vt-logo">
+      <span class="vt-logo-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2"/>
+          <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2"/>
+          <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2"/>
+          <rect x="9" y="9" width="5.5" height="5.5" rx="1.2"/>
+        </svg>
+      </span>
+      <span>ViralTray</span>
+    </a>
+  </header>
+  <main class="wrap">
+    <form class="card" id="wlForm" novalidate>
+      <h1>Join the ViralTray waitlist</h1>
+      <p>Get a fresh daily tray of X post drafts, UI ideas, and reply angles tuned to your niche.</p>
+      <label for="wlEmail">Email address</label>
+      <input id="wlEmail" type="email" required placeholder="you@example.com">
+      <label for="wlNiche">Primary niche</label>
+      <select id="wlNiche">
+        <option value="AI Tools">AI Tools</option>
+        <option value="UI/UX Design">UI/UX Design</option>
+        <option value="SaaS & Startups">SaaS & Startups</option>
+        <option value="Marketing & Growth">Marketing & Growth</option>
+        <option value="Indie Hacking">Indie Hacking</option>
+        <option value="Frontend Craft">Frontend Craft</option>
+      </select>
+      <button type="submit" id="wlBtn">Request early access</button>
+      <div class="msg" id="wlMsg" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+  <footer class="vt-footer">© 2026 ViralTray · <a href="pricing.html">Pricing</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+  <script src="supabase-client.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById("wlForm");
+      var btn = document.getElementById("wlBtn");
+      var msg = document.getElementById("wlMsg");
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        btn.disabled = true;
+        msg.textContent = "";
+        var res = await window.ViralTrayDB.joinWaitlist(
+          document.getElementById("wlEmail").value,
+          "waitlist_page",
+          document.getElementById("wlNiche").value
+        );
+        msg.className = "msg " + (res.ok ? "ok" : "err");
+        msg.textContent = res.message;
+        btn.disabled = false;
+        if (res.ok && !res.duplicate) form.reset();
+      });
+    })();
+  </script>
+</body>
+</html>
