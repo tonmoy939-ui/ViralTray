@@ -134,7 +134,8 @@ button,select{font:inherit;color:inherit}
 .tab[aria-selected="true"]{background:#fff;color:#111}
 .tab .tab-count{font-weight:500;opacity:.65;font-variant-numeric:tabular-nums}
 .tab:focus-visible,.info-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-body.tab-insp #dateFilter{display:none}
+a.who.insp-post-link{color:inherit;text-decoration:none;cursor:pointer}
+a.who.insp-post-link:hover{color:var(--accent);text-decoration:underline}
 /* inspiration frames */
 .frame.insp img{object-fit:contain;background:#262626}
 body.light .frame.insp img{background:#e6e6e6}
@@ -217,7 +218,7 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
   <span class="tb-sep"></span>
   <div class="tabs" id="tabs" role="tablist" aria-label="Canvas tabs">
     <button class="tab" id="tabMine" role="tab" data-tab="mine" aria-selected="true">My UIs</button>
-    <button class="tab" id="tabInsp" role="tab" data-tab="insp" aria-selected="false">UI Inspirations<span class="tab-count" id="inspCount"></span></button>
+    <button class="tab" id="tabInsp" role="tab" data-tab="insp" aria-selected="false">Inspirations<span class="tab-count" id="inspCount"></span></button>
   </div>
   <span class="tb-sep"></span>
   <nav class="pills" id="pills" aria-label="Categories">
@@ -488,6 +489,8 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
         return slotNum(a) - slotNum(b);
       });
       if (!list.length && cat.key === "sidebar" && dateFilter !== "all") return;
+      if (!list.length && dateFilter !== "all" && !visible.length && typeof inspPosts !== "undefined" && inspPosts &&
+          inspPosts.some(function (p) { return p.__date === dateFilter; })) return;
       var imageCount = list.reduce(function (n, it) { return n + slidesOf(it).length; }, 0);
       var colTop = headY;
       var y = headY + 64;
@@ -557,9 +560,20 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
       x += colW + L.COL_GAP;
     });
 
+    if (typeof inspPosts !== "undefined" && inspPosts && inspPosts.length) {
+      var extra = renderMergedInspirations(x, headY);
+      if (extra.cats.length) {
+        cats = cats.concat(extra.cats);
+        x = extra.x;
+        maxBottom = Math.max(maxBottom, extra.bottom);
+      }
+    }
     contentBounds = { x: -60, y: -40, w: (x - L.COL_GAP) + 120, h: maxBottom + 60 };
+    cats = cats.filter(function (c) { return columns[c.key]; });
     buildPills(cats);
   }
+
+
 
   function buildPills(cats) {
     var nav = document.getElementById("pills");
@@ -605,6 +619,10 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
     [].forEach.call(document.querySelectorAll(".pill"), function (p) { p.setAttribute("aria-pressed", String(p.dataset.cat === cat)); });
     if (cat === "all" || !columns[cat]) { fitBounds(contentBounds, true); return; }
     var c = columns[cat];
+    if (cat === "viral-inspirations") {
+      var firstKey = Object.keys(columns).find(function (k) { return /^viral-insp-/.test(k) && k !== "viral-inspirations" && columns[k].x === c.x; });
+      if (firstKey) c = columns[firstKey];
+    }
     // fit the column width; for very tall columns align to top so headers stay visible
     var vw = viewport.clientWidth, vh = viewport.clientHeight, pad = 40;
     var s = Math.min((vw - pad * 2) / c.w, (vh - pad * 2) / c.h);
@@ -635,6 +653,7 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
 
   viewport.addEventListener("pointerdown", function (e) {
     if (e.target.closest && e.target.closest("#inspector")) return;
+    if (e.target.closest && e.target.closest(".insp-post-link")) return;
     pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
     try { viewport.setPointerCapture(e.pointerId); } catch (err) {}
     world.classList.remove("anim");
@@ -1088,10 +1107,14 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
   try { if (localStorage.getItem("grokbot_canvas_theme") === "light") document.body.classList.add("light"); } catch (e) {}
   document.getElementById("dateFilter").addEventListener("change", function (e) {
     dateFilter = e.target.value;
-    if (tab !== "mine") return;
+    closeInfo();
+    closeLightbox();
     select(null);
-    layout();
+    if (tab === "insp") layoutInsp(); else layout();
+    if (activeCat !== "all" && !columns[activeCat]) activeCat = "all";
     goTo(activeCat);
+    statusEl.style.display = frames.length ? "none" : "";
+    if (!frames.length) statusEl.textContent = dateFilter === "all" ? "No UIs found." : "No UIs for this day";
   });
   window.addEventListener("resize", function () { goTo(activeCat); });
 
@@ -1116,13 +1139,37 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
   }
   function loadInsp() {
     if (inspPromise) return inspPromise;
-    inspPromise = getJSON("./showcase-img/ui-inspirations.json").then(function (j) {
-      var arr = Array.isArray(j) ? j : (j && Array.isArray(j.posts) ? j.posts : []);
-      inspPosts = arr.filter(function (p) { return p && Array.isArray(p.images) && p.images.length && p.images[0].url; });
+    function readInspirationFile(url) {
+      return getJSON(url).then(function (j) {
+        var arr = Array.isArray(j) ? j : (j && Array.isArray(j.posts) ? j.posts : []);
+        return arr.filter(function (p) { return p && Array.isArray(p.images) && p.images.length && p.images[0].url; });
+      });
+    }
+    inspPromise = readInspirationFile("./data/viral-ui-inspirations.json").then(function (arr) {
+      var seen = {};
+      inspPosts = arr.filter(function (p) {
+        var id = String(p.id || "");
+        if (!/^\d+$/.test(id) || seen[id]) return false;
+        seen[id] = 1;
+        return /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/\d+$/.test(p.url || "");
+      }).map(function (p) {
+        var out = Object.assign({}, p);
+        out.__date = p.date || String(p.created_at || "").slice(0, 10);
+        out.inspiration = true;
+        return out;
+      });
       var c = document.getElementById("inspCount");
       if (c) c.textContent = String(inspPosts.length);
       return inspPosts;
-    }).catch(function (err) { inspError = err; inspPosts = []; return inspPosts; });
+    }).catch(function () {
+      // Preserve the original source as a fallback if the new repository file is unavailable.
+      return readInspirationFile("./showcase-img/ui-inspirations.json").then(function (arr) {
+        inspPosts = arr;
+        var c = document.getElementById("inspCount");
+        if (c) c.textContent = String(inspPosts.length);
+        return inspPosts;
+      }).catch(function (err) { inspError = err; inspPosts = []; return inspPosts; });
+    });
     return inspPromise;
   }
   function fmtNum(n) {
@@ -1173,6 +1220,18 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
     var who = document.createElement("span");
     who.className = "who";
     who.textContent = "@" + p.author_username + " · " + fmtNum(p.impressions) + " views";
+    if (p.inspiration) {
+      var link = document.createElement("a");
+      link.className = "who insp-post-link";
+      link.href = p.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "@" + p.author_username + " · " + fmtNum(p.likes) + " likes · " + p.category + " · " + shortDate(p.__date) + ", " + p.__date.slice(0, 4);
+      link.title = link.textContent + " — Open on X";
+      link.setAttribute("aria-label", "Open post by @" + p.author_username + " on X: " + link.textContent);
+      who = link;
+      d.dataset.inspirationId = p.id;
+    }
     lab.appendChild(who);
     var img = document.createElement("img");
     img.loading = "lazy";
@@ -1205,7 +1264,81 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
     return d;
   }
 
+  function inspirationCategories() {
+    var counts = {}, cats = [];
+    (inspPosts || []).forEach(function (p) {
+      var name = p.category || "Other";
+      if (!counts[name]) {
+        counts[name] = { key: "viral-insp-" + cats.length, name: name, count: 0 };
+        cats.push(counts[name]);
+      }
+      counts[name].count++;
+    });
+    return cats.sort(function (a, b) { return b.count - a.count; });
+  }
+
+  function renderMergedInspirations(startX, headY) {
+    var list = (inspPosts || []).filter(function (p) { return dateFilter === "all" || p.__date === dateFilter; });
+    var FW = 560, GAP = 32, ROW_GAP = 76, LABEL_H = 26;
+    var x = startX, start = x, maxBottom = headY, cats = [];
+    var firstFrame = frames.length;
+    if (!list.length) return { x: x, bottom: maxBottom, cats: cats };
+    text("page-title", "Inspirations · " + list.length + " posts from X", x, headY - 96, 44);
+
+    inspirationCategories().forEach(function (cat) {
+      var posts = list.filter(function (p) { return (p.category || "Other") === cat.name; })
+        .sort(function (a, b) {
+          if (a.__date !== b.__date) return a.__date < b.__date ? 1 : -1;
+          return (Number(b.likes) || 0) - (Number(a.likes) || 0);
+        });
+      if (!posts.length) return;
+      var desired = posts.length > 100 ? 3 : (posts.length > 10 ? 2 : 1);
+      var cols = Math.max(1, Math.min(desired, posts.length));
+      var secW = cols * FW + (cols - 1) * GAP;
+      var y = headY + 64;
+      var startFrame = frames.length;
+      for (var i = 0; i < posts.length; i += cols) {
+        var row = posts.slice(i, i + cols);
+        var sizes = row.map(function (p) {
+          var im = p.images[0];
+          var w = Number(im.width) || 16, h = Number(im.height) || 10;
+          return Math.max(200, Math.min(640, Math.round(FW * h / w)));
+        });
+        row.forEach(function (p, j) {
+          var src = p.images[0].url;
+          inspFrameEl({ x: x + j * (FW + GAP), y: y + LABEL_H, w: FW, h: sizes[j], src: src, image: p.images[0],
+            post: p, item: p, insp: true, imgIndex: 0,
+            label: "@" + p.author_username, name: "@" + p.author_username });
+        });
+        y += LABEL_H + Math.max.apply(null, sizes) + ROW_GAP;
+      }
+      var head = text("col-head", "Inspirations · " + cat.name, x, headY, 30);
+      var badge = document.createElement("span");
+      badge.className = "count"; badge.textContent = String(posts.length);
+      badge.style.fontSize = "16px"; badge.style.padding = "2px 12px";
+      head.appendChild(badge);
+      var rule = document.createElement("div");
+      rule.className = "col-rule";
+      rule.style.left = x + "px"; rule.style.top = (headY + 48) + "px"; rule.style.width = secW + "px";
+      world.appendChild(rule);
+      columns[cat.key] = { x: x - 40, y: headY - 30, w: secW + 80, h: (y - headY) + 10, frames: frames.slice(startFrame), name: cat.name };
+      cats.push({ key: cat.key, name: cat.name });
+      maxBottom = Math.max(maxBottom, y);
+      x += secW + L.COL_GAP;
+    });
+    columns["viral-inspirations"] = {
+      x: start - 40, y: headY - 30, w: (x - L.COL_GAP - start) + 80,
+      h: (maxBottom - headY) + 10, frames: frames.slice(firstFrame), name: "Inspirations"
+    };
+    cats.unshift({ key: "viral-inspirations", name: "Inspirations" });
+    return { x: x, bottom: maxBottom, cats: cats };
+  }
+
   function layoutInsp() {
+    if (inspPosts && inspPosts.length && inspPosts[0].inspiration) {
+      layout();
+      return;
+    }
     world.innerHTML = "";
     frames = []; columns = {};
     closeInfo();
@@ -1305,10 +1438,21 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
     document.getElementById("ipLikes").textContent = fmtFull(p.likes);
     var br = Number(p.breakout_ratio);
     document.getElementById("ipBreak").textContent = isFinite(br) ? br.toFixed(1).replace(/\.0$/, "") + "×" : "–";
-    document.getElementById("ipText").textContent = p.text || "";
+    var details = p.text || "";
+    if (p.inspiration) {
+      var parts = [details];
+      if (p.note && p.note !== p.text) parts.push(p.note);
+      if (p.why_it_worked && p.why_it_worked !== p.text && p.why_it_worked !== p.note) parts.push(p.why_it_worked);
+      parts.push(fmtFull(p.retweets) + " reposts · " + fmtFull(p.replies) + " replies · " + fmtFull(p.bookmarks) + " bookmarks");
+      parts.push(p.category + " · " + shortDate(p.__date) + ", " + p.__date.slice(0, 4));
+      details = parts.filter(Boolean).join("\n\n");
+      document.getElementById("ipImpr").textContent = fmtFull(p.impressions);
+      if (p.breakout_ratio == null) document.getElementById("ipBreak").textContent = "–";
+    }
+    document.getElementById("ipText").textContent = details;
     var a = document.getElementById("ipLink");
     a.href = p.url || ("https://x.com/" + p.author_username + "/status/" + p.id);
-    document.getElementById("ipTier").textContent = p.tier || "";
+    document.getElementById("ipTier").textContent = p.inspiration ? "Inspirations" : (p.tier || "");
   }
   function openInfo(post, anchorEl, frameEl) {
     if (!post) return;
@@ -1351,10 +1495,18 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
   infoPop.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
 
   /* ---------- init ---------- */
-  loadAll().then(function (res) {
+  Promise.all([loadAll(), loadInsp()]).then(function (results) {
+    var res = results[0];
     items = res.items;
+    var existingUrls = {};
+    items.forEach(function (it) { if (it.xUrl) existingUrls[it.xUrl] = 1; });
+    inspPosts = (inspPosts || []).filter(function (p) { return !existingUrls[p.url]; });
+    document.getElementById("inspCount").textContent = String(inspPosts.length);
+    var dateSet = {};
+    res.dates.forEach(function (d) { dateSet[d] = 1; });
+    inspPosts.forEach(function (p) { if (p.__date) dateSet[p.__date] = 1; });
     var sel = document.getElementById("dateFilter");
-    res.dates.forEach(function (d) {
+    Object.keys(dateSet).sort().reverse().forEach(function (d) {
       var o = document.createElement("option");
       o.value = d; o.textContent = shortDate(d) + ", " + d.slice(0, 4);
       sel.appendChild(o);
@@ -1362,9 +1514,17 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
     if (tab === "insp") { setTab("insp", false); }
     else {
       setTab("mine", false);
+      // Keep the initial focus on existing UIs; the Inspirations pill opens the new set.
+      if (inspPosts.length && items.length) {
+        var right = 0, bottom = 0;
+        CATS.forEach(function (c) {
+          var col = columns[c.key];
+          if (col) { right = Math.max(right, col.x + col.w); bottom = Math.max(bottom, col.y + col.h); }
+        });
+        if (right) fitBounds({ x: -60, y: -40, w: right + 60, h: bottom + 40 }, false);
+      }
     }
     window.__canvasReady = true;
-    loadInsp();
   }).catch(function (err) {
     statusEl.textContent = "Could not load UIs: " + err.message;
   });
