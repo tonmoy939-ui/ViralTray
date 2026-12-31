@@ -457,7 +457,8 @@ a,#foot{overflow-wrap:anywhere}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-<script src="supabase-client.js"></script>
+<script src="niches.js"></script>
+  <script src="supabase-client.js"></script>
 <script src="./onboarding-route.js"></script>
 <script src="confirm-email.js"></script>
 <script>
@@ -502,7 +503,8 @@ window.addEventListener("error", () => { try { const l=document.getElementById("
   const params = new URLSearchParams(window.location.search);
   const queryPlan = params.get("plan");
   const queryMode = params.get("mode");
-  const BUILTIN = ["AI Tools", "UI/UX Design", "SaaS & Startups", "Marketing & Growth", "Indie Hacking", "Frontend Craft"];
+  const BUILTIN = (window.ViralTrayNiches ? window.ViralTrayNiches.list.map(n => n.name) : []).concat(["AI Tools", "UI/UX Design", "SaaS & Startups", "Marketing & Growth", "Indie Hacking", "Frontend Craft"]);
+  const knownNiche = n => BUILTIN.some(b => b.toLowerCase() === String(n).toLowerCase());
   const FALLBACK_CREATORS = ["@rauno", "@levelsio", "@gregisenberg"];
 const CREATOR_SUGGESTIONS = [
   { handle: "@levelsio", niches: ["Indie Hacking", "SaaS & Startups", "AI Tools"] },
@@ -1019,19 +1021,37 @@ const CREATOR_SUGGESTIONS = [
     if (state.niches.length) go("s-creators");
   });
 
+  if (window.ViralTrayNiches) {
+    window.ViralTrayNiches.accounts([]).forEach(a => {
+      if (!CREATOR_SUGGESTIONS.some(c => c.handle.toLowerCase() === a.handle.toLowerCase()))
+        CREATOR_SUGGESTIONS.push({ handle: a.handle, niches: [a.niche] });
+    });
+  }
+
   /* ---------- Creators ---------- */
   let filter = null, showMore = false, browseAll = false;
   const same = (a, b) => a.toLowerCase() === b.toLowerCase();
   const picked = h => state.creators.some(c => same(c, h));
 
   function recommended(niches) {
-    const mine = niches.filter(n => BUILTIN.includes(n));
-    if (!mine.length) return CREATOR_SUGGESTIONS.slice(0, 18);
-    return CREATOR_SUGGESTIONS
+    const C = window.ViralTrayNiches;
+    const mine = niches.filter(knownNiche);
+    if (!mine.length) return C ? C.accounts([]).slice(0, 18).map(a => ({ handle: a.handle, niches: [a.niche] })) : CREATOR_SUGGESTIONS.slice(0, 18);
+    const curated = [];
+    if (C) {
+      const current = mine.filter(n => C.list.some(x => x.name.toLowerCase() === String(n).toLowerCase()));
+      if (current.length) C.accounts(current).forEach(a => {
+        if (!CREATOR_SUGGESTIONS.some(c => c.handle.toLowerCase() === a.handle.toLowerCase()))
+          CREATOR_SUGGESTIONS.push({ handle: a.handle, niches: [a.niche] });
+        curated.push(CREATOR_SUGGESTIONS.find(c => c.handle.toLowerCase() === a.handle.toLowerCase()));
+      });
+    }
+    const legacy = CREATOR_SUGGESTIONS
       .map((c, i) => ({ c, i, m: c.niches.filter(n => mine.includes(n)).length }))
       .filter(x => x.m)
       .sort((a, b) => b.m - a.m || a.i - b.i)
       .map(x => x.c);
+    return curated.concat(legacy.filter(c => !curated.includes(c) && c.niches.some(n => !C || !C.list.some(x => x.name === n))));
   }
   function addCreator(raw) {
     const cleaned = cleanHandle(raw);
@@ -1053,7 +1073,7 @@ const CREATOR_SUGGESTIONS = [
   const chips = list => `<div class="vt-chips">${list.map(c => chip(c.handle)).join("")}</div>`;
 
   function renderSuggestions() {
-    const mine = state.niches.filter(n => BUILTIN.includes(n));
+    const mine = state.niches.filter(knownNiche);
     const q = creatorSearch.value.trim().toLowerCase().replace(/^@+/, "");
     const pills = $("pills");
     pills.hidden = mine.length < 2 || !!q;
