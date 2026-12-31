@@ -8,6 +8,7 @@
 // Deploy with verify_jwt = false; auth is checked here.
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
+import { nicheSourcePrompt, splitNiches } from "./niches.ts";
 
 const MAX_USERS_PER_RUN = 20;
 const DEFAULT_TZ = "Asia/Dhaka";
@@ -190,7 +191,7 @@ async function hasEngineTray(sb: SupabaseClient, t: Target, tab?: string): Promi
 async function targetsForUser(sb: SupabaseClient, p: Profile): Promise<Target[]> {
   const tz = validTz(p.timezone);
   const lp = localParts(tz);
-  const mainNiches = (p.niche || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const mainNiches = splitNiches(p.niche);
   const list: Target[] = [{
     userId: p.id,
     creatorProfileId: null,
@@ -428,9 +429,10 @@ function buildPrompt(
   const creators = t.creators.length ? t.creators.join(", ") : "(none chosen)";
   const sections: string[] = [
     "You are the ghostwriter for an X (Twitter) creator. Write part of today's content tray.",
-    `Creator: ${handle}\nNiche(s): ${t.niche || "general tech, design and AI"}\nVoice / tone: ${t.voice}\nFavourite creators they learn from: ${creators}\nDate: ${t.label}`,
+    `Creator: ${handle}\nNiche(s): ${t.niche || "a varied selection of topics"}\nVoice / tone: ${t.voice}\nFavourite creators they learn from: ${creators}\nDate: ${t.label}`,
     "Global rules:\n" + globalRules,
   ];
+  sections.push(nicheSourcePrompt(t.nichesList, t.creators));
   if (taste.summary) sections.push("Learned creator taste:\n" + taste.summary);
   if (taste.userNotes) sections.push("Creator's own notes about their style:\n" + taste.userNotes);
   if (taste.styleExamples.length) sections.push("Recent drafts this creator liked, posted or edited (match this energy):\n" + taste.styleExamples.join("\n"));
