@@ -211,6 +211,14 @@ h1:focus{outline:none}
 .vt-or{display:flex;align-items:center;gap:12px;margin:14px 0;color:var(--text-muted);font:500 12px var(--font-mono,ui-monospace);letter-spacing:.08em}
 .vt-or::before,.vt-or::after{content:"";flex:1;height:1px;background:var(--border)}
 #oauthError{margin-bottom:10px}
+
+/* Task 4: ready screen sizing on Android after OAuth redirect */
+.vt-col{width:100%;max-width:420px;margin:0 auto;padding:24px 16px;box-sizing:border-box}
+.vt-card{width:100%;max-width:420px;margin:0 auto;box-sizing:border-box}
+body{min-height:100dvh}
+#s-ready .vt-title{font-size:28px;font-weight:700}
+#s-ready .vt-subtitle{font-size:15px}
+#s-ready .vt-btn{height:48px;width:100%}
 </style>
 </head>
 <body>
@@ -383,7 +391,7 @@ h1:focus{outline:none}
     </div>
   </section>
 
-  <p class="vt-foot" id="foot">© 2026 ViralTray. Built for creators who care about taste.</p>
+  <p class="vt-foot" id="foot">© 2026 ViralTray. Built for creators who care about taste. · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
 </main>
 </div>
 
