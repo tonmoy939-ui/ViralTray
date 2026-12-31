@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
-  <script src="auth-gate.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ViralTray — Sign in &amp; Creator Onboarding</title>
@@ -197,7 +196,7 @@ h1:focus{outline:none}
   body{padding-bottom:72px}
   .vt-center{margin-top:4px}
   .vt-col{min-height:calc(100vh - 72px);min-height:calc(100dvh - 72px);padding-bottom:0}
-  /* sits above the auth-gate Lock button instead of under it */
+  /* sits above the bottom edge on mobile */
   .vt-actions{position:sticky;bottom:48px;z-index:5;padding:16px 0 8px;background:linear-gradient(transparent,var(--bg) 30%)}
   .vt-actions::after{content:"";position:absolute;left:0;right:0;top:100%;height:48px;background:var(--bg)}
   #s-welcome .vt-actions,#s-ready .vt-actions{position:static;background:none}
@@ -211,6 +210,14 @@ h1:focus{outline:none}
 .vt-or{display:flex;align-items:center;gap:12px;margin:14px 0;color:var(--text-muted);font:500 12px var(--font-mono,ui-monospace);letter-spacing:.08em}
 .vt-or::before,.vt-or::after{content:"";flex:1;height:1px;background:var(--border)}
 #oauthError{margin-bottom:10px}
+
+/* Task 4: ready screen sizing on Android after OAuth redirect */
+.vt-col{width:100%;max-width:420px;margin:0 auto;padding:24px 16px;box-sizing:border-box}
+.vt-card{width:100%;max-width:420px;margin:0 auto;box-sizing:border-box}
+body{min-height:100dvh}
+#s-ready .vt-title{font-size:28px;font-weight:700}
+#s-ready .vt-subtitle{font-size:15px}
+#s-ready .vt-btn{height:48px;width:100%}
 </style>
 </head>
 <body>
@@ -266,6 +273,20 @@ h1:focus{outline:none}
       <div class="vt-error" id="emailError" role="alert"></div>
       <div class="vt-actions"><button type="submit" class="vt-btn vt-btn-amber">Continue</button></div>
     </form>
+  </section>
+
+  <section class="vt-screen" id="s-confirm" hidden>
+    <div style="margin-top:32px;color:var(--accent)" aria-hidden="true">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+    </div>
+    <h1 class="vt-title" id="confirmTitle" tabindex="-1" style="margin-top:16px">Check your email</h1>
+    <p class="vt-subtitle" id="confirmText"></p>
+    <div class="vt-error" id="confirmError" role="alert"></div>
+    <p class="vt-hint" id="confirmNote" role="status" hidden></p>
+    <div class="vt-actions">
+      <button type="button" class="vt-btn vt-btn-amber" id="resendBtn">Resend email</button>
+      <button type="button" class="vt-link vt-center" id="differentEmailBtn">Use a different email</button>
+    </div>
   </section>
 
   <section class="vt-screen" id="s-password" hidden>
@@ -383,7 +404,7 @@ h1:focus{outline:none}
     </div>
   </section>
 
-  <p class="vt-foot" id="foot">© 2026 ViralTray. Built for creators who care about taste.</p>
+  <p class="vt-foot" id="foot">© 2026 ViralTray. Built for creators who care about taste. · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
 </main>
 </div>
 
@@ -549,7 +570,7 @@ const CREATOR_SUGGESTIONS = [
       $("progressFill").style.width = (step / TOTAL * 100) + "%";
       $("stepLabel").textContent = `Step ${step} of ${TOTAL}` + (id === "s-creators" ? " · Optional" : "");
     }
-    backBtn.classList.toggle("off", !navStack.length || ["s-welcome", "s-building", "s-ready"].includes(id));
+    backBtn.classList.toggle("off", !navStack.length || ["s-welcome", "s-building", "s-ready", "s-confirm"].includes(id));
     $("foot").hidden = !(id === "s-welcome" || id === "s-ready");
     window.scrollTo(0, 0);
 
@@ -658,9 +679,11 @@ const CREATOR_SUGGESTIONS = [
     return (err && err.message) || "Something went wrong. Please try again.";
   }
 
+  let dbPlan = "";
   async function syncLocalProfileFromDb(user) {
     if (!user || !window.ViralTrayDB) return null;
     const row = await window.ViralTrayDB.loadProfile(user.id);
+    if (row) dbPlan = row.plan || "free";
     const prev = readProfile();
     if (row) {
       const local = window.ViralTrayDB.profileRowToLocal(row, prev);
@@ -729,8 +752,7 @@ const CREATOR_SUGGESTIONS = [
           return;
         }
         if (!data || !data.session) {
-          authStatusNote.hidden = false;
-          authStatusNote.textContent = "Almost done! Check your inbox to confirm your email, then come back and log in.";
+          next = () => showConfirmScreen(email);
           return;
         }
         await db.saveProfile(data.user.id, { email: email });
@@ -738,7 +760,14 @@ const CREATOR_SUGGESTIONS = [
         next = () => go("s-plan");
       } else {
         const { data, error } = await db.signIn(email, pwd);
-        if (error) { showStep1Error(friendlyAuthError(error)); return; }
+        if (error) {
+          if (/email not confirmed/i.test(String(error.message || "")) || error.code === "email_not_confirmed") {
+            next = () => showConfirmScreen(email);
+            return;
+          }
+          showStep1Error(friendlyAuthError(error));
+          return;
+        }
         const row = await syncLocalProfileFromDb(data.user);
         authedEmail = email.toLowerCase();
         next = () => afterLogin(row);
@@ -1123,7 +1152,7 @@ const CREATOR_SUGGESTIONS = [
   /* ---------- Ready ---------- */
   document.querySelector("#s-ready form").addEventListener("submit", e => { e.preventDefault(); $("openWorkspace").click(); });
   function renderSummary() {
-    const planText = state.plan === "pro" ? "Creator Pro ($10/mo)" : "Early Bird ($5/mo · Locked forever)";
+    const planText = dbPlan === "creator_pro" ? "Creator Pro ($10/mo)" : (dbPlan === "early_bird" ? "Early Bird ($5/mo · Locked forever)" : "Free trial · 3 days");
     $("readyTitle").textContent = `You're all set, ${state.handle} 🎉`;
     $("summaryBox").innerHTML = [["Plan", planText], ["Platform", state.platform], ["Handle", state.handle], ["Niches", state.niches.join(", ")]]
       .map(r => `<div class="vt-summary-row"><span>${r[0]}</span><strong>${escapeHtml(r[1])}</strong></div>`).join("");
@@ -1150,9 +1179,66 @@ const CREATOR_SUGGESTIONS = [
   // Enter = primary button, also when nothing on the screen is focused
   document.addEventListener("keydown", e => {
     if (e.key !== "Enter" || e.repeat || !current) return;
-    if (e.target.closest && e.target.closest("button, a, input, #tz-auth-gate")) return;
+    if (e.target.closest && e.target.closest("button, a, input")) return;
     const form = $(current).querySelector("form");
     if (form) { e.preventDefault(); form.requestSubmit(); }
+  });
+
+  /* ---------- Confirm email screen ---------- */
+  let confirmEmail = "";
+  let resendTimer = null;
+  function showConfirmScreen(email) {
+    confirmEmail = String(email || state.email || "").trim().toLowerCase();
+    $("confirmText").textContent = `We sent a confirmation link to ${confirmEmail}. Tap it to activate your account, then come back here.`;
+    $("confirmError").textContent = "";
+    $("confirmNote").hidden = true;
+    navStack = [];
+    reset("s-confirm");
+  }
+  function startResendCountdown() {
+    const btn = $("resendBtn");
+    let left = 60;
+    btn.disabled = true;
+    btn.textContent = `Resend in ${left}s`;
+    clearInterval(resendTimer);
+    resendTimer = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(resendTimer);
+        btn.disabled = false;
+        btn.textContent = "Resend email";
+      } else {
+        btn.textContent = `Resend in ${left}s`;
+      }
+    }, 1000);
+  }
+  $("resendBtn").addEventListener("click", async () => {
+    const db = window.ViralTrayDB;
+    const err = $("confirmError"), note = $("confirmNote");
+    err.textContent = "";
+    note.hidden = true;
+    if (!db || !db.client || !confirmEmail) { err.textContent = "Sign-in service could not load. Please try again."; return; }
+    startResendCountdown();
+    try {
+      const { error } = await db.client.auth.resend({
+        type: "signup",
+        email: confirmEmail,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname.replace(/[^/]*$/, "") + "login.html" }
+      });
+      if (error) { err.textContent = friendlyAuthError(error); return; }
+      note.hidden = false;
+      note.textContent = "Sent! Check your inbox (and spam folder).";
+    } catch (e) {
+      err.textContent = "Network error. Please try again.";
+    }
+  });
+  $("differentEmailBtn").addEventListener("click", () => {
+    state.email = "";
+    emailInput.value = "";
+    passwordInput.value = "";
+    authedEmail = "";
+    navStack = [];
+    reset("s-email");
   });
 
   /* ---------- Google / X sign-in (Supabase OAuth) ---------- */

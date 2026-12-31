@@ -52,7 +52,11 @@
 
   async function signUp(email, password) {
     if (!client) return { error: { message: "Supabase library not loaded." } };
-    return client.auth.signUp({ email: String(email).trim().toLowerCase(), password: password });
+    return client.auth.signUp({
+      email: String(email).trim().toLowerCase(),
+      password: password,
+      options: { emailRedirectTo: window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'login.html' }
+    });
   }
 
   async function signIn(email, password) {

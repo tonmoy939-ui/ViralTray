@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Admin — ViralTray</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F59E0B'/%3E%3Crect x='5.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='5.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#0A0A0B;color:#F4F4F5;font-family:"Inter",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.5}
+body{overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #F59E0B;outline-offset:2px}
+.top{height:64px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #232326}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:600}
+.mark{width:24px;height:24px;border-radius:6px;background:#F59E0B;color:#09090B;display:inline-flex;align-items:center;justify-content:center}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+h1{margin:0 0 16px;font-size:26px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
+@media (min-width:768px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:#141416;border:1px solid #232326;border-radius:14px;padding:16px}
+.stat b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.stat span{color:#A1A1AA;font-size:13px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.search{flex:1 1 220px;height:40px;padding:0 12px;border-radius:10px;border:1px solid #232326;background:#141416;color:#F4F4F5}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chip{height:32px;padding:0 14px;border-radius:999px;border:1px solid #232326;background:#141416;color:#A1A1AA;white-space:nowrap}
+.chip.on{background:#F59E0B;border-color:#F59E0B;color:#0A0A0B;font-weight:600}
+.btn{height:40px;padding:0 14px;border-radius:10px;border:1px solid #232326;background:#141416;color:#F4F4F5}
+.btn.primary{background:#F59E0B;border-color:#F59E0B;color:#0A0A0B;font-weight:600}
+.cards{display:grid;gap:12px}
+.user{background:#141416;border:1px solid #232326;border-radius:14px;padding:16px;display:grid;gap:6px}
+.user .email{font-weight:600;overflow-wrap:anywhere}
+.muted{color:#A1A1AA;font-size:13px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:11px;font-weight:600;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.table-wrap{display:none;overflow-x:auto;border:1px solid #232326;border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #232326;white-space:nowrap}
+th{color:#A1A1AA;font-weight:600;font-size:12px}
+@media (min-width:768px){.cards{display:none}.table-wrap{display:block}}
+.msg{max-width:400px;margin:48px auto;background:#141416;border:1px solid #232326;border-radius:14px;padding:24px;text-align:center}
+</style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="workspace.html">
+      <span class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.2"/></svg></span>
+      <span>ViralTray</span>
+    </a>
+    <span class="muted">Admin</span>
+  </header>
+  <main class="wrap" id="app">
+    <p class="muted" id="loading">Loading…</p>
+    <div class="msg" id="denied" hidden>
+      <h1 style="font-size:22px">Admins only</h1>
+      <p class="muted">This page is private.</p>
+    </div>
+    <div id="dash" hidden>
+      <h1>Users</h1>
+      <div class="stats" id="stats"></div>
+      <div class="toolbar">
+        <input class="search" id="search" type="search" placeholder="Search email or handle" aria-label="Search email or handle">
+        <button type="button" class="btn" id="refreshBtn">Refresh</button>
+        <button type="button" class="btn primary" id="csvBtn">Export CSV</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="cards" id="cards"></div>
+      <div class="table-wrap"><table><thead><tr>
+        <th>Email</th><th>Handle</th><th>Provider</th><th>Plan</th><th>Trial</th><th>Signed up</th><th>Last sign-in</th><th>Drafts</th><th>Confirmed</th>
+      </tr></thead><tbody id="tbody"></tbody></table></div>
+    </div>
+  </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="supabase-client.js"></script>
+<script>
+(function () {
+  var VT = window.ViralTrayDB;
+  var users = [];
+  var filter = "all";
+  var query = "";
+  var chips = [["all","All"],["trial","Trial"],["paid","Paid"],["expired","Expired"],["unconfirmed","Unconfirmed"]];
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function paid(u) { return u.plan === "early_bird" || u.plan === "creator_pro"; }
+  function expired(u) {
+    if (paid(u)) return false;
+    if (!u.trial_ends_at) return false;
+    return new Date(u.trial_ends_at).getTime() <= Date.now();
+  }
+  function onTrial(u) { return !paid(u) && !expired(u); }
+  function daysLeft(u) {
+    if (paid(u) || !u.trial_ends_at) return "—";
+    var ms = new Date(u.trial_ends_at).getTime() - Date.now();
+    if (ms <= 0) return "Ended";
+    var d = Math.ceil(ms / 86400000);
+    return d < 1 ? "Last day" : d + (d === 1 ? " day" : " days");
+  }
+  function fmt(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso);
+    if (isNaN(d)) return "—";
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  function providerLabel(p) {
+    p = String(p || "email").toLowerCase();
+    if (p === "google") return "Google";
+    if (p === "x" || p === "twitter") return "X";
+    return "Email";
+  }
+  function planInfo(u) {
+    if (u.plan === "early_bird") return ["Early Bird", "#22C55E"];
+    if (u.plan === "creator_pro") return ["Creator Pro", "#3B82F6"];
+    if (expired(u)) return ["Expired", "#EF4444"];
+    return ["Trial", "#F59E0B"];
+  }
+  function pill(text, color) {
+    return '<span class="pill" style="background:' + color + '26;color:' + color + '">' + esc(text) + '</span>';
+  }
+  function handle(u) {
+    if (!u.x_handle) return "—";
+    return u.x_handle.charAt(0) === "@" ? u.x_handle : "@" + u.x_handle;
+  }
+  function visible() {
+    var q = query.trim().toLowerCase();
+    return users.filter(function (u) {
+      if (filter === "trial" && !onTrial(u)) return false;
+      if (filter === "paid" && !paid(u)) return false;
+      if (filter === "expired" && !expired(u)) return false;
+      if (filter === "unconfirmed" && u.email_confirmed) return false;
+      if (!q) return true;
+      return String(u.email || "").toLowerCase().indexOf(q) >= 0 || String(u.x_handle || "").toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function renderStats() {
+    var week = Date.now() - 7 * 86400000;
+    var items = [
+      ["Total users", users.length],
+      ["Confirmed emails", users.filter(function (u) { return u.email_confirmed; }).length],
+      ["On trial", users.filter(onTrial).length],
+      ["Paid", users.filter(paid).length],
+      ["Trial expired", users.filter(expired).length],
+      ["Signups last 7 days", users.filter(function (u) { return u.created_at && new Date(u.created_at).getTime() >= week; }).length]
+    ];
+    document.getElementById("stats").innerHTML = items.map(function (it) {
+      return '<div class="stat"><b>' + it[1] + '</b><span>' + it[0] + '</span></div>';
+    }).join("");
+  }
+  function renderChips() {
+    document.getElementById("chips").innerHTML = chips.map(function (c) {
+      return '<button type="button" class="chip' + (filter === c[0] ? " on" : "") + '" data-filter="' + c[0] + '">' + c[1] + '</button>';
+    }).join("");
+  }
+  function rowHtml(u) {
+    var pl = planInfo(u);
+    return {
+      email: esc(u.email || "—"),
+      handle: esc(handle(u)),
+      provider: pill(providerLabel(u.provider), "#A1A1AA"),
+      plan: pill(pl[0], pl[1]),
+      trial: esc(daysLeft(u)),
+      signed: esc(fmt(u.created_at)),
+      last: esc(fmt(u.last_sign_in_at)),
+      drafts: esc(u.drafts_count == null ? 0 : u.drafts_count),
+      confirmed: u.email_confirmed ? "✓" : "✕"
+    };
+  }
+  function renderList() {
+    var list = visible();
+    document.getElementById("cards").innerHTML = list.map(function (u) {
+      var r = rowHtml(u);
+      return '<article class="user"><div class="email">' + r.email + '</div><div class="muted">' + r.handle + '</div><div class="pills">' + r.provider + r.plan + '</div><div class="muted">Trial: ' + r.trial + ' · Signed up ' + r.signed + '</div><div class="muted">Last sign-in ' + r.last + ' · Drafts ' + r.drafts + ' · Confirmed ' + r.confirmed + '</div></article>';
+    }).join("") || '<p class="muted">No users match.</p>';
+    document.getElementById("tbody").innerHTML = list.map(function (u) {
+      var r = rowHtml(u);
+      return '<tr><td>' + r.email + '</td><td>' + r.handle + '</td><td>' + r.provider + '</td><td>' + r.plan + '</td><td>' + r.trial + '</td><td>' + r.signed + '</td><td>' + r.last + '</td><td>' + r.drafts + '</td><td>' + r.confirmed + '</td></tr>';
+    }).join("");
+  }
+  function render() { renderStats(); renderChips(); renderList(); }
+
+  function csvCell(v) {
+    var s = String(v == null ? "" : v);
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function exportCsv() {
+    var lines = [["email","handle","provider","plan","trial_days_left","signed_up","last_sign_in","drafts","confirmed"].join(",")];
+    visible().forEach(function (u) {
+      lines.push([u.email, handle(u), providerLabel(u.provider), planInfo(u)[0], daysLeft(u), fmt(u.created_at), fmt(u.last_sign_in_at), u.drafts_count, u.email_confirmed ? "yes" : "no"].map(csvCell).join(","));
+    });
+    var d = new Date();
+    var name = "viraltray-users-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".csv";
+    var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  async function load() {
+    document.getElementById("loading").hidden = false;
+    document.getElementById("dash").hidden = true;
+    document.getElementById("denied").hidden = true;
+    var res = await VT.client.rpc("admin_list_users");
+    document.getElementById("loading").hidden = true;
+    if (res.error) {
+      document.getElementById("denied").hidden = false;
+      return;
+    }
+    users = Array.isArray(res.data) ? res.data : [];
+    document.getElementById("dash").hidden = false;
+    render();
+  }
+
+  document.getElementById("chips").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-filter]");
+    if (!b) return;
+    filter = b.getAttribute("data-filter");
+    renderChips();
+    renderList();
+  });
+  document.getElementById("search").addEventListener("input", function (e) {
+    query = e.target.value;
+    renderList();
+  });
+  document.getElementById("refreshBtn").addEventListener("click", load);
+  document.getElementById("csvBtn").addEventListener("click", exportCsv);
+
+  (async function boot() {
+    if (!VT || !VT.client) { document.getElementById("loading").textContent = "Could not load."; return; }
+    var session = await VT.getSession();
+    if (!session || !session.user) { window.location.href = "login.html?mode=login"; return; }
+    await load();
+  })();
+})();
+</script>
+</body>
+</html>

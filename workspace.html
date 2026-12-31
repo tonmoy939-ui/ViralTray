@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
-  <script src="auth-gate.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ViralTray — Daily Creator Workspace</title>
@@ -2775,6 +2774,19 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
 </style>
 </head>
 <body>
+<div id="vtTrialBanner" role="status" hidden style="height:44px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px;background:#1A1408;border-bottom:1px solid #F59E0B;font-size:14px;color:#F4F4F5;">
+  <span id="vtTrialText">Free trial</span>
+  <a href="index.html#pricing" style="display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:8px;background:#F59E0B;color:#0A0A0B;font-size:13px;font-weight:600;text-decoration:none;">Choose plan</a>
+</div>
+<div id="vtTrialOverlay" hidden style="position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:rgba(10,10,11,.92);">
+  <div style="width:100%;max-width:400px;background:#141416;border:1px solid #232326;border-radius:16px;padding:28px 22px;text-align:center;box-sizing:border-box;">
+    <h2 style="margin:0 0 10px;font-size:22px;font-weight:700;color:#F4F4F5;">Your free trial has ended</h2>
+    <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#A1A1AA;">Pick a plan to keep getting a fresh tray every morning. Your drafts are saved.</p>
+    <a href="index.html#pricing" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:#F59E0B;color:#0A0A0B;font-weight:600;text-decoration:none;">See plans</a>
+    <button type="button" id="vtTrialSignOut" style="margin-top:12px;background:none;border:0;color:#A1A1AA;font-size:14px;cursor:pointer;">Sign out</button>
+  </div>
+</div>
+<style>#vtTrialBanner[hidden],#vtTrialOverlay[hidden]{display:none!important}</style>
 <div id="vtDemoBanner" role="status" hidden style="position:sticky;top:0;z-index:130;display:flex;justify-content:center;align-items:center;gap:8px;padding:7px 14px;font:500 12.5px/1.4 var(--font-sans);background:var(--accent-soft);color:var(--text);border-bottom:1px solid var(--border);">
   <span>Demo Mode — changes are saved only in this browser.</span>
   <a href="login.html" style="color:var(--accent);font-weight:600;text-decoration:underline;">Sign in to save →</a>
@@ -7023,10 +7035,41 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     syncChangesToCloud();
   };
 
+  function applyTrialState(row) {
+    const banner = document.getElementById("vtTrialBanner");
+    const overlay = document.getElementById("vtTrialOverlay");
+    if (!banner || !overlay) return;
+    banner.hidden = true;
+    overlay.hidden = true;
+    const plan = String((row && row.plan) || "").trim();
+    if (plan === "early_bird" || plan === "creator_pro") return;
+    if (plan && plan !== "free") return;
+    const end = row && row.trial_ends_at ? new Date(row.trial_ends_at).getTime() : NaN;
+    if (!isFinite(end)) return;
+    const msLeft = end - Date.now();
+    if (msLeft <= 0) {
+      overlay.hidden = false;
+      const out = document.getElementById("vtTrialSignOut");
+      if (out && !out.dataset.bound) {
+        out.dataset.bound = "1";
+        out.addEventListener("click", async () => {
+          if (VT) await VT.signOut();
+          try { localStorage.removeItem("viraltray-profile"); } catch (e) {}
+          window.location.href = "login.html?mode=login";
+        });
+      }
+      return;
+    }
+    const days = Math.ceil(msLeft / 86400000);
+    document.getElementById("vtTrialText").textContent = msLeft < 86400000 ? "Free trial · Last day" : `Free trial · ${days} day${days === 1 ? "" : "s"} left`;
+    banner.hidden = false;
+  }
+
   async function loadCloudProfile() {
     if (!cloudUser || !VT) return;
     const row = await VT.loadProfile(cloudUser.id);
     if (!row) return;
+    applyTrialState(row);
 
     const prevLocal = (() => {
       try {
@@ -7158,6 +7201,23 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     window.addEventListener("resize", syncH);
   }
 
+  async function requestTrayIfMissingToday() {
+    try {
+      if (!cloudUser || !sb) return;
+      const tz = (profile && profile.timezone) || Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka";
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      const { count, error } = await sb.from("drafts").select("id", { count: "exact", head: true }).eq("user_id", cloudUser.id).eq("day_date", today);
+      if (error || count) return;
+      const session = await VT.getSession();
+      if (!session || !session.access_token) return;
+      await fetch("https://pxgnntwyxljkbicybdhc.supabase.co/functions/v1/generate-trays", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: "sb_publishable_dWaU6C1gD-WtFnkro71OSA_K64uIFZz" },
+        body: JSON.stringify({ mode: "self" })
+      });
+    } catch (e) {}
+  }
+
   async function bootWorkspace() {
     const params = new URLSearchParams(window.location.search);
     const isDemo = params.get("demo") === "1" || localStorage.getItem("viraltray-demo-mode") === "1";
@@ -7198,6 +7258,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
         }
 
         hydrateProfileUI();
+        await requestTrayIfMissingToday();
         await loadCloudDrafts(activeProfileId);
         renderWorkspace();
         return;
