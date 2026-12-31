@@ -3153,7 +3153,8 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-<script src="supabase-client.js"></script>
+<script src="niches.js"></script>
+  <script src="supabase-client.js"></script>
 <script src="./onboarding-route.js"></script>
 <script>
 /* ==========================================================================
@@ -3181,7 +3182,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     "Marketing & Growth",
     "Indie Hacking",
     "Frontend Craft"
-  ];
+  ].concat(window.ViralTrayNiches ? window.ViralTrayNiches.list.map(n => n.name) : []);
 
   const CREATOR_SUGGESTIONS = [
     { handle: "@levelsio", niches: ["Indie Hacking", "SaaS & Startups", "AI Tools"] },
@@ -5133,6 +5134,21 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   });
 
   function apRecommendedCreators(niches) {
+    const C = window.ViralTrayNiches;
+    if (C) {
+      const current = niches.filter(n => C.list.some(x => x.name.toLowerCase() === String(n).toLowerCase()));
+      if (current.length || !niches.some(n => BUILTIN_NICHES.includes(n))) {
+        const selected = C.accounts(current).slice(0, 10).map(a => ({ handle: a.handle, niches: [a.niche] }));
+        const legacy = niches.filter(n => !current.includes(n) && BUILTIN_NICHES.includes(n));
+        const extra = legacy.length ? CREATOR_SUGGESTIONS.filter(c => c.niches.some(n => legacy.includes(n))).slice(0, 5) : [];
+        const mixed = [];
+        for (let i = 0; i < 10; i++) {
+          if (selected[i]) mixed.push(selected[i]);
+          if (extra[i]) mixed.push(extra[i]);
+        }
+        return mixed.filter((c, i) => mixed.findIndex(x => x.handle.toLowerCase() === c.handle.toLowerCase()) === i).slice(0, 10);
+      }
+    }
     const mine = niches.filter(n => BUILTIN_NICHES.includes(n));
     if (!mine.length) return CREATOR_SUGGESTIONS.slice(0, 10);
     return CREATOR_SUGGESTIONS

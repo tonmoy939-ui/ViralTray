@@ -51,6 +51,25 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#F59E0B}
 .chip{background:#0A0A0B;border:1px solid #27272A;border-radius:999px;padding:4px 10px;font-size:12px;color:#E4E4E7}
 .ref-code{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ref-code code{background:#0A0A0B;border:1px solid #27272A;border-radius:8px;padding:8px 12px;font-size:13px;color:#F59E0B;word-break:break-all;flex:1;min-width:0}
+[hidden]{display:none!important}
+.vt-ns{margin-top:14px}
+.vt-ns-title{display:block;font-size:13px;font-weight:500;color:#E4E4E7;margin:0 0 5px}
+.vt-ns-hint{font-size:12.5px;color:#A1A1AA;margin:0 0 10px}
+.vt-ns-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vt-ns-chip{font:inherit;font-size:13px;cursor:pointer;min-width:0;width:100%;min-height:42px;border:1px solid #303034;background:#0A0A0B;color:#E4E4E7;border-radius:12px;padding:8px 10px;text-align:left;overflow-wrap:anywhere}
+.vt-ns-chip small{display:block;color:#A1A1AA;font-size:11.5px;margin-top:2px}
+.vt-ns-chip:hover{border-color:#F59E0B}
+.vt-ns-chip:focus-visible,.vt-ns-more:focus-visible{outline:2px solid #F59E0B;outline-offset:2px}
+.vt-ns-chip[aria-pressed=true]{background:#F59E0B1F;border-color:#F59E0B;color:#FCD34D}
+.vt-ns-chip:disabled{opacity:.6;cursor:default}
+.vt-ns-more{background:none;border:0;color:#A1A1AA;font:inherit;font-size:13px;padding:8px 0;text-decoration:underline;cursor:pointer}
+.vt-ns-error{color:#FCA5A5;font-size:13px;margin:6px 0 0}
+.vt-ns-error:empty{display:none}
+#sNichePicker{margin-top:10px}
+#sNichePicker summary{cursor:pointer;color:#A1A1AA;font-size:13px}
+#sNichePicker .vt-ns-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+@media(min-width:720px){.vt-ns-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:340px){.vt-ns-grid,#sNichePicker .vt-ns-grid{grid-template-columns:1fr}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
@@ -141,6 +160,11 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#F59E0B}
           <div>
             <label for="sNiche">Niches (comma-separated)</label>
             <input id="sNiche" type="text" placeholder="UI/UX Design, AI Tools">
+          <details id="sNichePicker">
+            <summary>Choose from curated topics</summary>
+            <div class="vt-ns-grid" id="sNicheOptions"></div>
+            <p class="vt-ns-error" id="sNicheError" role="alert"></p>
+          </details>
           </div>
           <div>
             <label for="sDrop">Daily tray time</label>
@@ -149,6 +173,13 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#F59E0B}
         </div>
         <label for="sCreators">Favourite creators (comma-separated handles)</label>
         <input id="sCreators" type="text" placeholder="@levelsio, @steveschoger, @dan_abramov">
+        <div class="vt-ns">
+          <div class="vt-ns-title" id="sSuggestedLabel">Suggested creators for your topics</div>
+          <p class="vt-ns-hint">Tap a creator to add them, then save your settings.</p>
+          <div class="vt-ns-grid" id="sCreatorSuggestions" role="group" aria-labelledby="sSuggestedLabel"></div>
+          <button type="button" class="vt-ns-more" id="sMoreSuggestions" aria-controls="sCreatorSuggestions" aria-expanded="false" hidden>Show more suggestions</button>
+          <p class="vt-ns-error" id="sCreatorError" role="alert"></p>
+        </div>
         <div class="row-end">
           <span class="status" id="settingsStatus"></span>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -170,6 +201,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#F59E0B}
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+  <script src="niches.js"></script>
   <script src="supabase-client.js"></script>
 <script src="./onboarding-route.js"></script>
   <script>
@@ -204,6 +236,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#F59E0B}
         document.getElementById("sVoice").value = prof.voice_tone || "sharp-casual";
         document.getElementById("sDrop").value = prof.drop_time || "06:00";
         document.getElementById("sCreators").value = Array.isArray(prof.favorite_creators) ? prof.favorite_creators.join(", ") : "";
+        document.dispatchEvent(new Event("viraltray:settings-loaded"));
         if (showRef && prof.referral_code) {
           var link = location.origin + location.pathname.replace(/[^/]*$/, "") + "login.html?ref=" + encodeURIComponent(prof.referral_code);
           document.getElementById("refLinkText").textContent = link;
@@ -286,5 +319,90 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#F59E0B}
       });
     })();
   </script>
+<script>
+(function () {
+  "use strict";
+  var C = window.ViralTrayNiches;
+  if (!C) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var niche = $("sNiche"), creators = $("sCreators");
+  var expanded = false;
+  var norm = function (h) { return "@" + String(h || "").trim().replace(/^@/, "").toLowerCase(); };
+  var same = function (a, b) { return String(a).trim().toLowerCase() === String(b).trim().toLowerCase(); };
+  var list = function () { return creators.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean); };
+  var hasCreator = function (h) { return list().some(function (c) { return norm(c) === norm(h); }); };
+
+  function render() {
+    var active = document.activeElement;
+    var focus = active && active.dataset ? active.dataset.nsKey : null;
+    var picked = C.split(niche.value);
+    var options = $("sNicheOptions"); options.textContent = "";
+    C.list.forEach(function (n) {
+      var on = picked.some(function (p) { return same(p, n.name); });
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "vt-ns-chip"; b.textContent = n.name;
+      b.dataset.nsKey = "n:" + n.id;
+      b.setAttribute("aria-pressed", String(on));
+      b.addEventListener("click", function () {
+        var next = C.split(niche.value);
+        $("sNicheError").textContent = "";
+        if (next.some(function (p) { return same(p, n.name); })) {
+          next = next.filter(function (p) { return !same(p, n.name); });
+        } else if (next.length >= 5) {
+          $("sNicheError").textContent = "You can choose up to 5 topics.";
+          return;
+        } else next.push(n.name);
+        niche.value = next.join(", ");
+        render();
+      });
+      options.appendChild(b);
+    });
+
+    var box = $("sCreatorSuggestions"); box.textContent = "";
+    var accounts = C.accounts(picked);
+    (expanded ? accounts : accounts.slice(0, 9)).forEach(function (a) {
+      var on = hasCreator(a.handle);
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "vt-ns-chip";
+      b.dataset.nsKey = "c:" + a.handle;
+      b.setAttribute("aria-pressed", String(on));
+      b.setAttribute("aria-label", (on ? "Added " : "Add ") + a.handle);
+      b.textContent = (on ? "✓ " : "+ ") + a.handle;
+      var small = document.createElement("small");
+      var topic = document.createElement("span"); topic.textContent = a.niche;
+      var followers = document.createElement("span"); followers.textContent = a.followers + " followers";
+      small.appendChild(topic); small.appendChild(document.createTextNode(" · ")); small.appendChild(followers);
+      b.appendChild(small);
+      b.addEventListener("click", function () {
+        $("sCreatorError").textContent = "";
+        if (hasCreator(a.handle)) return;
+        var next = list();
+        if (next.length >= 5) {
+          $("sCreatorError").textContent = "You can choose up to 5 creators. Remove one to add another.";
+          return;
+        }
+        next.push(a.handle);
+        creators.value = next.join(", ");
+        render();
+      });
+      box.appendChild(b);
+    });
+    $("sMoreSuggestions").hidden = accounts.length <= 9;
+    $("sMoreSuggestions").textContent = expanded ? "Show fewer suggestions" : "Show more suggestions";
+    $("sMoreSuggestions").setAttribute("aria-expanded", String(expanded));
+    if (focus) {
+      Array.prototype.some.call(document.querySelectorAll("[data-ns-key]"), function (el) {
+        if (el.dataset.nsKey === focus) { el.focus({ preventScroll: true }); return true; }
+        return false;
+      });
+    }
+  }
+  niche.addEventListener("input", function () { $("sNicheError").textContent = ""; render(); });
+  creators.addEventListener("input", function () { $("sCreatorError").textContent = ""; render(); });
+  $("sMoreSuggestions").addEventListener("click", function () { expanded = !expanded; render(); });
+  document.addEventListener("viraltray:settings-loaded", render);
+  render();
+})();
+</script>
 </body>
 </html>

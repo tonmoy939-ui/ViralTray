@@ -1584,6 +1584,7 @@ window.ViralTrayTranslations = {
   "1.59M followers": "1.59M ফলোয়ার",
   "2.05M followers": "2.05M ফলোয়ার",
   "831K followers": "831K ফলোয়ার",
-  "1.56M followers": "1.56M ফলোয়ার"
+  "1.56M followers": "1.56M ফলোয়ার",
+  "Choose from curated topics": "নির্বাচিত বিষয়ের তালিকা থেকে বেছে নিন"
  }
 };
