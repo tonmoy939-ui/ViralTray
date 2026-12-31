@@ -1,0 +1,1383 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<script src="auth-gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin — ViralTray</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F59E0B'/%3E%3Crect x='5.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='5.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0A0B;--card:#141416;--card2:#1A1A1E;--border:#232326;--border2:#323238;--text:#F4F4F5;--muted:#A1A1AA;--accent:#F59E0B;--ok:#22C55E;--danger:#EF4444;--blue:#3B82F6}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Inter",system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden;min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+button,input,textarea,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* Lock Screen */
+.lock-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:16px;margin-bottom:16px}
+.brand-mark{width:26px;height:26px;border-radius:7px;background:var(--accent);color:#09090B;display:inline-flex;align-items:center;justify-content:center}
+.lock-card h1{margin:0 0 6px;font-size:20px;font-weight:700}
+.lock-card p{margin:0 0 18px;font-size:13px;color:var(--muted)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px;color:#E4E4E7}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=time],input[type=date],textarea,select{
+  width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:9px;padding:9px 11px;font-size:13.5px;color:var(--text)
+}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:var(--card2);color:var(--text);white-space:nowrap}
+.btn:hover{border-color:#52525B}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-amber{background:var(--accent);color:#09090B;border-color:var(--accent)}
+.btn-danger{background:rgba(239,68,68,.12);color:var(--danger);border-color:rgba(239,68,68,.4)}
+.btn-ok{background:rgba(34,197,94,.12);color:var(--ok);border-color:rgba(34,197,94,.4)}
+.btn-sm{padding:5px 9px;font-size:12px;border-radius:7px}
+.btn-full{width:100%}
+.oauth-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.msg{margin-top:10px;font-size:13px}
+.msg.err{color:var(--danger)}
+.msg.ok{color:var(--ok)}
+.divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:12px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
+
+/* App Shell */
+.shell{display:flex;min-height:100vh}
+.sidebar{display:none;width:228px;flex-shrink:0;background:var(--card);border-right:1px solid var(--border);padding:16px 12px;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+@media(min-width:860px){.sidebar{display:flex}}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(10,10,11,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mobile-nav{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--card);-webkit-overflow-scrolling:touch}
+@media(min-width:860px){.mobile-nav{display:none}}
+.nav-btn{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;text-align:left;width:100%}
+.mobile-nav .nav-btn{width:auto;padding:6px 11px;font-size:12.5px}
+.nav-btn:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.nav-btn.active{background:rgba(245,158,11,.13);color:var(--accent);border-color:rgba(245,158,11,.35)}
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid var(--border2);color:var(--muted)}
+.badge.ok{color:var(--ok);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)}
+.badge.warn{color:var(--accent);border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.1)}
+.badge.err{color:var(--danger);border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.1)}
+.badge.blue{color:var(--blue);border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.1)}
+.content{padding:16px;max-width:1200px;width:100%;margin:0 auto}
+
+/* Banners & Cards */
+.banner{padding:11px 14px;border-radius:11px;border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);color:#FDE68A;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.banner.red{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.1);color:#FCA5A5}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+@media(min-width:640px){.kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;min-width:0}
+.kpi-v{font-size:22px;font-weight:700;line-height:1.15;word-break:break-word}
+.kpi-l{font-size:12px;color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:14px}
+@media(min-width:800px){.grid2{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;min-width:0;margin-bottom:14px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.card h2{margin:0;font-size:15.5px;font-weight:600}
+.card h3{margin:12px 0 6px;font-size:14px;font-weight:600}
+.sub{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:5px 10px;border-radius:999px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:12px;cursor:pointer}
+.chip.active{background:rgba(245,158,11,.15);color:var(--accent);border-color:rgba(245,158,11,.45)}
+
+/* Tables & Lists */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-weight:600;background:#101012;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.clickable{cursor:pointer}
+tr.clickable:hover td{background:rgba(255,255,255,.025)}
+.item-list{display:flex;flex-direction:column;gap:8px}
+.item-row{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.pre-box{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:12.5px;max-height:240px;overflow-y:auto}
+.diff-add{color:#4ADE80;background:rgba(34,197,94,.08);display:block;padding:1px 4px}
+.diff-del{color:#F87171;background:rgba(239,68,68,.08);display:block;padding:1px 4px}
+
+/* Modal / Drawer */
+.modal-bg{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{width:100%;max-width:680px;max-height:90vh;overflow-y:auto;background:var(--card);border:1px solid var(--border2);border-radius:15px;padding:20px}
+.toast{position:fixed;bottom:18px;right:18px;z-index:300;background:#18181B;border:1px solid var(--border2);color:var(--text);padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+
+/* SVG Charts */
+.chart-svg{width:100%;height:120px;display:block}
+</style>
+</head>
+<body>
+
+<!-- ==================== LOCK SCREEN ==================== -->
+<div id="lockScreen" class="lock-wrap">
+  <div class="lock-card">
+    <div class="brand">
+      <span class="brand-mark"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.2"/></svg></span>
+      <span>ViralTray Admin</span>
+    </div>
+
+    <div id="loginView">
+      <h1>Admin Sign In</h1>
+      <p>Authorized team members only. Sessions expire after 30 minutes of inactivity.</p>
+      <form id="loginForm">
+        <div class="field"><label for="lEmail">Email</label><input id="lEmail" type="email" required autocomplete="email" placeholder="admin@viraltray.app"></div>
+        <div class="field"><label for="lPass">Password</label><input id="lPass" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+        <button type="submit" class="btn btn-amber btn-full" id="lSubmit">Sign In</button>
+      </form>
+      <div style="margin-top:8px;text-align:right"><button type="button" id="forgotBtn" style="background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer">Forgot password?</button></div>
+      <div class="divider">or continue with</div>
+      <div class="oauth-row">
+        <button type="button" class="btn" id="oauthGoogle">Google</button>
+        <button type="button" class="btn" id="oauthX">X (Twitter)</button>
+      </div>
+      <div id="lockMsg" class="msg"></div>
+    </div>
+
+    <div id="mfaChallengeView" class="hidden">
+      <h1>Two-step verification</h1>
+      <p>Enter the 6-digit code from your authenticator app.</p>
+      <form id="mfaForm">
+        <div class="field"><label for="mfaCode">6-digit code</label><input id="mfaCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" required></div>
+        <button type="submit" class="btn btn-amber btn-full" id="mfaSubmit">Verify &amp; Enter</button>
+      </form>
+      <div style="margin-top:10px;text-align:center"><button type="button" class="btn btn-sm" id="mfaSignOut">Sign out</button></div>
+      <div id="mfaMsg" class="msg"></div>
+    </div>
+
+    <div id="recoveryView" class="hidden">
+      <h1>Set a new password</h1>
+      <p>Choose a strong password for your admin account.</p>
+      <form id="recoveryForm">
+        <div class="field"><label for="newPass">New password (min 8 chars)</label><input id="newPass" type="password" minlength="8" required></div>
+        <button type="submit" class="btn btn-amber btn-full">Update password</button>
+      </form>
+      <div id="recMsg" class="msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ADMIN SHELL ==================== -->
+<div id="adminShell" class="shell hidden">
+  <aside class="sidebar">
+    <div class="brand" style="padding:4px 8px">
+      <span class="brand-mark"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.2"/></svg></span>
+      <span>ViralTray Admin</span>
+    </div>
+    <div id="sideNav"></div>
+    <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)">
+      <div id="adminEmailLabel" style="word-break:break-all;margin-bottom:8px"></div>
+      <button type="button" class="btn btn-sm btn-full" id="signOutBtn">Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <strong id="pageTitle">Overview</strong>
+        <span class="badge warn" id="mfaBadge"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button type="button" class="btn btn-sm" id="refreshTabBtn">Refresh</button>
+        <a href="workspace.html" class="btn btn-sm">Workspace</a>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobileNav"></nav>
+    <div class="content">
+      <div id="mfaPromptBanner" class="banner hidden">
+        <span><strong>Protect your admin panel:</strong> Turn on two-step login (authenticator app) so a leaked password alone can never open admin.</span>
+        <button type="button" class="btn btn-amber btn-sm" id="jumpMfaBtn">Turn on two-step login</button>
+      </div>
+      <div id="tabBody"></div>
+    </div>
+  </div>
+</div>
+
+<div id="modalRoot" class="modal-bg hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="supabase-client.js"></script>
+<script>
+(function () {
+  "use strict";
+  var VT = window.ViralTrayDB;
+  var sb = VT && VT.client;
+  var BUILTIN_NICHES = ["AI Tools", "UI/UX Design", "SaaS & Startups", "Marketing & Growth", "Indie Hacking", "Frontend Craft"];
+  var TABS = [
+    { id: "overview", label: "Overview" },
+    { id: "users", label: "Users" },
+    { id: "payments", label: "Payments" },
+    { id: "engine", label: "Engine & A/B" },
+    { id: "knowledge", label: "Knowledge" },
+    { id: "quality", label: "Quality Check" },
+    { id: "feedback", label: "Feedback" },
+    { id: "email", label: "Email & Waitlist" },
+    { id: "support", label: "Support" },
+    { id: "referrals", label: "Referrals" },
+    { id: "settings", label: "Settings & Audit" }
+  ];
+
+  var state = {
+    user: null,
+    activeTab: "overview",
+    mfaEnrolled: false,
+    usersCache: [],
+    usersFilter: "all",
+    usersSearch: "",
+    idleTimer: null
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmtDate(d) {
+    if (!d) return "—";
+    try { return new Date(d).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { return String(d); }
+  }
+  function fmtMoney(cents) {
+    return "$" + (Number(cents || 0) / 100).toFixed(2);
+  }
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function () { t.classList.add("hidden"); }, 3200);
+  }
+  function openModal(html) {
+    var r = document.getElementById("modalRoot");
+    r.innerHTML = '<div class="modal">' + html + '</div>';
+    r.classList.remove("hidden");
+  }
+  function closeModal() {
+    var r = document.getElementById("modalRoot");
+    r.classList.add("hidden");
+    r.innerHTML = "";
+  }
+  document.getElementById("modalRoot").addEventListener("click", function (e) {
+    if (e.target === this) closeModal();
+  });
+
+  function downloadCsv(filename, headers, rows) {
+    var lines = [headers.join(",")];
+    rows.forEach(function (r) {
+      lines.push(r.map(function (v) {
+        var s = String(v == null ? "" : v).replace(/"/g, '""');
+        return /[",\n]/.test(s) ? '"' + s + '"' : s;
+      }).join(","));
+    });
+    var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  }
+
+  function svgBarChart(items, color) {
+    if (!items || !items.length) return '<div class="sub">No data yet.</div>';
+    var max = Math.max.apply(null, items.map(function (x) { return Number(x.v || 0); }).concat([1]));
+    var w = 360, h = 100, bw = Math.max(4, Math.floor((w - 10) / items.length) - 2);
+    var bars = items.map(function (x, i) {
+      var bh = Math.max(2, Math.round((Number(x.v || 0) / max) * (h - 22)));
+      var xPos = 4 + i * (bw + 2);
+      var yPos = h - 18 - bh;
+      return '<rect x="' + xPos + '" y="' + yPos + '" width="' + bw + '" height="' + bh + '" rx="2" fill="' + (color || "#F59E0B") + '"><title>' + esc(x.k + ": " + x.v) + '</title></rect>';
+    }).join("");
+    var first = items[0] ? items[0].k : "";
+    var last = items[items.length - 1] ? items[items.length - 1].k : "";
+    return '<svg class="chart-svg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' + bars +
+      '<text x="4" y="96" fill="#A1A1AA" font-size="9">' + esc(first) + '</text>' +
+      '<text x="' + (w - 4) + '" y="96" text-anchor="end" fill="#A1A1AA" font-size="9">' + esc(last) + '</text></svg>';
+  }
+
+  function resetIdleTimer() {
+    clearTimeout(state.idleTimer);
+    if (!state.user) return;
+    state.idleTimer = setTimeout(async function () {
+      await sb.auth.signOut();
+      location.reload();
+    }, 30 * 60 * 1000);
+  }
+  ["mousemove", "keydown", "click", "touchstart"].forEach(function (ev) {
+    window.addEventListener(ev, resetIdleTimer, { passive: true });
+  });
+
+  async function invokeEngine(payload) {
+    var ses = await VT.getSession();
+    var token = ses ? ses.access_token : "";
+    var res = await fetch(VT.SUPABASE_URL + "/functions/v1/generate-trays", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify(payload)
+    });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    return data;
+  }
+
+  // ==================== AUTH & MFA GATE ====================
+  async function checkAccess() {
+    if (!sb) return;
+    var ses = await VT.getSession();
+    if (!ses || !ses.user) {
+      document.getElementById("lockScreen").classList.remove("hidden");
+      document.getElementById("adminShell").classList.add("hidden");
+      return;
+    }
+    state.user = ses.user;
+
+    // Check MFA assurance level
+    try {
+      var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      var factorsRes = await sb.auth.mfa.listFactors();
+      var verified = ((factorsRes.data && factorsRes.data.totp) || []).filter(function (f) { return f.status === "verified"; });
+      state.mfaEnrolled = verified.length > 0;
+      if (aal.data && aal.data.nextLevel === "aal2" && aal.data.currentLevel !== "aal2" && verified.length > 0) {
+        state._mfaFactorId = verified[0].id;
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("mfaChallengeView").classList.remove("hidden");
+        document.getElementById("lockScreen").classList.remove("hidden");
+        document.getElementById("adminShell").classList.add("hidden");
+        return;
+      }
+    } catch (e) {}
+
+    // Verify admin server-side
+    var check = await sb.rpc("admin_overview_stats");
+    if (check.error) {
+      document.getElementById("lockMsg").className = "msg err";
+      document.getElementById("lockMsg").textContent = "Admins only. (" + (check.error.message || "Access denied") + ")";
+      await sb.auth.signOut();
+      state.user = null;
+      document.getElementById("lockScreen").classList.remove("hidden");
+      document.getElementById("adminShell").classList.add("hidden");
+      return;
+    }
+
+    // Enter admin shell
+    document.getElementById("lockScreen").classList.add("hidden");
+    document.getElementById("adminShell").classList.remove("hidden");
+    document.getElementById("adminEmailLabel").textContent = state.user.email || "";
+    var mb = document.getElementById("mfaBadge");
+    if (state.mfaEnrolled) {
+      mb.className = "badge ok"; mb.textContent = "2FA On";
+      document.getElementById("mfaPromptBanner").classList.add("hidden");
+    } else {
+      mb.className = "badge warn"; mb.textContent = "2FA Off";
+      document.getElementById("mfaPromptBanner").classList.remove("hidden");
+    }
+    resetIdleTimer();
+    renderNav();
+    loadTab(state.activeTab);
+  }
+
+  // Lock screen events
+  document.getElementById("loginForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var m = document.getElementById("lockMsg"); m.textContent = ""; m.className = "msg";
+    var btn = document.getElementById("lSubmit"); btn.disabled = true;
+    var res = await sb.auth.signInWithPassword({
+      email: document.getElementById("lEmail").value.trim(),
+      password: document.getElementById("lPass").value
+    });
+    btn.disabled = false;
+    if (res.error) { m.className = "msg err"; m.textContent = res.error.message; return; }
+    checkAccess();
+  });
+
+  document.getElementById("forgotBtn").addEventListener("click", async function () {
+    var email = document.getElementById("lEmail").value.trim();
+    var m = document.getElementById("lockMsg");
+    if (!email) { m.className = "msg err"; m.textContent = "Enter your admin email above first."; return; }
+    var res = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    m.className = "msg " + (res.error ? "err" : "ok");
+    m.textContent = res.error ? res.error.message : "Password reset link sent to " + email;
+  });
+
+  document.getElementById("oauthGoogle").addEventListener("click", function () {
+    sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+  });
+  document.getElementById("oauthX").addEventListener("click", function () {
+    sb.auth.signInWithOAuth({ provider: "twitter", options: { redirectTo: location.origin + location.pathname } });
+  });
+
+  document.getElementById("mfaForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var m = document.getElementById("mfaMsg"); m.textContent = ""; m.className = "msg";
+    var code = document.getElementById("mfaCode").value.trim();
+    var ch = await sb.auth.mfa.challenge({ factorId: state._mfaFactorId });
+    if (ch.error) { m.className = "msg err"; m.textContent = ch.error.message; return; }
+    var ver = await sb.auth.mfa.verify({ factorId: state._mfaFactorId, challengeId: ch.data.id, code: code });
+    if (ver.error) { m.className = "msg err"; m.textContent = ver.error.message; return; }
+    document.getElementById("mfaChallengeView").classList.add("hidden");
+    document.getElementById("loginView").classList.remove("hidden");
+    checkAccess();
+  });
+  document.getElementById("mfaSignOut").addEventListener("click", async function () { await sb.auth.signOut(); location.reload(); });
+  document.getElementById("signOutBtn").addEventListener("click", async function () { await sb.auth.signOut(); location.reload(); });
+  document.getElementById("refreshTabBtn").addEventListener("click", function () { loadTab(state.activeTab); });
+  document.getElementById("jumpMfaBtn").addEventListener("click", function () { switchTab("settings"); });
+
+  if (sb) {
+    sb.auth.onAuthStateChange(function (event) {
+      if (event === "PASSWORD_RECOVERY") {
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("recoveryView").classList.remove("hidden");
+        document.getElementById("lockScreen").classList.remove("hidden");
+        document.getElementById("adminShell").classList.add("hidden");
+      }
+    });
+  }
+  document.getElementById("recoveryForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var m = document.getElementById("recMsg");
+    var res = await sb.auth.updateUser({ password: document.getElementById("newPass").value });
+    if (res.error) { m.className = "msg err"; m.textContent = res.error.message; return; }
+    m.className = "msg ok"; m.textContent = "Password updated! Signing in...";
+    setTimeout(function () {
+      document.getElementById("recoveryView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      checkAccess();
+    }, 900);
+  });
+
+  function renderNav() {
+    var html = TABS.map(function (t) {
+      return '<button type="button" class="nav-btn ' + (t.id === state.activeTab ? 'active' : '') + '" data-tab="' + t.id + '">' + esc(t.label) + '</button>';
+    }).join("");
+    document.getElementById("sideNav").innerHTML = html;
+    document.getElementById("mobileNav").innerHTML = html;
+    document.querySelectorAll("[data-tab]").forEach(function (b) {
+      b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
+    });
+  }
+  function switchTab(id) {
+    state.activeTab = id;
+    var t = TABS.find(function (x) { return x.id === id; });
+    document.getElementById("pageTitle").textContent = t ? t.label : id;
+    renderNav();
+    loadTab(id);
+  }
+
+  async function loadTab(id) {
+    var root = document.getElementById("tabBody");
+    root.innerHTML = '<div class="sub">Loading ' + esc(id) + '...</div>';
+    try {
+      if (id === "overview") await renderOverview(root);
+      else if (id === "users") await renderUsers(root);
+      else if (id === "payments") await renderPayments(root);
+      else if (id === "engine") await renderEngine(root);
+      else if (id === "knowledge") await renderKnowledge(root);
+      else if (id === "quality") await renderQuality(root);
+      else if (id === "feedback") await renderFeedback(root);
+      else if (id === "email") await renderEmailWaitlist(root);
+      else if (id === "support") await renderSupport(root);
+      else if (id === "referrals") await renderReferrals(root);
+      else if (id === "settings") await renderSettings(root);
+    } catch (e) {
+      root.innerHTML = '<div class="banner red">Error loading tab: ' + esc(e.message || e) + '</div>';
+    }
+  }
+
+  // ==================== 1. OVERVIEW ====================
+  async function renderOverview(root) {
+    var [statsR, retR, churnR, errRunsR, supR] = await Promise.all([
+      sb.rpc("admin_overview_stats"),
+      sb.rpc("admin_retention_and_trends"),
+      sb.rpc("admin_churn_and_forecast"),
+      sb.from("engine_runs").select("id, user_id, mode, status, error, started_at, resolved").in("status", ["error", "partial"]).eq("resolved", false).order("started_at", { ascending: false }).limit(10),
+      sb.from("support_messages").select("id", { count: "exact", head: true }).eq("status", "open")
+    ]);
+    var s = statsR.data || {};
+    var ret = retR.data || {};
+    var cf = churnR.data || {};
+    var errs = errRunsR.data || [];
+    var atRisk = cf.at_risk_users || [];
+
+    var errBanner = errs.length ? (
+      '<div class="card" style="border-color:rgba(239,68,68,.45)">' +
+      '<div class="card-h"><h2 style="color:var(--danger)">Error Alerts (' + errs.length + ' unresolved)</h2><button class="btn btn-sm" id="goRunsBtn">View Run Log</button></div>' +
+      '<div class="item-list">' + errs.map(function (r) {
+        return '<div class="item-row"><div><span class="badge err">' + esc(r.status) + '</span> <span class="mono">' + esc(fmtDate(r.started_at)) + '</span><div style="margin-top:4px;font-size:12.5px;color:#FCA5A5">' + esc(r.error || "Unknown error") + '</div></div>' +
+          '<button class="btn btn-sm" data-resolve-run="' + r.id + '">Mark resolved</button></div>';
+      }).join("") + '</div></div>'
+    ) : "";
+
+    var churnCard = '<div class="card">' +
+      '<div class="card-h"><h2>Churn Alerts (' + atRisk.length + ' at risk)</h2><button class="btn btn-sm" id="goChurnBtn">Filter in Users</button></div>' +
+      '<p class="sub">Paying users with no activity in ' + esc(cf.churn_threshold_days || 5) + '+ days.</p>' +
+      (atRisk.length ? '<div class="item-list">' + atRisk.slice(0, 6).map(function (u) {
+        return '<div class="item-row"><div><strong>' + esc(u.email || u.x_handle || u.id) + '</strong> <span class="badge warn">' + esc(u.plan) + '</span><div class="sub" style="margin:2px 0 0">Inactive ' + esc(u.days_inactive) + ' days</div></div></div>';
+      }).join("") + '</div>' : '<div class="sub" style="color:var(--ok)">No paying users at risk right now.</div>') + '</div>';
+
+    var costDays = ret.daily_costs || [];
+    var totalCost = costDays.reduce(function (a, b) { return a + Number(b.cost_usd || 0); }, 0);
+    var costPerUser = (s.active_users_30d || s.total_users || 1) ? totalCost / Math.max(1, s.onboarded_users || s.total_users || 1) : 0;
+
+    root.innerHTML =
+      '<div class="kpi-grid">' +
+        '<div class="kpi"><div class="kpi-v">' + esc(s.total_users || 0) + '</div><div class="kpi-l">Total Users (' + esc(s.onboarded_users || 0) + ' onboarded)</div></div>' +
+        '<div class="kpi"><div class="kpi-v">' + esc(s.paid_users || 0) + '</div><div class="kpi-l">Paid Users · MRR ' + fmtMoney(s.mrr_cents) + '</div></div>' +
+        '<div class="kpi"><div class="kpi-v">' + esc(s.drafts_today || 0) + '</div><div class="kpi-l">Drafts Today · ' + esc(s.feedback_total || 0) + ' feedback</div></div>' +
+        '<div class="kpi"><div class="kpi-v">' + esc(s.waitlist_count || 0) + ' / ' + esc(supR.count || 0) + '</div><div class="kpi-l">Waitlist / Open Support</div></div>' +
+      '</div>' +
+      errBanner + churnCard +
+      '<div class="grid2">' +
+        '<div class="card"><h2>Signups (30 days)</h2>' + svgBarChart((ret.signups_30d || []).map(function (x) { return { k: x.day, v: x.count }; }), "#3B82F6") + '</div>' +
+        '<div class="card"><h2>Drafts Generated (30 days)</h2>' + svgBarChart((ret.drafts_30d || []).map(function (x) { return { k: x.day, v: x.count }; }), "#F59E0B") + '</div>' +
+        '<div class="card"><h2>Feedback Volume (30 days)</h2>' + svgBarChart((ret.feedback_30d || []).map(function (x) { return { k: x.day, v: x.count }; }), "#22C55E") + '</div>' +
+        '<div class="card"><h2>Gemini Cost (30 days)</h2><p class="sub">Total: <strong>$' + totalCost.toFixed(4) + '</strong> · Avg/user: <strong>$' + costPerUser.toFixed(4) + '</strong></p>' +
+          svgBarChart(costDays.map(function (x) { return { k: x.day, v: Number(x.cost_usd || 0) }; }), "#A855F7") + '</div>' +
+      '</div>' +
+      '<div class="grid2">' +
+        '<div class="card"><h2>Retention (D1 / D7 / D30)</h2><div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin:10px 0 0">' +
+          '<div class="kpi"><div class="kpi-v">' + esc(ret.retention ? ret.retention.d1_pct : 0) + '%</div><div class="kpi-l">Day 1</div></div>' +
+          '<div class="kpi"><div class="kpi-v">' + esc(ret.retention ? ret.retention.d7_pct : 0) + '%</div><div class="kpi-l">Day 7</div></div>' +
+          '<div class="kpi"><div class="kpi-v">' + esc(ret.retention ? ret.retention.d30_pct : 0) + '%</div><div class="kpi-l">Day 30</div></div>' +
+        '</div></div>' +
+        '<div class="card"><h2>Top Niches &amp; Creators</h2><div class="sub">Niches: ' +
+          ((ret.top_niches || []).slice(0, 6).map(function (x) { return '<span class="badge">' + esc(x.niche) + ' (' + x.count + ')</span>'; }).join(" ") || "None yet") +
+        '</div><div class="sub" style="margin-top:8px">Favourite Creators: ' +
+          ((ret.top_creators || []).slice(0, 6).map(function (x) { return '<span class="badge blue">' + esc(x.creator) + ' (' + x.count + ')</span>'; }).join(" ") || "None yet") +
+        '</div></div>' +
+      '</div>';
+
+    var goRuns = document.getElementById("goRunsBtn");
+    if (goRuns) goRuns.addEventListener("click", function () { switchTab("engine"); });
+    var goChurn = document.getElementById("goChurnBtn");
+    if (goChurn) goChurn.addEventListener("click", function () { state.usersFilter = "at_risk"; switchTab("users"); });
+    root.querySelectorAll("[data-resolve-run]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        await sb.from("engine_runs").update({ resolved: true, resolved_at: new Date().toISOString(), resolved_by: state.user.id }).eq("id", b.getAttribute("data-resolve-run"));
+        showToast("Marked resolved");
+        loadTab("overview");
+      });
+    });
+  }
+
+  // ==================== 2. USERS ====================
+  async function renderUsers(root) {
+    var [uRes, cfRes] = await Promise.all([sb.rpc("admin_list_users_v2"), sb.rpc("admin_churn_and_forecast")]);
+    state.usersCache = uRes.data || [];
+    var atRiskIds = new Set(((cfRes.data && cfRes.data.at_risk_users) || []).map(function (x) { return x.id; }));
+
+    function filtered() {
+      var q = state.usersSearch.toLowerCase();
+      return state.usersCache.filter(function (u) {
+        if (state.usersFilter === "paid" && (!u.plan || u.plan === "free")) return false;
+        if (state.usersFilter === "suspended" && !u.suspended) return false;
+        if (state.usersFilter === "unconfirmed" && u.email_confirmed_at) return false;
+        if (state.usersFilter === "at_risk" && !atRiskIds.has(u.id)) return false;
+        if (q && !(String(u.email || "").toLowerCase().includes(q) || String(u.x_handle || "").toLowerCase().includes(q) || String(u.niche || "").toLowerCase().includes(q))) return false;
+        return true;
+      });
+    }
+
+    function draw() {
+      var list = filtered();
+      root.innerHTML =
+        '<div class="card">' +
+          '<div class="toolbar">' +
+            '<input id="uSearch" type="text" placeholder="Search email, handle, niche..." value="' + esc(state.usersSearch) + '" style="max-width:260px">' +
+            '<div class="chips">' +
+              ["all", "paid", "at_risk", "suspended", "unconfirmed"].map(function (f) {
+                var lbl = { all: "All", paid: "Paid", at_risk: "At-Risk", suspended: "Suspended", unconfirmed: "Unconfirmed" }[f];
+                return '<button class="chip ' + (state.usersFilter === f ? 'active' : '') + '" data-uf="' + f + '">' + lbl + '</button>';
+              }).join("") +
+            '</div>' +
+            '<button class="btn btn-sm" id="uCsv">Export CSV</button>' +
+          '</div>' +
+          '<div class="table-wrap"><table><thead><tr><th>User</th><th>Handle &amp; Niche</th><th>Plan</th><th>Drafts / FB</th><th>Joined</th></tr></thead><tbody>' +
+          (list.length ? list.map(function (u) {
+            return '<tr class="clickable" data-uid="' + u.id + '">' +
+              '<td><strong>' + esc(u.email || "—") + '</strong>' +
+                (u.is_admin ? ' <span class="badge warn">Admin</span>' : '') +
+                (u.suspended ? ' <span class="badge err">Suspended</span>' : '') +
+                (atRiskIds.has(u.id) ? ' <span class="badge err">Churn Risk</span>' : '') +
+              '</td>' +
+              '<td>' + esc(u.x_handle || "—") + '<div class="sub" style="margin:0">' + esc(u.niche || "—") + '</div></td>' +
+              '<td><span class="badge ' + (u.plan && u.plan !== 'free' ? 'ok' : '') + '">' + esc(u.plan || "free") + '</span></td>' +
+              '<td>' + esc(u.draft_count || 0) + ' / ' + esc(u.feedback_count || 0) + '</td>' +
+              '<td class="mono">' + esc(fmtDate(u.created_at)) + '</td></tr>';
+          }).join("") : '<tr><td colspan="5" class="sub">No matching users.</td></tr>') +
+          '</tbody></table></div></div>';
+
+      document.getElementById("uSearch").addEventListener("input", function (e) { state.usersSearch = e.target.value; draw(); });
+      root.querySelectorAll("[data-uf]").forEach(function (b) {
+        b.addEventListener("click", function () { state.usersFilter = b.getAttribute("data-uf"); draw(); });
+      });
+      document.getElementById("uCsv").addEventListener("click", function () {
+        downloadCsv("viraltray-users.csv", ["id", "email", "handle", "niche", "plan", "suspended", "drafts", "feedback", "created_at"],
+          list.map(function (u) { return [u.id, u.email, u.x_handle, u.niche, u.plan, u.suspended, u.draft_count, u.feedback_count, u.created_at]; }));
+      });
+      root.querySelectorAll("[data-uid]").forEach(function (tr) {
+        tr.addEventListener("click", function () { openUserDrawer(tr.getAttribute("data-uid")); });
+      });
+    }
+    draw();
+  }
+
+  async function openUserDrawer(uid) {
+    openModal('<div class="sub">Loading user detail...</div>');
+    var res = await sb.rpc("admin_user_detail", { p_user_id: uid });
+    if (res.error) { openModal('<div class="banner red">' + esc(res.error.message) + '</div>'); return; }
+    var d = res.data || {};
+    var p = d.profile || {};
+    openModal(
+      '<div class="card-h"><h2>' + esc(d.email || p.x_handle || uid) + '</h2><button class="btn btn-sm" id="mClose">Close</button></div>' +
+      '<div class="sub">Handle: <strong>' + esc(p.x_handle || "—") + '</strong> · Plan: <strong>' + esc(p.plan || "free") + '</strong> · Drop: ' + esc(p.drop_time || "06:00") + ' (' + esc(p.timezone || "Asia/Dhaka") + ')</div>' +
+      '<div class="sub">Niches: ' + esc(p.niche || "—") + ' · Referral Code: <span class="mono">' + esc(p.referral_code || "—") + '</span></div>' +
+      '<div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-top:10px">' +
+        '<div class="kpi"><div class="kpi-v">' + esc(d.drafts_total || 0) + '</div><div class="kpi-l">Drafts</div></div>' +
+        '<div class="kpi"><div class="kpi-v">' + esc(d.feedback_total || 0) + '</div><div class="kpi-l">Feedback</div></div>' +
+        '<div class="kpi"><div class="kpi-v">' + esc((d.creator_profiles || []).length) + '</div><div class="kpi-l">Extra Profiles</div></div>' +
+      '</div>' +
+      '<h3>Learned Taste</h3><div class="pre-box">' + esc((d.taste && d.taste.summary) || "No taste summary yet.") + '</div>' +
+      (d.taste && d.taste.user_notes ? '<h3>User Notes</h3><div class="pre-box">' + esc(d.taste.user_notes) + '</div>' : '') +
+      '<h3>Admin Actions</h3>' +
+      '<div class="toolbar">' +
+        '<select id="dPlan" style="width:auto"><option value="free"' + (p.plan === "free" ? " selected" : "") + '>free</option><option value="early_bird"' + (p.plan === "early_bird" ? " selected" : "") + '>early_bird</option><option value="creator_pro"' + (p.plan === "creator_pro" ? " selected" : "") + '>creator_pro</option></select>' +
+        '<button class="btn btn-sm btn-amber" id="dSavePlan">Set Plan</button>' +
+        '<button class="btn btn-sm" id="dRegen">Regenerate Today&apos;s Tray</button>' +
+        '<button class="btn btn-sm" id="dImpersonate">Impersonate (Read-Only)</button>' +
+        '<button class="btn btn-sm ' + (p.suspended ? 'btn-ok' : 'btn-danger') + '" id="dSuspend">' + (p.suspended ? 'Unsuspend' : 'Suspend') + '</button>' +
+      '</div>' +
+      '<div class="toolbar">' +
+        '<input type="date" id="dDelDate" value="' + VT.todayISO() + '" style="width:auto">' +
+        '<button class="btn btn-sm btn-danger" id="dDelDrafts">Delete Drafts for Date</button>' +
+      '</div>'
+    );
+    document.getElementById("mClose").addEventListener("click", closeModal);
+    document.getElementById("dSavePlan").addEventListener("click", async function () {
+      var plan = document.getElementById("dPlan").value;
+      if (!confirm("Change this user's plan to " + plan + "?")) return;
+      var r = await sb.rpc("admin_set_user_plan", { p_user_id: uid, p_plan: plan });
+      if (r.error) return showToast("Error: " + r.error.message);
+      showToast("Plan updated to " + plan);
+      openUserDrawer(uid);
+      loadTab("users");
+    });
+    document.getElementById("dSuspend").addEventListener("click", async function () {
+      var next = !p.suspended;
+      if (!confirm((next ? "Suspend" : "Unsuspend") + " this user?")) return;
+      var r = await sb.rpc("admin_set_user_suspended", { p_user_id: uid, p_suspended: next });
+      if (r.error) return showToast("Error: " + r.error.message);
+      showToast(next ? "User suspended" : "User unsuspended");
+      openUserDrawer(uid);
+      loadTab("users");
+    });
+    document.getElementById("dRegen").addEventListener("click", async function () {
+      if (!confirm("Delete today's engine drafts for this user and regenerate a fresh tray now?")) return;
+      this.disabled = true; this.textContent = "Generating...";
+      try {
+        await invokeEngine({ mode: "self", force: true, target_user_id: uid });
+        showToast("Fresh tray generated!");
+        openUserDrawer(uid);
+      } catch (e) { showToast("Error: " + e.message); this.disabled = false; this.textContent = "Regenerate Today's Tray"; }
+    });
+    document.getElementById("dDelDrafts").addEventListener("click", async function () {
+      var dt = document.getElementById("dDelDate").value;
+      if (!dt || !confirm("Delete all drafts for " + dt + "?")) return;
+      var r = await sb.rpc("admin_delete_user_drafts_for_date", { p_user_id: uid, p_date: dt });
+      if (r.error) return showToast("Error: " + r.error.message);
+      showToast("Deleted " + (r.data || 0) + " drafts");
+      openUserDrawer(uid);
+    });
+    document.getElementById("dImpersonate").addEventListener("click", async function () {
+      openModal('<div class="sub">Loading read-only workspace view...</div>');
+      var imp = await sb.rpc("admin_impersonate_user", { p_user_id: uid });
+      if (imp.error) return openModal('<div class="banner red">' + esc(imp.error.message) + '</div>');
+      var data = imp.data || {};
+      var drafts = data.drafts || [];
+      openModal(
+        '<div class="banner"><span><strong>Read-Only Impersonate View</strong> — logged to Admin Audit Log. No writes or session switch.</span><button class="btn btn-sm" id="impClose">Close</button></div>' +
+        '<h2>' + esc(data.email || uid) + ' (' + esc((data.profile && data.profile.x_handle) || "—") + ')</h2>' +
+        '<div class="sub">Niches: ' + esc((data.profile && data.profile.niche) || "—") + ' · Voice: ' + esc((data.profile && data.profile.voice_tone) || "—") + '</div>' +
+        '<h3>Taste Summary</h3><div class="pre-box">' + esc((data.taste && data.taste.summary) || "None yet") + '</div>' +
+        '<h3>Recent Drafts (' + drafts.length + ')</h3>' +
+        '<div class="item-list">' + drafts.slice(0, 25).map(function (dr) {
+          return '<div class="item-row"><div><span class="badge">' + esc(dr.tab) + '</span> <span class="mono">' + esc(dr.day_date) + '</span> <strong>' + esc(dr.title || "") + '</strong><div style="margin-top:4px;font-size:12.5px;color:#D4D4D8">' + esc(String(dr.body || "").slice(0, 240)) + '</div></div></div>';
+        }).join("") + '</div>'
+      );
+      document.getElementById("impClose").addEventListener("click", closeModal);
+    });
+  }
+
+  // ==================== 3. PAYMENTS & FORECAST ====================
+  async function renderPayments(root) {
+    var [subsR, payR, cfR, manR, coupR] = await Promise.all([
+      sb.from("subscriptions").select("*").order("created_at", { ascending: false }).limit(100),
+      sb.from("payments").select("*").order("paid_at", { ascending: false }).limit(100),
+      sb.rpc("admin_churn_and_forecast"),
+      sb.from("profiles").select("id, x_handle, plan, plan_set_manually").eq("plan_set_manually", true),
+      sb.from("coupons").select("*").order("created_at", { ascending: false })
+    ]);
+    var subs = subsR.data || [];
+    var pays = payR.data || [];
+    var cf = cfR.data || {};
+    var fc = cf.forecast || {};
+    var manual = manR.data || [];
+    var coupons = coupR.data || [];
+    var mrr = subs.filter(function (s) { return s.status === "active"; }).reduce(function (a, b) { return a + Number(b.amount_cents || 0); }, 0);
+    var revAll = pays.filter(function (p) { return p.status === "paid"; }).reduce(function (a, b) { return a + Number(b.amount_cents || 0); }, 0);
+
+    root.innerHTML =
+      (!pays.length && !subs.length ? '<div class="banner"><span><strong>No payments yet</strong> — connect Lemon Squeezy or Paddle (webhook stub is ready in <code>supabase/functions/payments-webhook</code>).</span></div>' : '') +
+      '<div class="kpi-grid">' +
+        '<div class="kpi"><div class="kpi-v">' + fmtMoney(mrr) + '</div><div class="kpi-l">Current MRR</div></div>' +
+        '<div class="kpi"><div class="kpi-v">' + subs.filter(function (s) { return s.status === "active"; }).length + '</div><div class="kpi-l">Active Subscriptions</div></div>' +
+        '<div class="kpi"><div class="kpi-v">' + fmtMoney(revAll) + '</div><div class="kpi-l">Revenue All Time</div></div>' +
+        '<div class="kpi"><div class="kpi-v">' + esc(fc.churned_30d || 0) + '</div><div class="kpi-l">Churned (30d)</div></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-h"><h2>Next-Month Revenue Forecast <span class="badge warn">Estimate</span></h2></div>' +
+        (fc.has_data
+          ? '<div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><div class="kpi-v">' + fmtMoney(fc.projected_next_month_cents) + '</div><div class="kpi-l">Projected Next Month</div></div><div class="kpi"><div class="kpi-v">' + fmtMoney(fc.new_mrr_30d_cents) + '</div><div class="kpi-l">New MRR (30d)</div></div><div class="kpi"><div class="kpi-v">' + fmtMoney(fc.churned_mrr_30d_cents) + '</div><div class="kpi-l">Churned MRR (30d)</div></div></div>'
+          : '<div class="sub">No active subscriptions or payments yet. Once subscribers join, next-month MRR estimate will appear here automatically.</div>') +
+      '</div>' +
+      '<div class="card"><div class="card-h"><h2>Recent Payments</h2><button class="btn btn-sm" id="pCsv">Export CSV</button></div>' +
+        (pays.length ? '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Provider</th><th>Amount</th><th>Status</th></tr></thead><tbody>' +
+          pays.map(function (p) { return '<tr><td class="mono">' + esc(fmtDate(p.paid_at)) + '</td><td>' + esc(p.provider) + '</td><td>' + fmtMoney(p.amount_cents) + '</td><td><span class="badge ok">' + esc(p.status) + '</span></td></tr>'; }).join("") +
+          '</tbody></table></div>' : '<div class="sub">No payments recorded yet.</div>') +
+      '</div>' +
+      '<div class="grid2">' +
+        '<div class="card"><h2>Manual Plans (' + manual.length + ')</h2><p class="sub">Users whose plan was set manually by an admin.</p>' +
+          (manual.length ? '<div class="item-list">' + manual.map(function (m) { return '<div class="item-row"><div><strong>' + esc(m.x_handle || m.id) + '</strong></div><span class="badge warn">' + esc(m.plan) + '</span></div>'; }).join("") + '</div>' : '<div class="sub">None.</div>') +
+        '</div>' +
+        '<div class="card"><h2>Coupons &amp; Discounts</h2><p class="sub">Applies at checkout once payment provider is connected.</p>' +
+          '<div class="toolbar"><input id="cCode" placeholder="LAUNCH20" style="max-width:130px"><select id="cType" style="width:auto"><option value="percent">% off</option><option value="fixed_cents">Cents off</option></select><input id="cVal" type="number" placeholder="20" style="max-width:80px"><button class="btn btn-sm btn-amber" id="cAdd">Create</button></div>' +
+          '<div class="item-list">' + (coupons.length ? coupons.map(function (c) {
+            return '<div class="item-row"><div><strong class="mono">' + esc(c.code) + '</strong> · ' + (c.discount_type === "percent" ? c.amount + "% off" : fmtMoney(c.amount) + " off") + ' <span class="badge ' + (c.active ? 'ok' : '') + '">' + (c.active ? 'Active' : 'Off') + '</span></div>' +
+              '<button class="btn btn-sm" data-ctog="' + c.id + '" data-cact="' + c.active + '">' + (c.active ? 'Disable' : 'Enable') + '</button></div>';
+          }).join("") : '<div class="sub">No coupons yet.</div>') + '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById("pCsv").addEventListener("click", function () {
+      downloadCsv("viraltray-payments.csv", ["id", "provider", "amount_cents", "currency", "status", "paid_at"],
+        pays.map(function (p) { return [p.id, p.provider, p.amount_cents, p.currency, p.status, p.paid_at]; }));
+    });
+    document.getElementById("cAdd").addEventListener("click", async function () {
+      var code = document.getElementById("cCode").value.trim().toUpperCase();
+      var val = parseInt(document.getElementById("cVal").value, 10);
+      if (!code || !val) return showToast("Enter code and amount");
+      var r = await sb.from("coupons").insert({ code: code, discount_type: document.getElementById("cType").value, amount: val, active: true });
+      if (r.error) return showToast("Error: " + r.error.message);
+      showToast("Coupon created"); loadTab("payments");
+    });
+    root.querySelectorAll("[data-ctog]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        await sb.from("coupons").update({ active: b.getAttribute("data-cact") !== "true" }).eq("id", b.getAttribute("data-ctog"));
+        loadTab("payments");
+      });
+    });
+  }
+
+  // ==================== 4. ENGINE, PROMPT VERSIONS & A/B ====================
+  async function renderEngine(root) {
+    var [setR, verR, expR, flagR, runsR] = await Promise.all([
+      sb.from("engine_settings").select("*").order("key"),
+      sb.from("engine_prompt_versions").select("*").order("created_at", { ascending: false }).limit(40),
+      sb.from("experiments").select("*").order("created_at", { ascending: false }).limit(20),
+      sb.from("feature_flags").select("enabled").eq("key", "ab_experiments").maybeSingle(),
+      sb.from("engine_runs").select("*").order("started_at", { ascending: false }).limit(50)
+    ]);
+    var settings = {};
+    (setR.data || []).forEach(function (r) { settings[r.key] = r.value; });
+    var versions = verR.data || [];
+    var exps = expR.data || [];
+    var abFlagOn = !!(flagR.data && flagR.data.enabled);
+    var runs = runsR.data || [];
+    var keys = [
+      { k: "global_rules", label: "Global Rules" },
+      { k: "posts_instructions", label: "Posts Instructions" },
+      { k: "ui_ideas_instructions", label: "UI Ideas Instructions" },
+      { k: "replies_instructions", label: "Replies Instructions" }
+    ];
+
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="card-h"><h2>Engine Controls</h2><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button class="btn btn-amber btn-sm" id="btnGenMe">Generate Test Tray for Me</button>' +
+          '<button class="btn btn-sm" id="btnRunCron">Run Engine Now (Cron)</button>' +
+        '</div></div>' +
+        '<p class="sub">Every save creates a versioned snapshot you can compare, preview, or roll back in one click.</p>' +
+        keys.map(function (item) {
+          return '<div class="field" style="margin-top:12px"><label>' + esc(item.label) + ' (<span class="mono">' + item.k + '</span>)</label>' +
+            '<textarea id="es_' + item.k + '">' + esc(settings[item.k] || "") + '</textarea>' +
+            '<div class="toolbar" style="margin-top:6px"><input id="en_' + item.k + '" placeholder="Version note (optional)" style="max-width:280px"><button class="btn btn-sm btn-amber" data-save-es="' + item.k + '">Save &amp; Version</button><button class="btn btn-sm" data-test-es="' + item.k + '">Test Preview</button></div></div>';
+        }).join("") +
+      '</div>' +
+      '<div class="card"><div class="card-h"><h2>Prompt Versions (' + versions.length + ')</h2></div>' +
+        '<div class="item-list">' + (versions.length ? versions.slice(0, 15).map(function (v) {
+          return '<div class="item-row"><div><strong>' + esc(v.setting_key) + '</strong> <span class="badge">v' + v.version + '</span> <span class="mono">' + esc(fmtDate(v.created_at)) + '</span><div class="sub" style="margin:2px 0 0">' + esc(v.note || "No note") + ' · ' + esc(v.author_email || "") + '</div></div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" data-diff-v="' + v.id + '">Diff</button><button class="btn btn-sm" data-prev-v="' + v.id + '">Test</button><button class="btn btn-sm btn-danger" data-rb-v="' + v.id + '">Rollback</button></div></div>';
+        }).join("") : '<div class="sub">No versions yet.</div>') + '</div></div>' +
+      '<div class="card"><div class="card-h"><h2>A/B Prompt Experiments</h2><span class="badge ' + (abFlagOn ? 'ok' : 'warn') + '">Flag: ' + (abFlagOn ? 'ON' : 'OFF by default') + '</span></div>' +
+        (!abFlagOn ? '<div class="banner"><span>A/B testing is currently <strong>OFF</strong> via Feature Flags (Settings tab). Turn on <code>ab_experiments</code> when ready.</span></div>' : '') +
+        '<div class="grid2">' +
+          '<div><div class="field"><label>Experiment Name</label><input id="abName" placeholder="Punchier Hooks v2"></div>' +
+          '<div class="field"><label>Prompt Key</label><select id="abKey"><option value="posts_instructions">posts_instructions</option><option value="ui_ideas_instructions">ui_ideas_instructions</option><option value="replies_instructions">replies_instructions</option><option value="global_rules">global_rules</option></select></div>' +
+          '<div class="field"><label>Variant B Split %</label><input id="abSplit" type="number" min="1" max="99" value="50"></div></div>' +
+          '<div><div class="field"><label>Version A (Control)</label><textarea id="abA" style="min-height:66px">' + esc(settings.posts_instructions || "") + '</textarea></div>' +
+          '<div class="field"><label>Version B (Challenger)</label><textarea id="abB" style="min-height:66px" placeholder="Write challenger instructions..."></textarea></div></div>' +
+        '</div><button class="btn btn-sm btn-amber" id="abCreate">Create Experiment (starts OFF)</button>' +
+        '<div class="item-list" style="margin-top:12px">' + exps.map(function (ex) {
+          return '<div class="item-row"><div><strong>' + esc(ex.name) + '</strong> <span class="badge">' + esc(ex.setting_key) + '</span> <span class="badge ' + (ex.active ? 'ok' : '') + '">' + (ex.active ? 'Active' : 'Paused') + '</span> · Split B: ' + ex.split_percent + '%</div>' +
+            '<div style="display:flex;gap:6px"><button class="btn btn-sm" data-exp-res="' + ex.id + '">Results</button><button class="btn btn-sm" data-exp-tog="' + ex.id + '" data-exp-act="' + ex.active + '">' + (ex.active ? 'Pause' : 'Activate') + '</button></div></div>';
+        }).join("") + '</div></div>' +
+      '<div class="card"><div class="card-h"><h2>Engine Run Log (last 50)</h2><label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" id="errOnly"> Errors only</label></div>' +
+        '<div id="runsWrap"></div></div>';
+
+    function drawRuns(onlyErr) {
+      var list = onlyErr ? runs.filter(function (r) { return r.status === "error" || r.status === "partial"; }) : runs;
+      document.getElementById("runsWrap").innerHTML = '<div class="table-wrap"><table><thead><tr><th>Time</th><th>Mode</th><th>Status</th><th>Tokens (in/out)</th><th>Duration</th><th>Error</th></tr></thead><tbody>' +
+        (list.length ? list.map(function (r) {
+          var cls = r.status === "generated" ? "ok" : r.status === "skipped" ? "" : "err";
+          return '<tr><td class="mono">' + esc(fmtDate(r.started_at)) + '</td><td>' + esc(r.mode) + (r.experiment_variant ? ' <span class="badge blue">Var ' + esc(r.experiment_variant) + '</span>' : '') + '</td>' +
+            '<td><span class="badge ' + cls + '">' + esc(r.status) + '</span></td>' +
+            '<td class="mono">' + esc(r.input_tokens || 0) + ' / ' + esc(r.output_tokens || 0) + '</td>' +
+            '<td class="mono">' + esc(r.duration_ms || 0) + 'ms</td>' +
+            '<td style="max-width:220px;word-break:break-word;color:#FCA5A5">' + esc(r.error || "—") + '</td></tr>';
+        }).join("") : '<tr><td colspan="6" class="sub">No runs yet.</td></tr>') + '</tbody></table></div>';
+    }
+    drawRuns(false);
+    document.getElementById("errOnly").addEventListener("change", function (e) { drawRuns(e.target.checked); });
+
+    document.getElementById("btnGenMe").addEventListener("click", async function () {
+      if (!confirm("Regenerate today's tray for your account now?")) return;
+      this.disabled = true; this.textContent = "Generating...";
+      try {
+        var out = await invokeEngine({ mode: "self", force: true });
+        showToast("Generated! Rows: " + ((out.results && out.results[0] && out.results[0].rows) || "done"));
+        loadTab("engine");
+      } catch (e) { showToast("Error: " + e.message); this.disabled = false; this.textContent = "Generate Test Tray for Me"; }
+    });
+    document.getElementById("btnRunCron").addEventListener("click", async function () {
+      if (!confirm("Run the daily cron engine for all due users right now?")) return;
+      this.disabled = true; this.textContent = "Running...";
+      try {
+        var out = await invokeEngine({ mode: "cron" });
+        showToast("Cron finished. Users processed: " + (out.users_processed || 0));
+        loadTab("engine");
+      } catch (e) { showToast("Error: " + e.message); this.disabled = false; this.textContent = "Run Engine Now (Cron)"; }
+    });
+
+    root.querySelectorAll("[data-save-es]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var k = b.getAttribute("data-save-es");
+        var val = document.getElementById("es_" + k).value;
+        var note = document.getElementById("en_" + k).value;
+        var r = await sb.rpc("admin_save_engine_setting", { p_key: k, p_value: val, p_note: note });
+        if (r.error) return showToast("Error: " + r.error.message);
+        showToast("Saved " + k + " (v" + r.data + ")");
+        loadTab("engine");
+      });
+    });
+
+    async function runPreview(key, val) {
+      openModal('<div class="sub">Running Gemini preview (does not overwrite live drafts)...</div>');
+      try {
+        var out = await invokeEngine({ mode: "self", preview: true, override_key: key, override_value: val });
+        openModal('<div class="card-h"><h2>Preview Output (' + esc(out.tab) + ')</h2><button class="btn btn-sm" id="pCl">Close</button></div><div class="sub">Tokens: ' + esc(out.tokens.input) + ' in / ' + esc(out.tokens.output) + ' out</div><div class="pre-box">' + esc(JSON.stringify(out.sample, null, 2)) + '</div>');
+        document.getElementById("pCl").addEventListener("click", closeModal);
+      } catch (e) { openModal('<div class="banner red">' + esc(e.message) + '</div>'); }
+    }
+    root.querySelectorAll("[data-test-es]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-test-es");
+        runPreview(k, document.getElementById("es_" + k).value);
+      });
+    });
+    root.querySelectorAll("[data-prev-v]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var v = versions.find(function (x) { return x.id === b.getAttribute("data-prev-v"); });
+        if (v) runPreview(v.setting_key, v.value);
+      });
+    });
+    root.querySelectorAll("[data-diff-v]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var v = versions.find(function (x) { return x.id === b.getAttribute("data-diff-v"); });
+        if (!v) return;
+        var live = String(settings[v.setting_key] || "").split("\n");
+        var old = String(v.value || "").split("\n");
+        var html = '<div class="card-h"><h2>Diff: v' + v.version + ' vs Live (' + esc(v.setting_key) + ')</h2><button class="btn btn-sm" id="dfCl">Close</button></div><div class="pre-box">' +
+          old.map(function (l) { return live.includes(l) ? esc(l) + "<br>" : '<span class="diff-del">- ' + esc(l) + '</span>'; }).join("") +
+          live.filter(function (l) { return !old.includes(l); }).map(function (l) { return '<span class="diff-add">+ ' + esc(l) + '</span>'; }).join("") + '</div>';
+        openModal(html);
+        document.getElementById("dfCl").addEventListener("click", closeModal);
+      });
+    });
+    root.querySelectorAll("[data-rb-v]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        if (!confirm("Roll back live instructions to this version?")) return;
+        var r = await sb.rpc("admin_rollback_prompt_version", { p_version_id: b.getAttribute("data-rb-v") });
+        if (r.error) return showToast("Error: " + r.error.message);
+        showToast("Rolled back! New version: v" + r.data);
+        loadTab("engine");
+      });
+    });
+
+    document.getElementById("abCreate").addEventListener("click", async function () {
+      var name = document.getElementById("abName").value.trim();
+      var va = document.getElementById("abA").value.trim();
+      var vb = document.getElementById("abB").value.trim();
+      if (!name || !va || !vb) return showToast("Fill name, Version A, and Version B");
+      var r = await sb.from("experiments").insert({
+        name: name, setting_key: document.getElementById("abKey").value,
+        version_a: va, version_b: vb,
+        split_percent: Math.max(1, Math.min(99, parseInt(document.getElementById("abSplit").value, 10) || 50)),
+        active: false, created_by: state.user.id
+      });
+      if (r.error) return showToast("Error: " + r.error.message);
+      showToast("Experiment created (paused)"); loadTab("engine");
+    });
+    root.querySelectorAll("[data-exp-tog]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        await sb.from("experiments").update({ active: b.getAttribute("data-exp-act") !== "true" }).eq("id", b.getAttribute("data-exp-tog"));
+        loadTab("engine");
+      });
+    });
+    root.querySelectorAll("[data-exp-res]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var r = await sb.rpc("admin_experiment_results", { p_experiment_id: b.getAttribute("data-exp-res") });
+        var rows = r.data || [];
+        openModal('<div class="card-h"><h2>Experiment Results</h2><button class="btn btn-sm" id="erCl">Close</button></div>' +
+          (rows.length ? '<div class="table-wrap"><table><thead><tr><th>Variant</th><th>Drafts</th><th>Likes</th><th>Posted</th><th>Copied</th></tr></thead><tbody>' +
+            rows.map(function (x) {
+              var d = Math.max(1, x.drafts || 1);
+              return '<tr><td><strong>' + esc(x.variant) + '</strong></td><td>' + x.drafts + '</td><td>' + x.likes + ' (' + ((x.likes / d) * 100).toFixed(1) + '%)</td><td>' + x.posted + ' (' + ((x.posted / d) * 100).toFixed(1) + '%)</td><td>' + x.copied + ' (' + ((x.copied / d) * 100).toFixed(1) + '%)</td></tr>';
+            }).join("") + '</tbody></table></div>' : '<div class="sub">No drafts recorded for this experiment yet.</div>'));
+        document.getElementById("erCl").addEventListener("click", closeModal);
+      });
+    });
+  }
+
+  // ==================== 5. KNOWLEDGE BASE ====================
+  async function renderKnowledge(root) {
+    var res = await sb.from("engine_knowledge").select("*").order("created_at", { ascending: false });
+    var items = res.data || [];
+
+    root.innerHTML =
+      '<div class="grid2">' +
+        '<div class="card"><h2>Add Text Knowledge</h2>' +
+          '<div class="field"><label>Title</label><input id="kTitle" placeholder="High-Converting X Hooks"></div>' +
+          '<div class="field"><label>Niches (empty = all niches)</label><div class="chips" id="kNiches">' +
+            BUILTIN_NICHES.map(function (n) { return '<label class="chip" style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" value="' + esc(n) + '"> ' + esc(n) + '</label>'; }).join("") +
+          '</div></div>' +
+          '<div class="field"><label>Content (or upload .md/.txt/.json/.csv ≤200KB)</label><textarea id="kContent" placeholder="Paste playbooks, swipe formulas, or research..."></textarea></div>' +
+          '<div class="toolbar"><input type="file" id="kFile" accept=".md,.txt,.json,.csv" style="max-width:220px"><button class="btn btn-amber btn-sm" id="kSaveText">Add Text</button></div>' +
+        '</div>' +
+        '<div class="card"><h2>Add UI Reference Image</h2><p class="sub">Uploaded to private <code>engine-knowledge</code> bucket. Sent to Gemini on UI-ideas calls.</p>' +
+          '<div class="field"><label>Title</label><input id="kiTitle" placeholder="Minimal Dark Dashboard Card"></div>' +
+          '<div class="field"><label>Niches</label><div class="chips" id="kiNiches">' +
+            BUILTIN_NICHES.map(function (n) { return '<label class="chip" style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" value="' + esc(n) + '"' + (n === "UI/UX Design" ? " checked" : "") + '> ' + esc(n) + '</label>'; }).join("") +
+          '</div></div>' +
+          '<div class="field"><label>Image file (png/jpg/webp ≤2MB)</label><input type="file" id="kiFile" accept="image/png,image/jpeg,image/webp"></div>' +
+          '<button class="btn btn-amber btn-sm" id="kiUpload">Upload Image</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card"><h2>Knowledge Items (' + items.length + ')</h2><div class="item-list">' +
+        items.map(function (k) {
+          return '<div class="item-row"><div style="min-width:0;flex:1"><strong>' + esc(k.title) + '</strong> <span class="badge ' + (k.kind === "image" ? "blue" : "warn") + '">' + esc(k.kind) + '</span> ' +
+            '<span class="badge ' + (k.enabled ? "ok" : "") + '">' + (k.enabled ? "Enabled" : "Off") + '</span>' +
+            '<div class="sub" style="margin:3px 0 0">Niches: ' + ((k.niches && k.niches.length) ? esc(k.niches.join(", ")) : "All niches") + (k.kind === "text" ? " · " + String(k.content || "").length + " chars" : " · " + esc(k.image_path)) + '</div></div>' +
+            '<div style="display:flex;gap:6px"><button class="btn btn-sm" data-ktog="' + k.id + '" data-ken="' + k.enabled + '">' + (k.enabled ? "Disable" : "Enable") + '</button><button class="btn btn-sm btn-danger" data-kdel="' + k.id + '" data-kimg="' + esc(k.image_path || "") + '">Delete</button></div></div>';
+        }).join("") + '</div></div>';
+
+    document.getElementById("kFile").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (f.size > 200 * 1024) return showToast("File must be ≤ 200KB");
+      var r = new FileReader();
+      r.onload = function () {
+        document.getElementById("kContent").value = String(r.result || "");
+        if (!document.getElementById("kTitle").value) document.getElementById("kTitle").value = f.name.replace(/\.[^.]+$/, "");
+      };
+      r.readAsText(f);
+    });
+    document.getElementById("kSaveText").addEventListener("click", async function () {
+      var title = document.getElementById("kTitle").value.trim();
+      var content = document.getElementById("kContent").value.trim();
+      var niches = Array.from(document.querySelectorAll("#kNiches input:checked")).map(function (c) { return c.value; });
+      if (!title || !content) return showToast("Enter title and content");
+      var r = await sb.from("engine_knowledge").insert({ title: title, kind: "text", niches: niches, content: content, enabled: true });
+      if (r.error) return showToast("Error: " + r.error.message);
+      showToast("Knowledge item added"); loadTab("knowledge");
+    });
+    document.getElementById("kiUpload").addEventListener("click", async function () {
+      var title = document.getElementById("kiTitle").value.trim();
+      var f = document.getElementById("kiFile").files && document.getElementById("kiFile").files[0];
+      var niches = Array.from(document.querySelectorAll("#kiNiches input:checked")).map(function (c) { return c.value; });
+      if (!title || !f) return showToast("Choose a title and image file");
+      if (f.size > 2 * 1024 * 1024) return showToast("Image must be ≤ 2MB");
+      var ext = (f.name.split(".").pop() || "webp").toLowerCase();
+      var path = "uploads/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+      var up = await sb.storage.from("engine-knowledge").upload(path, f, { contentType: f.type });
+      if (up.error) return showToast("Upload failed: " + up.error.message);
+      var ins = await sb.from("engine_knowledge").insert({ title: title, kind: "image", niches: niches, image_path: path, enabled: true });
+      if (ins.error) return showToast("DB insert failed: " + ins.error.message);
+      showToast("Image uploaded"); loadTab("knowledge");
+    });
+    root.querySelectorAll("[data-ktog]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        await sb.from("engine_knowledge").update({ enabled: b.getAttribute("data-ken") !== "true" }).eq("id", b.getAttribute("data-ktog"));
+        loadTab("knowledge");
+      });
+    });
+    root.querySelectorAll("[data-kdel]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        if (!confirm("Delete this knowledge item?")) return;
+        var img = b.getAttribute("data-kimg");
+        if (img) await sb.storage.from("engine-knowledge").remove([img]);
+        await sb.from("engine_knowledge").delete().eq("id", b.getAttribute("data-kdel"));
+        showToast("Deleted"); loadTab("knowledge");
+      });
+    });
+  }
+
+  // ==================== 6. QUALITY CHECK ====================
+  async function renderQuality(root) {
+    var [sampR, flagsR] = await Promise.all([
+      sb.rpc("admin_sample_drafts", { p_limit: 12 }),
+      sb.from("draft_quality_flags").select("*").order("created_at", { ascending: false }).limit(20)
+    ]);
+    var drafts = sampR.data || [];
+    var flags = flagsR.data || [];
+
+    root.innerHTML =
+      '<div class="card"><div class="card-h"><h2>Sample Generated Drafts</h2><button class="btn btn-sm" id="qResample">New Sample</button></div>' +
+        '<p class="sub">Flagging drafts as Good or Bad feeds directly into future Gemini prompt guidance.</p>' +
+        '<div class="item-list">' + (drafts.length ? drafts.map(function (d) {
+          return '<div class="item-row" style="flex-direction:column"><div style="width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><span class="badge">' + esc(d.tab) + '</span> <span class="mono">' + esc(d.day_date) + '</span> <strong>' + esc(d.user_email || d.x_handle || "") + '</strong></div></div>' +
+            '<div style="font-size:13px;color:#E4E4E7;white-space:pre-wrap">' + esc(String(d.body || d.title || "").slice(0, 360)) + '</div>' +
+            '<div class="toolbar" style="margin:4px 0 0;width:100%"><input placeholder="Reason (optional)" data-qr="' + d.id + '" style="max-width:260px"><button class="btn btn-sm btn-ok" data-qf="good" data-qid="' + d.id + '" data-qtab="' + esc(d.tab) + '" data-qtxt="' + esc(String(d.body || d.title || "").slice(0, 260)) + '">👍 Good</button><button class="btn btn-sm btn-danger" data-qf="bad" data-qid="' + d.id + '" data-qtab="' + esc(d.tab) + '" data-qtxt="' + esc(String(d.body || d.title || "").slice(0, 260)) + '">👎 Bad</button></div></div>';
+        }).join("") : '<div class="sub">No engine-generated drafts found yet.</div>') + '</div></div>' +
+      '<div class="card"><h2>Recent Quality Flags (' + flags.length + ')</h2><div class="item-list">' +
+        (flags.length ? flags.map(function (f) {
+          return '<div class="item-row"><div><span class="badge ' + (f.rating === "good" ? "ok" : "err") + '">' + esc(f.rating) + '</span> <span class="badge">' + esc(f.tab) + '</span> ' + esc(f.reason || "") + '<div class="sub" style="margin:3px 0 0">' + esc(String(f.text_snapshot || "").slice(0, 180)) + '</div></div></div>';
+        }).join("") : '<div class="sub">No flags yet.</div>') + '</div></div>';
+
+    document.getElementById("qResample").addEventListener("click", function () { loadTab("quality"); });
+    root.querySelectorAll("[data-qf]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var id = b.getAttribute("data-qid");
+        var reasonEl = root.querySelector('[data-qr="' + id + '"]');
+        var r = await sb.from("draft_quality_flags").insert({
+          draft_id: id, tab: b.getAttribute("data-qtab"), rating: b.getAttribute("data-qf"),
+          reason: reasonEl ? reasonEl.value.trim() : "", text_snapshot: b.getAttribute("data-qtxt"), flagged_by: state.user.id
+        });
+        if (r.error) return showToast("Error: " + r.error.message);
+        showToast("Flag saved"); loadTab("quality");
+      });
+    });
+  }
+
+  // ==================== 7. FEEDBACK ====================
+  async function renderFeedback(root) {
+    var res = await sb.rpc("admin_feedback_overview");
+    var d = res.data || {};
+    var counts = d.by_action || {};
+    var recent = d.recent || [];
+
+    root.innerHTML =
+      '<div class="kpi-grid">' +
+        '<div class="kpi"><div class="kpi-v">' + esc(counts.like || 0) + '</div><div class="kpi-l">Likes</div></div>' +
+        '<div class="kpi"><div class="kpi-v">' + esc(counts.posted || 0) + '</div><div class="kpi-l">Posted</div></div>' +
+        '<div class="kpi"><div class="kpi-v">' + esc(counts.copied || 0) + '</div><div class="kpi-l">Copied</div></div>' +
+        '<div class="kpi"><div class="kpi-v">' + esc(counts.dislike || 0) + '</div><div class="kpi-l">Dislikes</div></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-h"><h2>Recent Feedback Stream</h2><button class="btn btn-sm" id="fbCsv">Export CSV</button></div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Time</th><th>User</th><th>Tab</th><th>Action</th><th>Snippet</th></tr></thead><tbody>' +
+        (recent.length ? recent.map(function (f) {
+          var cls = f.action === "dislike" ? "err" : (f.action === "like" || f.action === "posted") ? "ok" : "blue";
+          return '<tr><td class="mono">' + esc(fmtDate(f.created_at)) + '</td><td>' + esc(f.email || "—") + '</td><td>' + esc(f.tab) + '</td><td><span class="badge ' + cls + '">' + esc(f.action) + '</span></td><td style="max-width:260px">' + esc(String(f.text_snapshot || "").slice(0, 120)) + '</td></tr>';
+        }).join("") : '<tr><td colspan="5" class="sub">No feedback yet.</td></tr>') +
+        '</tbody></table></div></div>';
+
+    document.getElementById("fbCsv").addEventListener("click", function () {
+      downloadCsv("viraltray-feedback.csv", ["created_at", "email", "tab", "action", "variant", "text_snapshot"],
+        recent.map(function (f) { return [f.created_at, f.email, f.tab, f.action, f.variant, f.text_snapshot]; }));
+    });
+  }
+
+  // ==================== 8. EMAIL & WAITLIST ====================
+  async function renderEmailWaitlist(root) {
+    var [outR, wlR] = await Promise.all([
+      sb.from("email_outbox").select("*").order("created_at", { ascending: false }).limit(30),
+      sb.from("waitlist").select("*").order("created_at", { ascending: false }).limit(200)
+    ]);
+    var outbox = outR.data || [];
+    var wl = wlR.data || [];
+
+    root.innerHTML =
+      '<div class="banner"><span><strong>Email provider not connected yet:</strong> Queued messages are saved in <code>email_outbox</code>. Sending starts once Resend (<code>RESEND_API_KEY</code>) is connected.</span></div>' +
+      '<div class="grid2">' +
+        '<div class="card"><h2>Compose Email</h2>' +
+          '<div class="field"><label>Audience</label><select id="emScope"><option value="single">Single email</option><option value="all">All users</option><option value="free">Free plan</option><option value="early_bird">Early Bird</option><option value="creator_pro">Creator Pro</option></select></div>' +
+          '<div class="field" id="emSingleWrap"><label>Recipient Email</label><input id="emTo" type="email" placeholder="user@example.com"></div>' +
+          '<div class="toolbar"><button class="btn btn-sm" data-tpl="welcome">Welcome</button><button class="btn btn-sm" data-tpl="announce">Announcement</button><button class="btn btn-sm" data-tpl="checkin">Check-in</button></div>' +
+          '<div class="field"><label>Subject</label><input id="emSubj" placeholder="Subject line"></div>' +
+          '<div class="field"><label>Body</label><textarea id="emBody" placeholder="Write your message..."></textarea></div>' +
+          '<button class="btn btn-amber btn-sm" id="emQueue">Queue Email</button>' +
+        '</div>' +
+        '<div class="card"><h2>Outbox (' + outbox.length + ')</h2><div class="item-list">' +
+          (outbox.length ? outbox.map(function (o) {
+            return '<div class="item-row"><div><strong>' + esc(o.subject) + '</strong> <span class="badge warn">' + esc(o.status) + '</span><div class="sub" style="margin:2px 0 0">To: ' + esc(o.recipient_scope === "single" ? o.recipient_email : o.recipient_scope) + ' · ' + esc(fmtDate(o.created_at)) + '</div></div></div>';
+          }).join("") : '<div class="sub">No queued emails yet.</div>') +
+        '</div></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-h"><h2>Waitlist (' + wl.length + ')</h2><div style="display:flex;gap:8px"><button class="btn btn-sm" id="wlInv">Mark Selected Invited</button><button class="btn btn-sm" id="wlCsv">Export CSV</button></div></div>' +
+        '<div class="table-wrap"><table><thead><tr><th><input type="checkbox" id="wlAll"></th><th>Email</th><th>Niche</th><th>Source</th><th>Status</th><th>Joined</th></tr></thead><tbody>' +
+        (wl.length ? wl.map(function (w) {
+          return '<tr><td><input type="checkbox" class="wlChk" value="' + w.id + '"></td><td>' + esc(w.email) + '</td><td>' + esc(w.niche || "—") + '</td><td>' + esc(w.source || "—") + '</td><td>' + (w.invited_at ? '<span class="badge ok">Invited</span>' : '<span class="badge">Waiting</span>') + '</td><td class="mono">' + esc(fmtDate(w.created_at)) + '</td></tr>';
+        }).join("") : '<tr><td colspan="6" class="sub">Waitlist is empty.</td></tr>') +
+        '</tbody></table></div></div>';
+
+    document.getElementById("emScope").addEventListener("change", function (e) {
+      document.getElementById("emSingleWrap").classList.toggle("hidden", e.target.value !== "single");
+    });
+    var tpls = {
+      welcome: { s: "Welcome to ViralTray!", b: "Hey there,\n\nYour daily X content tray is ready. Drop into your workspace to like, edit, and post your favourites.\n\n— Tanzim" },
+      announce: { s: "New in ViralTray", b: "Hey,\n\nWe just shipped a fresh update to ViralTray.\n\n— Tanzim" },
+      checkin: { s: "How is your daily tray working?", b: "Hey,\n\nQuick check-in — are the post drafts and UI ideas hitting the mark for your niche? Reply and let me know.\n\n— Tanzim" }
+    };
+    root.querySelectorAll("[data-tpl]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var t = tpls[b.getAttribute("data-tpl")];
+        document.getElementById("emSubj").value = t.s;
+        document.getElementById("emBody").value = t.b;
+      });
+    });
+    document.getElementById("emQueue").addEventListener("click", async function () {
+      var scope = document.getElementById("emScope").value;
+      var to = document.getElementById("emTo").value.trim();
+      var subj = document.getElementById("emSubj").value.trim();
+      var body = document.getElementById("emBody").value.trim();
+      if (!subj || !body || (scope === "single" && !to)) return showToast("Fill recipient, subject, and body");
+      var r = await sb.from("email_outbox").insert({ recipient_scope: scope, recipient_email: scope === "single" ? to : null, subject: subj, body: body, created_by: state.user.id });
+      if (r.error) return showToast("Error: " + r.error.message);
+      showToast("Email queued in outbox"); loadTab("email");
+    });
+    var wlAll = document.getElementById("wlAll");
+    if (wlAll) wlAll.addEventListener("change", function (e) { root.querySelectorAll(".wlChk").forEach(function (c) { c.checked = e.target.checked; }); });
+    document.getElementById("wlInv").addEventListener("click", async function () {
+      var ids = Array.from(root.querySelectorAll(".wlChk:checked")).map(function (c) { return c.value; });
+      if (!ids.length) return showToast("Select at least one row");
+      await sb.from("waitlist").update({ invited_at: new Date().toISOString() }).in("id", ids);
+      showToast("Marked " + ids.length + " as invited"); loadTab("email");
+    });
+    document.getElementById("wlCsv").addEventListener("click", function () {
+      downloadCsv("viraltray-waitlist.csv", ["email", "niche", "source", "invited_at", "created_at"],
+        wl.map(function (w) { return [w.email, w.niche, w.source, w.invited_at, w.created_at]; }));
+    });
+  }
+
+  // ==================== 9. SUPPORT INBOX ====================
+  async function renderSupport(root) {
+    var res = await sb.from("support_messages").select("*").order("created_at", { ascending: false }).limit(100);
+    var msgs = res.data || [];
+    root.innerHTML =
+      '<div class="banner"><span>Replies are queued in <code>email_outbox</code>. Sending starts once an email provider is connected.</span></div>' +
+      '<div class="card"><h2>Support Messages (' + msgs.length + ')</h2><div class="item-list">' +
+      (msgs.length ? msgs.map(function (m) {
+        return '<div class="item-row" style="flex-direction:column"><div style="width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><strong>' + esc(m.name) + '</strong> (' + esc(m.email) + ') <span class="badge ' + (m.status === "open" ? "warn" : "ok") + '">' + esc(m.status) + '</span></div><span class="mono">' + esc(fmtDate(m.created_at)) + '</span></div>' +
+          '<div class="pre-box" style="width:100%">' + esc(m.message) + '</div>' +
+          '<div class="toolbar" style="width:100%;margin:4px 0 0"><input data-snote="' + m.id + '" value="' + esc(m.admin_notes || "") + '" placeholder="Internal admin notes..." style="flex:1;min-width:180px">' +
+          '<button class="btn btn-sm" data-ssave="' + m.id + '">Save Note</button>' +
+          '<button class="btn btn-sm" data-stog="' + m.id + '" data-sst="' + m.status + '">' + (m.status === "open" ? "Close" : "Reopen") + '</button>' +
+          '<button class="btn btn-sm btn-amber" data-srep="' + m.id + '" data-sem="' + esc(m.email) + '" data-snm="' + esc(m.name) + '">Queue Reply</button></div></div>';
+      }).join("") : '<div class="sub">No support messages yet. Messages from <code>contact.html</code> appear here.</div>') + '</div></div>';
+
+    root.querySelectorAll("[data-ssave]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var id = b.getAttribute("data-ssave");
+        var note = root.querySelector('[data-snote="' + id + '"]').value;
+        await sb.from("support_messages").update({ admin_notes: note }).eq("id", id);
+        showToast("Note saved");
+      });
+    });
+    root.querySelectorAll("[data-stog]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var next = b.getAttribute("data-sst") === "open" ? "closed" : "open";
+        await sb.from("support_messages").update({ status: next }).eq("id", b.getAttribute("data-stog"));
+        loadTab("support");
+      });
+    });
+    root.querySelectorAll("[data-srep]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var em = b.getAttribute("data-sem"), nm = b.getAttribute("data-snm");
+        openModal('<div class="card-h"><h2>Queue Reply to ' + esc(nm) + '</h2><button class="btn btn-sm" id="srCl">Close</button></div>' +
+          '<div class="field"><label>To</label><input value="' + esc(em) + '" readonly></div>' +
+          '<div class="field"><label>Subject</label><input id="srSubj" value="Re: ViralTray Support"></div>' +
+          '<div class="field"><label>Reply</label><textarea id="srBody" placeholder="Hi ' + esc(nm) + ',"></textarea></div>' +
+          '<button class="btn btn-amber btn-sm" id="srSend">Queue Reply</button>');
+        document.getElementById("srCl").addEventListener("click", closeModal);
+        document.getElementById("srSend").addEventListener("click", async function () {
+          var r = await sb.from("email_outbox").insert({ recipient_scope: "single", recipient_email: em, subject: document.getElementById("srSubj").value, body: document.getElementById("srBody").value, created_by: state.user.id });
+          if (r.error) return showToast("Error: " + r.error.message);
+          closeModal(); showToast("Reply queued in outbox");
+        });
+      });
+    });
+  }
+
+  // ==================== 10. REFERRALS ====================
+  async function renderReferrals(root) {
+    var res = await sb.rpc("admin_referral_stats");
+    var d = res.data || {};
+    var top = d.top_referrers || [];
+    var tree = d.referral_tree || [];
+    root.innerHTML =
+      '<div class="grid2">' +
+        '<div class="card"><h2>Top Referrers</h2>' +
+          (top.length ? '<div class="table-wrap"><table><thead><tr><th>User</th><th>Code</th><th>Referrals</th></tr></thead><tbody>' +
+            top.map(function (r) { return '<tr><td>' + esc(r.email || r.x_handle) + '</td><td class="mono">' + esc(r.referral_code) + '</td><td><strong>' + r.referral_count + '</strong></td></tr>'; }).join("") +
+            '</tbody></table></div>' : '<div class="sub">No referrals attributed yet. Share links with <code>?ref=CODE</code>.</div>') +
+        '</div>' +
+        '<div class="card"><h2>Referral Tree</h2>' +
+          (tree.length ? '<div class="table-wrap"><table><thead><tr><th>New User</th><th>Referred By</th><th>Date</th></tr></thead><tbody>' +
+            tree.map(function (t) { return '<tr><td>' + esc(t.email || t.x_handle) + '</td><td>' + esc(t.referrer_email || t.referred_by) + '</td><td class="mono">' + esc(fmtDate(t.created_at)) + '</td></tr>'; }).join("") +
+            '</tbody></table></div>' : '<div class="sub">No referred signups yet.</div>') +
+        '</div>' +
+      '</div>';
+  }
+
+  // ==================== 11. SETTINGS, FLAGS, MFA & AUDIT ====================
+  async function renderSettings(root) {
+    var [adminsR, appR, flagsR, auditR, factorsR] = await Promise.all([
+      sb.rpc("admin_list_admins"),
+      sb.from("app_settings").select("*").order("key"),
+      sb.from("feature_flags").select("*").order("key"),
+      sb.from("admin_audit_log").select("*").order("created_at", { ascending: false }).limit(80),
+      sb.auth.mfa.listFactors()
+    ]);
+    var admins = adminsR.data || [];
+    var appSet = {}; (appR.data || []).forEach(function (r) { appSet[r.key] = r.value; });
+    var flags = flagsR.data || [];
+    var audits = auditR.data || [];
+    var verifiedFactors = ((factorsR.data && factorsR.data.totp) || []).filter(function (f) { return f.status === "verified"; });
+
+    root.innerHTML =
+      '<div class="grid2">' +
+        '<div class="card"><h2>Two-Step Login (TOTP MFA)</h2>' +
+          (verifiedFactors.length
+            ? '<p class="sub"><span class="badge ok">Enabled</span> Your admin account requires a 6-digit authenticator code.</p><button class="btn btn-sm btn-danger" id="mfaUnenroll" data-fid="' + verifiedFactors[0].id + '">Disable 2FA</button>'
+            : '<p class="sub">Recommended: protect admin access with an authenticator app (Google Authenticator, 1Password, Authy). Not forced so you are never locked out.</p><button class="btn btn-amber btn-sm" id="mfaEnrollBtn">Set up Two-Step Login</button><div id="mfaEnrollBox" style="margin-top:12px"></div>') +
+        '</div>' +
+        '<div class="card"><h2>Feature Flags</h2><p class="sub">Risky features start OFF by default. Toggle here anytime.</p>' +
+          '<div class="item-list">' + flags.map(function (f) {
+            return '<div class="item-row"><div><strong class="mono">' + esc(f.key) + '</strong> <span class="badge ' + (f.enabled ? "ok" : "") + '">' + (f.enabled ? "ON" : "OFF") + '</span><div class="sub" style="margin:2px 0 0">' + esc(f.description || "") + '</div></div>' +
+              '<div style="display:flex;gap:6px;align-items:center"><input type="number" min="0" max="100" value="' + f.rollout_percent + '" data-fpct="' + f.key + '" style="width:64px;padding:5px 7px"><button class="btn btn-sm ' + (f.enabled ? 'btn-danger' : 'btn-ok') + '" data-ftog="' + f.key + '" data-fen="' + f.enabled + '">' + (f.enabled ? "Turn Off" : "Turn On") + '</button></div></div>';
+          }).join("") + '</div></div>' +
+      '</div>' +
+      '<div class="grid2">' +
+        '<div class="card"><h2>App Settings &amp; Maintenance</h2>' +
+          '<div class="field"><label>Announcement Banner (blank = hidden)</label><input id="as_announcement_banner" value="' + esc(appSet.announcement_banner || "") + '"></div>' +
+          '<div class="field"><label>Default Drop Time (HH:MM)</label><input id="as_default_drop_time" value="' + esc(appSet.default_drop_time || "06:00") + '"></div>' +
+          '<div class="field"><label>Churn Alert Threshold (days inactive)</label><input type="number" id="as_churn_threshold_days" value="' + esc(appSet.churn_threshold_days || "5") + '"></div>' +
+          '<div class="grid2" style="margin-bottom:0"><div class="field"><label>Gemini Input $/1M tokens</label><input id="as_gemini_input_price_per_m" value="' + esc(appSet.gemini_input_price_per_m || "0.30") + '"></div>' +
+          '<div class="field"><label>Gemini Output $/1M tokens</label><input id="as_gemini_output_price_per_m" value="' + esc(appSet.gemini_output_price_per_m || "2.50") + '"></div></div>' +
+          '<div class="field"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="as_maintenance_enabled"' + (appSet.maintenance_enabled === "true" ? " checked" : "") + '> Maintenance Mode Enabled (also requires <code>maintenance_mode</code> flag ON)</label></div>' +
+          '<div class="field"><label>Maintenance Message</label><input id="as_maintenance_message" value="' + esc(appSet.maintenance_message || "") + '"></div>' +
+          '<button class="btn btn-amber btn-sm" id="saveAppSettings">Save Settings</button>' +
+        '</div>' +
+        '<div class="card"><h2>Admin Accounts</h2>' +
+          '<div class="toolbar"><input id="newAdminEmail" type="email" placeholder="teammate@example.com" style="flex:1"><button class="btn btn-sm btn-amber" id="addAdminBtn">Add Admin</button></div>' +
+          '<div class="item-list">' + admins.map(function (a) {
+            return '<div class="item-row"><div><strong>' + esc(a.email) + '</strong></div>' +
+              (a.id === state.user.id ? '<span class="badge">You</span>' : '<button class="btn btn-sm btn-danger" data-rm-admin="' + esc(a.email) + '">Remove</button>') + '</div>';
+          }).join("") + '</div></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-h"><h2>Admin Audit Log</h2><button class="btn btn-sm" id="audCsv">Export CSV</button></div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>' +
+        (audits.length ? audits.map(function (a) {
+          return '<tr><td class="mono">' + esc(fmtDate(a.created_at)) + '</td><td>' + esc(a.admin_email || "—") + '</td><td><span class="badge">' + esc(a.action) + '</span></td><td class="mono">' + esc((a.target_type || "") + (a.target_id ? ":" + a.target_id.slice(0, 8) : "")) + '</td><td class="mono">' + esc(JSON.stringify(a.details || {})) + '</td></tr>';
+        }).join("") : '<tr><td colspan="5" class="sub">No audit entries yet.</td></tr>') + '</tbody></table></div></div>';
+
+    var enrollBtn = document.getElementById("mfaEnrollBtn");
+    if (enrollBtn) enrollBtn.addEventListener("click", async function () {
+      var res = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "ViralTray Admin" });
+      if (res.error) return showToast("Error: " + res.error.message);
+      var box = document.getElementById("mfaEnrollBox");
+      box.innerHTML = '<div style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-bottom:8px"><img src="' + res.data.totp.qr_code + '" alt="TOTP QR" style="width:160px;height:160px;display:block"></div>' +
+        '<div class="sub">Secret: <code class="mono">' + esc(res.data.totp.secret) + '</code></div>' +
+        '<div class="toolbar"><input id="enrCode" placeholder="6-digit code" maxlength="6" style="max-width:140px"><button class="btn btn-amber btn-sm" id="enrVerify">Verify &amp; Enable</button></div>';
+      document.getElementById("enrVerify").addEventListener("click", async function () {
+        var ch = await sb.auth.mfa.challenge({ factorId: res.data.id });
+        if (ch.error) return showToast(ch.error.message);
+        var ver = await sb.auth.mfa.verify({ factorId: res.data.id, challengeId: ch.data.id, code: document.getElementById("enrCode").value.trim() });
+        if (ver.error) return showToast(ver.error.message);
+        showToast("Two-step login enabled!");
+        checkAccess();
+      });
+    });
+    var unBtn = document.getElementById("mfaUnenroll");
+    if (unBtn) unBtn.addEventListener("click", async function () {
+      if (!confirm("Disable two-step login?")) return;
+      var r = await sb.auth.mfa.unenroll({ factorId: unBtn.getAttribute("data-fid") });
+      if (r.error) return showToast(r.error.message);
+      showToast("Two-step login disabled"); checkAccess();
+    });
+
+    root.querySelectorAll("[data-ftog]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var k = b.getAttribute("data-ftog");
+        var pct = parseInt(root.querySelector('[data-fpct="' + k + '"]').value, 10);
+        await sb.from("feature_flags").update({ enabled: b.getAttribute("data-fen") !== "true", rollout_percent: isNaN(pct) ? 100 : pct, updated_at: new Date().toISOString() }).eq("key", k);
+        await sb.rpc("admin_log_action", { p_action: "toggle_feature_flag", p_target_type: "feature_flag", p_target_id: k, p_details: { enabled: b.getAttribute("data-fen") !== "true", rollout: pct } });
+        showToast("Updated flag " + k); loadTab("settings");
+      });
+    });
+
+    document.getElementById("saveAppSettings").addEventListener("click", async function () {
+      var pairs = [
+        ["announcement_banner", document.getElementById("as_announcement_banner").value],
+        ["default_drop_time", document.getElementById("as_default_drop_time").value],
+        ["churn_threshold_days", document.getElementById("as_churn_threshold_days").value],
+        ["gemini_input_price_per_m", document.getElementById("as_gemini_input_price_per_m").value],
+        ["gemini_output_price_per_m", document.getElementById("as_gemini_output_price_per_m").value],
+        ["maintenance_enabled", document.getElementById("as_maintenance_enabled").checked ? "true" : "false"],
+        ["maintenance_message", document.getElementById("as_maintenance_message").value]
+      ];
+      for (var i = 0; i < pairs.length; i++) {
+        await sb.from("app_settings").upsert({ key: pairs[i][0], value: pairs[i][1], updated_at: new Date().toISOString() }, { onConflict: "key" });
+      }
+      await sb.rpc("admin_log_action", { p_action: "update_app_settings", p_target_type: "app_settings", p_target_id: "bulk", p_details: {} });
+      showToast("Settings saved");
+    });
+
+    document.getElementById("addAdminBtn").addEventListener("click", async function () {
+      var email = document.getElementById("newAdminEmail").value.trim();
+      if (!email) return;
+      var r = await sb.rpc("admin_set_admin_by_email", { p_email: email, p_is_admin: true });
+      if (r.error) return showToast("Error: " + r.error.message);
+      showToast("Added admin " + email); loadTab("settings");
+    });
+    root.querySelectorAll("[data-rm-admin]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var em = b.getAttribute("data-rm-admin");
+        if (!confirm("Remove admin access for " + em + "?")) return;
+        var r = await sb.rpc("admin_set_admin_by_email", { p_email: em, p_is_admin: false });
+        if (r.error) return showToast("Error: " + r.error.message);
+        showToast("Removed " + em); loadTab("settings");
+      });
+    });
+    document.getElementById("audCsv").addEventListener("click", function () {
+      downloadCsv("viraltray-audit.csv", ["created_at", "admin_email", "action", "target_type", "target_id", "details"],
+        audits.map(function (a) { return [a.created_at, a.admin_email, a.action, a.target_type, a.target_id, JSON.stringify(a.details || {})]; }));
+    });
+  }
+
+  checkAccess();
+})();
+</script>
+</body>
+</html>

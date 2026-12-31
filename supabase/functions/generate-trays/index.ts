@@ -1,17 +1,29 @@
 // ViralTray daily content engine: generate-trays
 // Modes:
-//   cron: POST with header x-cron-secret matching Vault secret 'viraltray_cron_secret' (or CRON_SECRET env, if set). Generates trays for users whose
-//         local time has passed profiles.drop_time and who have no engine tray for their local today.
-//   self: POST with the signed-in user's JWT (Authorization: Bearer <token>) and body {"mode":"self"}.
-//         Generates that user's tray now if there is no engine tray for their local today.
+//   cron: POST with x-cron-secret (Vault 'viraltray_cron_secret' or CRON_SECRET env) OR admin JWT.
+//   self: POST with user JWT and {"mode":"self"}.
+//         Admin-only extras: {"force":true}, {"target_user_id":"<uuid>"},
+//         or {"preview":true, "override_key":"posts_instructions", "override_value":"..."}.
+//   seed_image: cron-secret-only helper to upload an image to private 'engine-knowledge' bucket.
 // Deploy with verify_jwt = false; auth is checked here.
-// Secrets: GEMINI_API_KEY (required), GEMINI_MODEL (optional, default gemini-3.5-flash-lite), CRON_SECRET (optional fallback; primary cron secret is in Vault).
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
 
 const MAX_USERS_PER_RUN = 20;
 const DEFAULT_TZ = "Asia/Dhaka";
+const MAX_KNOWLEDGE_CHARS = 12000;
+const MAX_UI_IMAGES = 3;
+
+const DEFAULT_SETTINGS: Record<string, string> = {
+  global_rules: [
+    "- Sound like a sharp human creator, not a marketing bot. No hashtags spam, no emojis overload, no 'In today\'s fast-paced world'.",
+    "- Specific, useful, opinionated. Short lines, line breaks like real X posts. Most posts under 280 characters unless it is a list or thread opener.",
+    "- Never invent fake statistics presented as facts about real people.",
+  ].join("\n"),
+  posts_instructions: "Create exactly 10 posts. Each post needs a format and exactly 4 variants: different angles of the same idea. Each variant has text, a short angle name, and a score out of 10 (one decimal). Vary formats: original post, contrarian take, saveable list, short opinion, build in public, open question, before / after, relatable truth.",
+  ui_ideas_instructions: "Create exactly 10 UI ideas. Each needs a title, a one-or-two-sentence description, a category (e.g. Dashboard, Landing page, Mobile app), a detailed design prompt (layout, colors, components), and 3 short captions.",
+  replies_instructions: "Create exactly 15 reply angles for typical posts from the favourite creators, or typical creators in the niche. Live posts are not available, so use realistic typical topics and do not claim these are real posts. Each needs creator (name), handle (@handle), typical_post, a sharp valuable reply, and a curious question reply.",
+};
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -35,7 +47,6 @@ function validTz(tz: string | null | undefined) {
   try { new Intl.DateTimeFormat("en-US", { timeZone: tz }); return tz; } catch { return DEFAULT_TZ; }
 }
 
-// Local date YYYY-MM-DD, HH:MM and a short label like "Dec 31" in a timezone.
 function localParts(tz: string, d = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
@@ -43,6 +54,39 @@ function localParts(tz: string, d = new Date()) {
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
   const label = new Intl.DateTimeFormat("en-US", { timeZone: tz, month: "short", day: "numeric" }).format(d);
   return { date: `${get("year")}-${get("month")}-${get("day")}`, time: `${get("hour")}:${get("minute")}`, label };
+}
+
+function hashBucket(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) % 100;
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+function base64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function decodeJwtPayload(token: string): Record<string, unknown> {
+  try {
+    const part = token.split(".")[1] || "";
+    const norm = part.replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(norm));
+  } catch { return {}; }
 }
 
 type Profile = {
@@ -54,8 +98,9 @@ type Profile = {
   plan: string | null;
   drop_time: string | null;
   timezone: string | null;
-  trial_ends_at: string | null;
   onboarding_completed: boolean | null;
+  suspended: boolean | null;
+  is_admin: boolean | null;
 };
 
 type Target = {
@@ -63,11 +108,34 @@ type Target = {
   creatorProfileId: string | null;
   handle: string;
   niche: string;
+  nichesList: string[];
   creators: string[];
   voice: string;
   date: string;
   label: string;
 };
+
+type PartKey = "posts" | "ui_ideas" | "replies";
+type InlineImage = { mimeType: string; data: string };
+
+const S = { type: "string" };
+const obj = (properties: Record<string, unknown>) => ({ type: "object", properties, required: Object.keys(properties) });
+const arr = (items: unknown, minItems: number, maxItems = minItems) => ({ type: "array", items, minItems, maxItems });
+
+const PARTS: { key: PartKey; tab: string; settingKey: string; schema: unknown }[] = [
+  {
+    key: "posts", tab: "post_drafts", settingKey: "posts_instructions",
+    schema: obj({ posts: arr(obj({ format: S, variants: arr(obj({ text: S, angle: S, score: { type: "number" } }), 4) }), 10) }),
+  },
+  {
+    key: "ui_ideas", tab: "ui_ideas", settingKey: "ui_ideas_instructions",
+    schema: obj({ ui_ideas: arr(obj({ title: S, description: S, category: S, prompt: S, captions: arr(S, 3) }), 10) }),
+  },
+  {
+    key: "replies", tab: "reply_drafts", settingKey: "replies_instructions",
+    schema: obj({ replies: arr(obj({ creator: S, handle: S, typical_post: S, sharp: S, question: S }), 15) }),
+  },
+];
 
 async function hasEngineTray(sb: SupabaseClient, t: Target, tab?: string): Promise<boolean> {
   let q = sb.from("drafts").select("id", { count: "exact", head: true })
@@ -86,11 +154,13 @@ async function hasEngineTray(sb: SupabaseClient, t: Target, tab?: string): Promi
 async function targetsForUser(sb: SupabaseClient, p: Profile): Promise<Target[]> {
   const tz = validTz(p.timezone);
   const lp = localParts(tz);
+  const mainNiches = (p.niche || "").split(",").map((s) => s.trim()).filter(Boolean);
   const list: Target[] = [{
     userId: p.id,
     creatorProfileId: null,
     handle: p.x_handle || "",
     niche: p.niche || "",
+    nichesList: mainNiches,
     creators: Array.isArray(p.favorite_creators) ? p.favorite_creators : [],
     voice: p.voice_tone || "sharp-casual",
     date: lp.date,
@@ -101,11 +171,13 @@ async function targetsForUser(sb: SupabaseClient, p: Profile): Promise<Target[]>
       .select("id, handle, niches, favorite_creators").eq("user_id", p.id).order("created_at", { ascending: true });
     if (error) throw new Error("creator_profiles: " + error.message);
     for (const cp of data ?? []) {
+      const cpNiches = Array.isArray(cp.niches) ? cp.niches.map((s: string) => s.trim()).filter(Boolean) : [];
       list.push({
         userId: p.id,
         creatorProfileId: cp.id,
         handle: cp.handle || "",
-        niche: Array.isArray(cp.niches) ? cp.niches.join(", ") : "",
+        niche: cpNiches.join(", "),
+        nichesList: cpNiches,
         creators: Array.isArray(cp.favorite_creators) ? cp.favorite_creators : [],
         voice: p.voice_tone || "sharp-casual",
         date: lp.date,
@@ -116,69 +188,14 @@ async function targetsForUser(sb: SupabaseClient, p: Profile): Promise<Target[]>
   return list;
 }
 
-type PartKey = "posts" | "ui_ideas" | "replies";
-
-const S = { type: "string" };
-const obj = (properties: Record<string, unknown>) => ({ type: "object", properties, required: Object.keys(properties) });
-const arr = (items: unknown, minItems: number, maxItems = minItems) => ({ type: "array", items, minItems, maxItems });
-
-const PARTS: { key: PartKey; tab: string; instructions: string; schema: unknown }[] = [
-  {
-    key: "posts", tab: "post_drafts",
-    instructions: "Create exactly 10 posts. Each post needs a format and exactly 4 variants: different angles of the same idea. Each variant has text, a short angle name, and a score out of 10 (one decimal). Vary formats: original post, contrarian take, saveable list, short opinion, build in public, open question, before / after, relatable truth.",
-    schema: obj({ posts: arr(obj({
-      format: S,
-      variants: arr(obj({ text: S, angle: S, score: { type: "number" } }), 4),
-    }), 10) }),
-  },
-  {
-    key: "ui_ideas", tab: "ui_ideas",
-    instructions: "Create exactly 10 UI ideas. Each needs a title, a one-or-two-sentence description, a category (e.g. Dashboard, Landing page, Mobile app), a detailed design prompt (layout, colors, components), and 3 short captions.",
-    schema: obj({ ui_ideas: arr(obj({
-      title: S, description: S, category: S, prompt: S, captions: arr(S, 3),
-    }), 10) }),
-  },
-  {
-    key: "replies", tab: "reply_drafts",
-    instructions: "Create exactly 15 reply angles for typical posts from the favourite creators, or typical creators in the niche. Live posts are not available, so use realistic typical topics and do not claim these are real posts. Each needs creator (name), handle (@handle), typical_post, a sharp valuable reply, and a curious question reply.",
-    schema: obj({ replies: arr(obj({
-      creator: S, handle: S, typical_post: S, sharp: S, question: S,
-    }), 15) }),
-  },
-];
-
-function buildPrompt(t: Target, instructions: string) {
-  const handle = t.handle ? (t.handle.startsWith("@") ? t.handle : "@" + t.handle) : "(no handle yet)";
-  const creators = t.creators.length ? t.creators.join(", ") : "(none chosen)";
-  return [
-    "You are the ghostwriter for an X (Twitter) creator. Write part of today's content tray.",
-    "",
-    "Creator: " + handle,
-    "Niche(s): " + (t.niche || "general tech, design and AI"),
-    "Voice / tone: " + t.voice,
-    "Favourite creators they learn from: " + creators,
-    "Date: " + t.label,
-    "",
-    "Rules:",
-    "- Sound like a sharp human creator, not a marketing bot. No hashtags spam, no emojis overload, no \"In today's fast-paced world\".",
-    "- Specific, useful, opinionated. Short lines, line breaks like real X posts. Most posts under 280 characters unless it is a list or thread opener.",
-    "- Never invent fake statistics presented as facts about real people.",
-    "",
-    instructions,
-    "Return only JSON matching the provided schema.",
-  ].join("\n");
-}
-
 function parseModelJson(text: string): any {
   let s = text.replace(/^\uFEFF/, "").trim();
-  try { return JSON.parse(s); } catch { /* try tolerant cleanup below */ }
+  try { return JSON.parse(s); } catch { /* tolerant cleanup below */ }
   s = s.replace(/```(?:json)?/gi, "").trim();
   const start = s.indexOf("{");
   const end = s.lastIndexOf("}");
   if (start >= 0 && end > start) s = s.slice(start, end + 1);
 
-  // Remove trailing commas and escape raw control characters inside strings,
-  // without changing other content inside string literals.
   let out = "";
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
@@ -209,23 +226,26 @@ function parseModelJson(text: string): any {
   return JSON.parse(out);
 }
 
-async function callGemini(prompt: string, schema: unknown) {
+type GeminiResult = { parsed: any; inputTokens: number; outputTokens: number; model: string };
+
+async function callGemini(prompt: string, schema: unknown | null, images: InlineImage[] = []): Promise<GeminiResult> {
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) throw new Error("GEMINI_API_KEY is not set");
   const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
   const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+  const parts: any[] = [{ text: prompt }];
+  for (const img of images) {
+    parts.push({ inline_data: { mime_type: img.mimeType, data: img.data } });
+  }
+  const generationConfig: Record<string, unknown> = { temperature: 0.9, maxOutputTokens: 32768 };
+  if (schema) {
+    generationConfig.responseMimeType = "application/json";
+    generationConfig.responseJsonSchema = schema;
+  }
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.9,
-        responseMimeType: "application/json",
-        responseJsonSchema: schema,
-        maxOutputTokens: 32768,
-      },
-    }),
+    body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig }),
     signal: AbortSignal.timeout(90000),
   });
   if (!res.ok) throw new Error("Gemini " + res.status + ": " + (await res.text()).slice(0, 300));
@@ -234,11 +254,154 @@ async function callGemini(prompt: string, schema: unknown) {
   const text = (candidate?.content?.parts ?? [])
     .filter((p: { thought?: boolean }) => !p.thought)
     .map((p: { text?: string }) => p.text ?? "").join("");
+  const usage = data?.usageMetadata || {};
+  const inputTokens = Number(usage.promptTokenCount || 0);
+  const outputTokens = Number(usage.candidatesTokenCount || 0);
+  if (!schema) return { parsed: text.trim(), inputTokens, outputTokens, model };
   try {
-    return parseModelJson(text);
+    return { parsed: parseModelJson(text), inputTokens, outputTokens, model };
   } catch (e) {
     throw new Error("Invalid Gemini JSON (finish reason: " + (candidate?.finishReason ?? "none") + "): " + String((e as Error).message ?? e));
   }
+}
+
+async function loadEngineContext(sb: SupabaseClient) {
+  const [settingsRes, flagsRes, qualityRes, expRes] = await Promise.all([
+    sb.from("engine_settings").select("key, value"),
+    sb.from("feature_flags").select("key, enabled, rollout_percent, allowed_user_ids"),
+    sb.from("draft_quality_flags").select("rating, tab, reason, text_snapshot").order("created_at", { ascending: false }).limit(20),
+    sb.from("experiments").select("id, name, setting_key, version_a, version_b, split_percent, active").eq("active", true).limit(1),
+  ]);
+  const settings: Record<string, string> = { ...DEFAULT_SETTINGS };
+  for (const row of settingsRes.data ?? []) {
+    if (row.key && typeof row.value === "string" && row.value.trim()) settings[row.key] = row.value;
+  }
+  const flags: Record<string, { enabled: boolean; rollout: number; allowed: string[] }> = {};
+  for (const f of flagsRes.data ?? []) {
+    flags[f.key] = { enabled: !!f.enabled, rollout: Number(f.rollout_percent ?? 100), allowed: Array.isArray(f.allowed_user_ids) ? f.allowed_user_ids : [] };
+  }
+  const quality = qualityRes.data ?? [];
+  const badFlags = quality.filter((q: any) => q.rating === "bad").slice(0, 5);
+  const goodFlags = quality.filter((q: any) => q.rating === "good").slice(0, 5);
+  const activeExp = (expRes.data ?? [])[0] || null;
+  return { settings, flags, badFlags, goodFlags, activeExp };
+}
+
+function flagOnForUser(flags: Record<string, { enabled: boolean; rollout: number; allowed: string[] }>, key: string, userId: string): boolean {
+  const f = flags[key];
+  if (!f || !f.enabled) return false;
+  if (f.allowed.includes(userId)) return true;
+  return hashBucket(key + ":" + userId) < f.rollout;
+}
+
+async function loadKnowledgeForTarget(sb: SupabaseClient, niches: string[]) {
+  const { data } = await sb.from("engine_knowledge")
+    .select("id, title, kind, niches, content, image_path")
+    .eq("enabled", true)
+    .order("created_at", { ascending: true });
+  const lower = new Set(niches.map((n) => n.toLowerCase()));
+  const matches = (data ?? []).filter((row: any) => {
+    const rn: string[] = Array.isArray(row.niches) ? row.niches : [];
+    if (!rn.length) return true;
+    if (!lower.size) return true;
+    return rn.some((x) => lower.has(x.toLowerCase()));
+  });
+  let textBlock = "";
+  let textCount = 0;
+  for (const row of matches.filter((r: any) => r.kind === "text" && r.content)) {
+    const entry = `### ${row.title}\n${String(row.content).trim()}\n\n`;
+    if (textBlock.length + entry.length > MAX_KNOWLEDGE_CHARS) {
+      const remaining = MAX_KNOWLEDGE_CHARS - textBlock.length;
+      if (remaining > 200) { textBlock += entry.slice(0, remaining) + "\n"; textCount++; }
+      break;
+    }
+    textBlock += entry;
+    textCount++;
+  }
+  const uiImages: InlineImage[] = [];
+  for (const row of matches.filter((r: any) => r.kind === "image" && r.image_path).slice(0, MAX_UI_IMAGES)) {
+    try {
+      const dl = await sb.storage.from("engine-knowledge").download(row.image_path);
+      if (dl.error || !dl.data) continue;
+      const buf = new Uint8Array(await dl.data.arrayBuffer());
+      if (buf.byteLength > 2 * 1024 * 1024) continue;
+      const ext = String(row.image_path).split(".").pop()?.toLowerCase() || "webp";
+      const mimeType = ext === "png" ? "image/png" : ext === "jpg" || ext === "jpeg" ? "image/jpeg" : "image/webp";
+      uiImages.push({ mimeType, data: bytesToBase64(buf) });
+    } catch { /* ignore broken image */ }
+  }
+  return { textBlock: textBlock.trim(), textCount, uiImages };
+}
+
+async function loadAndRefreshTaste(sb: SupabaseClient, userId: string, learnEnabled: boolean) {
+  const { data: tasteRow } = await sb.from("user_taste").select("summary, user_notes, updated_at").eq("user_id", userId).maybeSingle();
+  let summary = tasteRow?.summary || "";
+  const userNotes = tasteRow?.user_notes || "";
+  const since = tasteRow?.updated_at || "1970-01-01T00:00:00Z";
+
+  const [newFbRes, styleRes] = await Promise.all([
+    sb.from("draft_feedback").select("action, tab, variant, text_snapshot, created_at").eq("user_id", userId).gt("created_at", since).order("created_at", { ascending: false }).limit(40),
+    sb.from("draft_feedback").select("action, tab, text_snapshot").eq("user_id", userId).in("action", ["edited", "posted", "like"]).not("text_snapshot", "is", null).order("created_at", { ascending: false }).limit(5),
+  ]);
+
+  let tasteUpdated = false;
+  let tasteTokens = { in: 0, out: 0 };
+  const newFb = newFbRes.data ?? [];
+  if (learnEnabled && newFb.length >= 5) {
+    try {
+      const fbLines = newFb.map((f: any) => `[${f.action.toUpperCase()} · ${f.tab}] ${String(f.text_snapshot || "").slice(0, 260)}`).join("\n");
+      const tastePrompt = [
+        "Summarize this X creator's content taste and preferences in 5–8 crisp bullet points (max 900 chars total).",
+        "Weight EDITED and POSTED examples highest (strongest signal), then LIKE, then COPIED, and note what they DISLIKE so we avoid it.",
+        summary ? "Previous summary:\n" + summary : "",
+        "Recent feedback:\n" + fbLines,
+        "Return plain bullet points only.",
+      ].filter(Boolean).join("\n\n");
+      const res = await callGemini(tastePrompt, null);
+      if (typeof res.parsed === "string" && res.parsed.trim()) {
+        summary = res.parsed.trim().slice(0, 1500);
+        tasteTokens = { in: res.inputTokens, out: res.outputTokens };
+        await sb.from("user_taste").upsert({ user_id: userId, summary, user_notes: userNotes, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+        tasteUpdated = true;
+      }
+    } catch (e) {
+      console.error("taste update failed:", String((e as Error).message ?? e));
+    }
+  }
+
+  const styleExamples = (styleRes.data ?? [])
+    .map((r: any) => `[${r.action} · ${r.tab}] ${String(r.text_snapshot || "").trim().slice(0, 260)}`)
+    .filter(Boolean);
+
+  return { summary, userNotes, styleExamples, tasteUpdated, tasteTokens };
+}
+
+function buildPrompt(
+  t: Target,
+  instructions: string,
+  globalRules: string,
+  taste: { summary: string; userNotes: string; styleExamples: string[] },
+  knowledgeText: string,
+  badFlags: any[],
+  goodFlags: any[],
+  hasImages: boolean,
+) {
+  const handle = t.handle ? (t.handle.startsWith("@") ? t.handle : "@" + t.handle) : "(no handle yet)";
+  const creators = t.creators.length ? t.creators.join(", ") : "(none chosen)";
+  const sections: string[] = [
+    "You are the ghostwriter for an X (Twitter) creator. Write part of today's content tray.",
+    `Creator: ${handle}\nNiche(s): ${t.niche || "general tech, design and AI"}\nVoice / tone: ${t.voice}\nFavourite creators they learn from: ${creators}\nDate: ${t.label}`,
+    "Global rules:\n" + globalRules,
+  ];
+  if (taste.summary) sections.push("Learned creator taste:\n" + taste.summary);
+  if (taste.userNotes) sections.push("Creator's own notes about their style:\n" + taste.userNotes);
+  if (taste.styleExamples.length) sections.push("Recent drafts this creator liked, posted or edited (match this energy):\n" + taste.styleExamples.join("\n"));
+  if (knowledgeText) sections.push("Reference research & patterns (apply where relevant):\n" + knowledgeText);
+  if (goodFlags.length) sections.push("Editor-approved strong examples:\n" + goodFlags.map((g) => `- [${g.tab}] ${g.reason ? g.reason + ": " : ""}${String(g.text_snapshot || "").slice(0, 180)}`).join("\n"));
+  if (badFlags.length) sections.push("Avoid these flagged mistakes:\n" + badFlags.map((b) => `- [${b.tab}] ${b.reason || "weak quality"} (e.g. "${String(b.text_snapshot || "").slice(0, 140)}")`).join("\n"));
+  if (hasImages) sections.push("Attached reference images show the visual aesthetic and craft level expected for UI ideas. Use them as visual inspiration.");
+  sections.push(instructions + "\nReturn only JSON matching the provided schema.");
+  return sections.join("\n\n");
 }
 
 const str = (v: unknown, fallback = "") => (typeof v === "string" && v.trim() ? v.trim() : fallback);
@@ -254,7 +417,7 @@ function scoreText(v: unknown) {
   return `${Math.max(0, Math.min(10, n)).toFixed(1)}/10`;
 }
 
-function buildRows(t: Target, out: any) {
+function buildRows(t: Target, out: any, expMeta: Record<string, string>) {
   const rows: Record<string, unknown>[] = [];
   const tag = t.date.replace(/-/g, "");
   const cp = t.creatorProfileId ? t.creatorProfileId.slice(0, 8) + "-" : "";
@@ -276,7 +439,7 @@ function buildRows(t: Target, out: any) {
     rows.push({
       ...base, tab: "post_drafts", title: `${t.date} · ${slot} · ${format}`, body: variants.V1.text, captions: [],
       source_author: null, category: format,
-      metadata: { local_id: id, order: i, kind: "post", item, selected_variant: "V1", edited: {}, source: "engine" },
+      metadata: { local_id: id, order: i, kind: "post", item, selected_variant: "V1", edited: {}, source: "engine", ...expMeta },
     });
   });
 
@@ -295,7 +458,7 @@ function buildRows(t: Target, out: any) {
     };
     rows.push({
       ...base, tab: "ui_ideas", title, body: desc, captions, comment_prompt: prompt, category: slotLabel,
-      metadata: { local_id: id, order: i, kind: "ui", item, source: "engine" },
+      metadata: { local_id: id, order: i, kind: "ui", item, source: "engine", ...expMeta },
     });
   });
 
@@ -315,26 +478,67 @@ function buildRows(t: Target, out: any) {
     rows.push({
       ...base, tab: "reply_drafts", title: `${name} · ${item.handle}`, body: item.drafts.sharp, captions: [],
       comment_prompt: item.drafts.question, source_author: item.handle, category: "reply",
-      metadata: { local_id: id, order: i, kind: "reply", item, source: "engine", reply_type: "angle" },
+      metadata: { local_id: id, order: i, kind: "reply", item, source: "engine", reply_type: "angle", ...expMeta },
     });
   });
 
   return rows;
 }
 
-async function generateFor(sb: SupabaseClient, t: Target) {
-  // Each part is generated and inserted independently, and skipped if it already exists today.
+async function generateFor(sb: SupabaseClient, t: Target, mode: string, ctx: Awaited<ReturnType<typeof loadEngineContext>>, force = false) {
+  const started = Date.now();
+  if (force) {
+    let del = sb.from("drafts").delete().eq("user_id", t.userId).eq("day_date", t.date).eq("metadata->>source", "engine");
+    del = t.creatorProfileId ? del.eq("creator_profile_id", t.creatorProfileId) : del.is("creator_profile_id", null);
+    await del;
+  }
+
+  const learnEnabled = flagOnForUser(ctx.flags, "user_taste_learning", t.userId);
+  const [knowledge, taste] = await Promise.all([
+    loadKnowledgeForTarget(sb, t.nichesList),
+    loadAndRefreshTaste(sb, t.userId, learnEnabled),
+  ]);
+
+  let expId: string | null = null;
+  let expVariant: string | null = null;
+  const effectiveSettings = { ...ctx.settings };
+  if (ctx.activeExp && flagOnForUser(ctx.flags, "ab_experiments", t.userId)) {
+    expId = ctx.activeExp.id;
+    const bucket = hashBucket(ctx.activeExp.id + ":" + t.userId);
+    expVariant = bucket < Number(ctx.activeExp.split_percent ?? 50) ? "B" : "A";
+    effectiveSettings[ctx.activeExp.setting_key] = expVariant === "B" ? ctx.activeExp.version_b : ctx.activeExp.version_a;
+  }
+  const expMeta: Record<string, string> = expId && expVariant ? { experiment_id: expId, experiment_variant: expVariant } : {};
+
+  let totalIn = taste.tasteTokens.in;
+  let totalOut = taste.tasteTokens.out;
+  let usedModel = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
+
   const results = await Promise.all(PARTS.map(async (part) => {
     try {
-      if (await hasEngineTray(sb, t, part.tab)) {
+      if (!force && await hasEngineTray(sb, t, part.tab)) {
         return { tab: part.tab, status: "skipped", rows: 0 };
       }
+      const imgs = part.key === "ui_ideas" ? knowledge.uiImages : [];
+      const prompt = buildPrompt(
+        t,
+        effectiveSettings[part.settingKey] || DEFAULT_SETTINGS[part.settingKey],
+        effectiveSettings.global_rules || DEFAULT_SETTINGS.global_rules,
+        taste,
+        knowledge.textBlock,
+        ctx.badFlags,
+        ctx.goodFlags,
+        imgs.length > 0,
+      );
       let rows: Record<string, unknown>[] = [];
       let lastError: unknown = null;
       for (let attempt = 1; attempt <= 2; attempt++) {
         try {
-          const out = await callGemini(buildPrompt(t, part.instructions), part.schema);
-          rows = buildRows(t, out).filter((r) => r.tab === part.tab);
+          const g = await callGemini(prompt, part.schema, imgs);
+          totalIn += g.inputTokens;
+          totalOut += g.outputTokens;
+          usedModel = g.model;
+          rows = buildRows(t, g.parsed, expMeta).filter((r) => r.tab === part.tab);
           if (!rows.length) throw new Error("model returned no usable " + part.key);
           lastError = null;
           break;
@@ -344,8 +548,7 @@ async function generateFor(sb: SupabaseClient, t: Target) {
         }
       }
       if (lastError) throw lastError;
-      // Re-check right before insert to reduce double generation from overlapping runs.
-      if (await hasEngineTray(sb, t, part.tab)) {
+      if (!force && await hasEngineTray(sb, t, part.tab)) {
         return { tab: part.tab, status: "skipped", rows: 0 };
       }
       const { error } = await sb.from("drafts").insert(rows);
@@ -357,14 +560,79 @@ async function generateFor(sb: SupabaseClient, t: Target) {
       return { tab: part.tab, status: "error", rows: 0, error };
     }
   }));
-  const errors = results.filter((r) => r.status === "error").length;
+
+  const errors = results.filter((r) => r.status === "error");
   const generated = results.filter((r) => r.status === "generated").length;
-  const status = errors ? (generated || results.some((r) => r.status === "skipped") ? "partial" : "error")
+  const status = errors.length
+    ? (generated || results.some((r) => r.status === "skipped") ? "partial" : "error")
     : generated ? "generated" : "skipped";
-  return { status, rows: results.reduce((n, r) => n + r.rows, 0), parts: results };
+  const counts: Record<string, number> = {};
+  for (const r of results) counts[r.tab] = r.rows;
+
+  try {
+    await sb.from("engine_runs").insert({
+      mode,
+      user_id: t.userId,
+      creator_profile_id: t.creatorProfileId,
+      status,
+      counts,
+      error: errors.length ? errors.map((e) => `${e.tab}: ${(e as any).error}`).join(" | ").slice(0, 1000) : null,
+      duration_ms: Date.now() - started,
+      input_tokens: totalIn,
+      output_tokens: totalOut,
+      model: usedModel,
+      experiment_id: expId,
+      experiment_variant: expVariant,
+    });
+  } catch (e) {
+    console.error("engine_runs log failed:", String(e));
+  }
+
+  return {
+    status,
+    rows: results.reduce((n, r) => n + r.rows, 0),
+    parts: results,
+    context: {
+      knowledge_items: knowledge.textCount,
+      knowledge_chars: knowledge.textBlock.length,
+      ui_images: knowledge.uiImages.length,
+      taste_chars: taste.summary.length,
+      user_notes_chars: taste.userNotes.length,
+      style_examples: taste.styleExamples.length,
+      taste_updated: taste.tasteUpdated,
+      tokens: { input: totalIn, output: totalOut },
+      experiment: expVariant,
+    },
+  };
 }
 
-const PROFILE_COLS = "id, x_handle, niche, favorite_creators, voice_tone, plan, drop_time, timezone, trial_ends_at, onboarding_completed";
+async function verifyAdminToken(sb: SupabaseClient, req: Request): Promise<{ userId: string } | null> {
+  const auth = req.headers.get("Authorization") || "";
+  const token = auth.replace(/^Bearer\s+/i, "").trim();
+  if (!token) return null;
+  const { data, error } = await sb.auth.getUser(token);
+  if (error || !data?.user) return null;
+  const { data: prof } = await sb.from("profiles").select("is_admin").eq("id", data.user.id).maybeSingle();
+  if (!prof?.is_admin) return null;
+  // Enforce aal2 when the admin has a verified MFA factor
+  const factors = Array.isArray((data.user as any).factors) ? (data.user as any).factors : [];
+  const hasVerifiedMfa = factors.some((f: any) => f.status === "verified");
+  if (hasVerifiedMfa) {
+    const claims = decodeJwtPayload(token);
+    if (claims.aal !== "aal2") return null;
+  }
+  return { userId: data.user.id };
+}
+
+async function verifyCronSecret(sb: SupabaseClient, req: Request): Promise<boolean> {
+  const provided = req.headers.get("x-cron-secret") || "";
+  if (!provided) return false;
+  if (safeEqual(provided, Deno.env.get("CRON_SECRET") || "")) return true;
+  const { data: valid, error } = await sb.rpc("verify_viraltray_cron_secret", { candidate: provided });
+  return !error && valid === true;
+}
+
+const PROFILE_COLS = "id, x_handle, niche, favorite_creators, voice_tone, plan, drop_time, timezone, onboarding_completed, suspended, is_admin";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -377,7 +645,27 @@ Deno.serve(async (req) => {
   let body: any = {};
   try { body = await req.json(); } catch { body = {}; }
 
-  // ---- self mode ----
+  // ---- seed_image mode (cron-secret-only, uploads reference image to private bucket) ----
+  if (body?.mode === "seed_image") {
+    if (!(await verifyCronSecret(sb, req))) return json({ error: "unauthorized" }, 401);
+    const path = str(body.path);
+    const title = str(body.title);
+    const b64 = str(body.base64);
+    const contentType = str(body.content_type, "image/webp");
+    const niches = Array.isArray(body.niches) ? body.niches : [];
+    if (!path || !title || !b64) return json({ error: "missing fields" }, 400);
+    const bytes = base64ToBytes(b64);
+    const up = await sb.storage.from("engine-knowledge").upload(path, bytes, { contentType, upsert: true });
+    if (up.error) return json({ error: up.error.message }, 500);
+    const { data: exists } = await sb.from("engine_knowledge").select("id").eq("image_path", path).maybeSingle();
+    if (!exists) {
+      const ins = await sb.from("engine_knowledge").insert({ title, kind: "image", niches, image_path: path, enabled: true });
+      if (ins.error) return json({ error: ins.error.message }, 500);
+    }
+    return json({ ok: true, path, bytes: bytes.byteLength });
+  }
+
+  // ---- self / admin preview / admin force mode ----
   if (body?.mode === "self") {
     const auth = req.headers.get("Authorization") || "";
     const token = auth.replace(/^Bearer\s+/i, "").trim();
@@ -385,32 +673,57 @@ Deno.serve(async (req) => {
     const { data: userData, error: userErr } = await sb.auth.getUser(token);
     const user = userData?.user;
     if (userErr || !user) return json({ error: "not signed in" }, 401);
-    const { data: p, error } = await sb.from("profiles").select(PROFILE_COLS).eq("id", user.id).maybeSingle();
+
+    const force = body?.force === true;
+    const preview = body?.preview === true;
+    const targetUserId = str(body?.target_user_id) || user.id;
+
+    if (force || preview || targetUserId !== user.id) {
+      const admin = await verifyAdminToken(sb, req);
+      if (!admin) return json({ error: "admin required" }, 403);
+    }
+
+    const { data: p, error } = await sb.from("profiles").select(PROFILE_COLS).eq("id", targetUserId).maybeSingle();
     if (error) return json({ error: error.message }, 500);
     if (!p) return json({ status: "skipped", reason: "no profile yet" });
+    if (p.suspended) return json({ status: "skipped", reason: "account suspended" });
+
+    const ctx = await loadEngineContext(sb);
+
+    // Admin prompt version preview (does not write to drafts)
+    if (preview) {
+      const oKey = str(body?.override_key, "posts_instructions");
+      const oVal = str(body?.override_value);
+      const targets = await targetsForUser(sb, p as Profile);
+      const t = targets[0];
+      const part = PARTS.find((x) => x.settingKey === oKey) || PARTS[0];
+      const globalRules = oKey === "global_rules" && oVal ? oVal : ctx.settings.global_rules;
+      const instructions = oKey !== "global_rules" && oVal ? oVal : ctx.settings[part.settingKey];
+      const knowledge = await loadKnowledgeForTarget(sb, t.nichesList);
+      const taste = await loadAndRefreshTaste(sb, t.userId, false);
+      const prompt = buildPrompt(t, instructions, globalRules, taste, knowledge.textBlock, ctx.badFlags, ctx.goodFlags, false);
+      const g = await callGemini(prompt, part.schema);
+      return json({ mode: "preview", tab: part.tab, sample: g.parsed, tokens: { input: g.inputTokens, output: g.outputTokens } });
+    }
+
     const results = [];
     for (const t of await targetsForUser(sb, p as Profile)) {
-      try { results.push({ creator_profile_id: t.creatorProfileId, ...(await generateFor(sb, t)) }); }
+      try { results.push({ creator_profile_id: t.creatorProfileId, ...(await generateFor(sb, t, force ? "admin_force" : "self", ctx, force)) }); }
       catch (e) { results.push({ creator_profile_id: t.creatorProfileId, status: "error", error: String((e as Error).message ?? e) }); }
     }
-    return json({ mode: "self", results });
+    return json({ mode: force ? "admin_force" : "self", results });
   }
 
-  // ---- cron mode ----
-  const provided = req.headers.get("x-cron-secret") || "";
-  if (!provided) return json({ error: "unauthorized" }, 401);
-  let authorized = safeEqual(provided, Deno.env.get("CRON_SECRET") || "");
-  if (!authorized) {
-    const { data: valid, error: verifyError } = await sb.rpc("verify_viraltray_cron_secret", { candidate: provided });
-    if (verifyError) {
-      console.error("cron secret verification failed:", verifyError.message);
-      return json({ error: "could not verify cron secret" }, 500);
-    }
-    authorized = valid === true;
-  }
-  if (!authorized) return json({ error: "unauthorized" }, 401);
+  // ---- cron mode (cron secret OR admin JWT) ----
+  const cronOk = await verifyCronSecret(sb, req);
+  const adminOk = cronOk ? null : await verifyAdminToken(sb, req);
+  if (!cronOk && !adminOk) return json({ error: "unauthorized" }, 401);
 
-  const { data: profiles, error } = await sb.from("profiles").select(PROFILE_COLS).eq("onboarding_completed", true).limit(1000);
+  const ctx = await loadEngineContext(sb);
+  const forceTarget = cronOk && body?.force === true ? str(body?.target_user_id) : "";
+  let query = sb.from("profiles").select(PROFILE_COLS).eq("onboarding_completed", true).eq("suspended", false).limit(1000);
+  if (forceTarget) query = query.eq("id", forceTarget);
+  const { data: profiles, error } = await query;
   if (error) return json({ error: error.message }, 500);
 
   const summary: any[] = [];
@@ -420,15 +733,15 @@ Deno.serve(async (req) => {
     const tz = validTz(p.timezone);
     const lp = localParts(tz);
     const drop = /^\d{2}:\d{2}$/.test(p.drop_time || "") ? (p.drop_time as string) : "06:00";
-    if (lp.time < drop) continue;
+    if (!forceTarget && lp.time < drop) continue;
     let targets: Target[] = [];
     try { targets = await targetsForUser(sb, p); } catch (e) { summary.push({ user: p.id, status: "error", error: String(e) }); continue; }
     let worked = false;
     for (const t of targets) {
       try {
-        if (await hasEngineTray(sb, t)) continue;
+        if (!forceTarget && await hasEngineTray(sb, t)) continue;
         worked = true;
-        summary.push({ user: p.id, creator_profile_id: t.creatorProfileId, ...(await generateFor(sb, t)) });
+        summary.push({ user: p.id, creator_profile_id: t.creatorProfileId, ...(await generateFor(sb, t, forceTarget ? "admin_force" : "cron", ctx, !!forceTarget)) });
       } catch (e) {
         worked = true;
         summary.push({ user: p.id, creator_profile_id: t.creatorProfileId, status: "error", error: String((e as Error).message ?? e) });
@@ -436,5 +749,5 @@ Deno.serve(async (req) => {
     }
     if (worked) usersDone++;
   }
-  return json({ mode: "cron", users_processed: usersDone, results: summary });
+  return json({ mode: forceTarget ? "admin_force" : "cron", users_processed: usersDone, results: summary });
 });

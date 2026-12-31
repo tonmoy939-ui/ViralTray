@@ -2781,6 +2781,14 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
 .vt-day-filter[hidden]{display:none!important}
 .vt-day-empty{padding:20px 4px;margin:0;color:var(--text-secondary,#A1A1AA);font-size:14px}
 @media(max-width:420px){.vt-day-filter button{padding:0 10px}}
+
+/* Lightweight draft feedback controls */
+.vt-fb-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)}
+.vt-fb-btn{background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:8px;padding:4px 9px;font:500 12px/1.2 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:border-color .15s,color .15s,background .15s}
+.vt-fb-btn:hover{border-color:var(--border-hover);color:var(--text)}
+.vt-fb-btn.active-like{border-color:#22C55E;color:#22C55E;background:rgba(34,197,94,.1)}
+.vt-fb-btn.active-dislike{border-color:#EF4444;color:#EF4444;background:rgba(239,68,68,.1)}
+.vt-fb-btn.active-posted{border-color:#F59E0B;color:#F59E0B;background:rgba(245,158,11,.12)}
 </style>
 </head>
 <body>
@@ -2961,6 +2969,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
           </div>
 
           <div class="vt-drawer-links">
+            <a href="dashboard.html" class="vt-drawer-link-btn">Your Taste &amp; Dashboard</a>
             <a href="login.html" class="vt-drawer-link-btn">Edit Profile</a>
             <a href="index.html" class="vt-drawer-link-btn">Back to Home</a>
             <button type="button" class="vt-drawer-link-btn" id="drawerSignOutBtn" hidden style="cursor:pointer;font-family:inherit;">Sign Out</button>
@@ -5801,6 +5810,11 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
                     >Copy Draft</button>
                   </div>
                 </div>
+                <div class="vt-fb-bar">
+                  <button type="button" class="vt-fb-btn ${fbActive('post_drafts', item.id, 'like') ? 'active-like' : ''}" data-action="fb-vote" data-tab="post_drafts" data-id="${item.id}" data-variant="${activeV}" data-vote="like">👍 Like</button>
+                  <button type="button" class="vt-fb-btn ${fbActive('post_drafts', item.id, 'dislike') ? 'active-dislike' : ''}" data-action="fb-vote" data-tab="post_drafts" data-id="${item.id}" data-variant="${activeV}" data-vote="dislike">👎 Not for me</button>
+                  <button type="button" class="vt-fb-btn ${fbActive('post_drafts', item.id, 'posted') ? 'active-posted' : ''}" data-action="fb-vote" data-tab="post_drafts" data-id="${item.id}" data-variant="${activeV}" data-vote="posted">✓ Posted</button>
+                </div>
               </article>
             `;
           }).join("")}
@@ -5933,6 +5947,11 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
                     title="Captions & Design Prompt"
                   >i</button>
                 </div>
+              </div>
+              <div class="vt-fb-bar">
+                <button type="button" class="vt-fb-btn ${fbActive('ui_ideas', slot.id, 'like') ? 'active-like' : ''}" data-action="fb-vote" data-tab="ui_ideas" data-id="${slot.id}" data-vote="like">👍 Like</button>
+                <button type="button" class="vt-fb-btn ${fbActive('ui_ideas', slot.id, 'dislike') ? 'active-dislike' : ''}" data-action="fb-vote" data-tab="ui_ideas" data-id="${slot.id}" data-vote="dislike">👎 Not for me</button>
+                <button type="button" class="vt-fb-btn ${fbActive('ui_ideas', slot.id, 'posted') ? 'active-posted' : ''}" data-action="fb-vote" data-tab="ui_ideas" data-id="${slot.id}" data-vote="posted">✓ Posted</button>
               </div>
 
               ${infoOpen ? `
@@ -6077,6 +6096,11 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
                       data-id="${item.id}"
                     >Copy Reply</button>
                   </div>
+                </div>
+                <div class="vt-fb-bar">
+                  <button type="button" class="vt-fb-btn ${fbActive('reply_drafts', item.id, 'like') ? 'active-like' : ''}" data-action="fb-vote" data-tab="reply_drafts" data-id="${item.id}" data-vote="like">👍 Like</button>
+                  <button type="button" class="vt-fb-btn ${fbActive('reply_drafts', item.id, 'dislike') ? 'active-dislike' : ''}" data-action="fb-vote" data-tab="reply_drafts" data-id="${item.id}" data-vote="dislike">👎 Not for me</button>
+                  <button type="button" class="vt-fb-btn ${fbActive('reply_drafts', item.id, 'posted') ? 'active-posted' : ''}" data-action="fb-vote" data-tab="reply_drafts" data-id="${item.id}" data-vote="posted">✓ Posted</button>
                 </div>
               </article>
             `;
@@ -6694,6 +6718,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
       if (!slot) return;
       const text = wsState.editedDrafts[`${id}:${variant}`] ?? slot.variants[variant].text;
       copyToClipboard(text, `${slot.slot} (${variant}) copied`);
+      recordFeedback("post_drafts", id, "copied", variant, text);
       return;
     }
 
@@ -6722,6 +6747,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
       const slot = UI_SHOWCASES_DATA.find(s => s.id === uiId);
       if (!slot) return;
       copyToClipboard(slot.prompt, `Prompt copied for ${slot.title}`);
+      recordFeedback("ui_ideas", uiId, "copied", "prompt", slot.title + ": " + slot.prompt);
       return;
     }
 
@@ -6739,6 +6765,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
       const slot = UI_SHOWCASES_DATA.find(s => s.id === uiId);
       if (!slot) return;
       copyToClipboard(slot.captions[capIdx] || "", "Caption copied");
+      recordFeedback("ui_ideas", uiId, "copied", "caption", slot.captions[capIdx] || slot.title);
       return;
     }
 
@@ -6772,6 +6799,41 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
       const angle = wsState.replyTabs[id] || "sharp";
       const text = angle === "question" ? item.drafts.question : item.drafts.sharp;
       copyToClipboard(text, `Reply to ${item.handle} copied`);
+      recordFeedback("reply_drafts", id, "copied", angle, text);
+      return;
+    }
+
+    if (action === "fb-vote") {
+      const tab = target.getAttribute("data-tab") || "post_drafts";
+      const id = target.getAttribute("data-id") || "";
+      const vote = target.getAttribute("data-vote") || "like";
+      const variant = target.getAttribute("data-variant") || null;
+      const k = fbKey(tab, id, vote);
+      const next = !fbMarks[k];
+      if (vote === "like") delete fbMarks[fbKey(tab, id, "dislike")];
+      if (vote === "dislike") delete fbMarks[fbKey(tab, id, "like")];
+      if (next) fbMarks[k] = true; else delete fbMarks[k];
+      saveFbMarks();
+      let snap = "";
+      if (tab === "post_drafts") {
+        const s = POST_DRAFTS_DATA.find(x => x.id === id);
+        const v = variant || wsState.selectedVariants[id] || "V1";
+        snap = s ? (wsState.editedDrafts[id + ":" + v] ?? (s.variants && s.variants[v] && s.variants[v].text) ?? "") : "";
+      } else if (tab === "ui_ideas") {
+        const u = UI_SHOWCASES_DATA.find(x => x.id === id);
+        snap = u ? (u.title + " — " + (u.captions && u.captions[0] ? u.captions[0] : "")) : "";
+      } else {
+        const r = REPLY_TARGETS_DATA.find(x => x.id === id);
+        const ang = wsState.replyTabs[id] || "sharp";
+        snap = r ? (r.handle + ": " + (ang === "question" ? r.drafts.question : r.drafts.sharp)) : "";
+      }
+      if (next) {
+        recordFeedback(tab, id, vote, variant, snap);
+        showToast(vote === "like" ? "Saved — we'll write more like this" : vote === "dislike" ? "Noted — we'll do less like this" : "Marked as posted ✓");
+      }
+      if (tab === "post_drafts") renderDraftsTab();
+      else if (tab === "ui_ideas") renderShowcasesTab();
+      else renderRepliesTab();
       return;
     }
   });
@@ -6784,6 +6846,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     const val = editor.value;
     wsState.editedDrafts[`${id}:${variant}`] = val;
     saveWorkspaceState();
+    scheduleEditFeedback(id, variant, val);
 
     const counter = document.getElementById(`char-count-${id}`);
     if (counter) {
@@ -6992,6 +7055,36 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     return rows;
   }
 
+  const draftRowMeta = {};
+  const fbMarks = (() => { try { return JSON.parse(localStorage.getItem("vt-fb-marks") || "{}"); } catch (e) { return {}; } })();
+  function fbKey(tab, id, vote) { return tab + ":" + id + ":" + vote; }
+  function fbActive(tab, id, vote) { return !!fbMarks[fbKey(tab, id, vote)]; }
+  function saveFbMarks() { try { localStorage.setItem("vt-fb-marks", JSON.stringify(fbMarks)); } catch (e) {} }
+
+  async function recordFeedback(tab, localId, action, variant, textSnapshot) {
+    if (!cloudUser || !sb) return;
+    try {
+      const row = {
+        user_id: cloudUser.id,
+        draft_id: draftRowIds[localId] || null,
+        tab: tab,
+        action: action,
+        variant: variant || null,
+        text_snapshot: textSnapshot ? String(textSnapshot).slice(0, 600) : null
+      };
+      await sb.from("draft_feedback").insert(row);
+    } catch (e) {}
+  }
+
+  let __editFbTimers = {};
+  function scheduleEditFeedback(localId, variant, text) {
+    if (!cloudUser || !sb) return;
+    clearTimeout(__editFbTimers[localId]);
+    __editFbTimers[localId] = setTimeout(() => {
+      recordFeedback("post_drafts", localId, "edited", variant, text);
+    }, 2500);
+  }
+
   function applyRowsToLocalData(rows) {
     if (!rows || !rows.length) return;
     const posts = [], uis = [], replies = [];
@@ -7004,6 +7097,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
         ["V1", "V2", "V3", "V4"].forEach(v => { delete wsState.editedDrafts[lid + ":" + v]; });
       }
       draftRowIds[lid] = r.id;
+      draftRowMeta[lid] = Object.assign({}, meta);
       const dayKind = r.tab === "post_drafts" ? "post" : r.tab === "ui_ideas" ? "ui" : r.tab === "reply_drafts" ? "reply" : null;
       if (dayKind && meta.item) draftDays[dayKind].set(meta.item.id, String(r.day_date || "").slice(0, 10));
       if (r.tab === "post_drafts" && meta.item) {
@@ -7087,14 +7181,15 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
       if (wsState.editedDrafts[k] !== undefined) edited[v] = wsState.editedDrafts[k];
     });
     const order = POST_DRAFTS_DATA.findIndex(x => x.id === localId);
-    return {
+    const prevMeta = draftRowMeta[localId] || {};
+    return Object.assign({}, prevMeta, {
       local_id: localId,
       order: order < 0 ? 0 : order,
       kind: "post",
       item: item,
       selected_variant: wsState.selectedVariants[localId] || "V1",
       edited: edited
-    };
+    });
   }
 
   function syncChangesToCloud() {
@@ -7143,6 +7238,17 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     if (!cloudUser || !VT) return;
     const row = await VT.loadProfile(cloudUser.id);
     if (!row) return;
+    VT.recordActivity(cloudUser.id);
+    VT.applyMaintenanceAndBanner(row);
+    if (row.suspended) {
+      const ov = document.createElement("div");
+      ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:#0A0A0B;color:#F4F4F5;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,sans-serif;";
+      ov.innerHTML = '<div style="max-width:420px;width:100%;background:#141416;border:1px solid #232326;border-radius:16px;padding:28px;text-align:center"><h1 style="margin:0 0 8px;font-size:20px;font-weight:700">Account suspended</h1><p style="margin:0 0 18px;font-size:14px;color:#A1A1AA;line-height:1.6">Your ViralTray account has been temporarily suspended. Contact tonmoy939@gmail.com if you think this is a mistake.</p><button id="vtSuspOut" type="button" style="background:#F59E0B;color:#09090B;border:0;border-radius:10px;padding:10px 18px;font:600 14px/1 inherit;cursor:pointer">Sign out</button></div>';
+      document.body.appendChild(ov);
+      const b = document.getElementById("vtSuspOut");
+      if (b) b.addEventListener("click", async () => { await VT.signOut(); location.href = "login.html"; });
+      return;
+    }
 
     const prevLocal = (() => {
       try {
