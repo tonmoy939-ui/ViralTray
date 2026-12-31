@@ -1610,6 +1610,42 @@ html[data-theme="light"] #showcase{--sc-sk-base:#ECECEE;--sc-sk-shine:#F7F1E8}
  .sc-sk-bar{animation:none!important;background:var(--sc-sk-base)}
 }
 
+
+/* Variant A Interactive Workspace Preview (section#workspace only) */
+#showcase.sc-va-box{padding:0;overflow:hidden;border-radius:20px}
+#showcase .sc-va-shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:540px}
+#showcase .sc-va-side{background:var(--surface);border-right:1px solid var(--border);padding:16px 12px;display:flex;flex-direction:column;gap:12px}
+#showcase .sc-va-brand{display:flex;align-items:center;gap:8px;padding:2px 6px 4px;font-weight:700;font-size:15px;color:var(--text)}
+#showcase .sc-va-mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+#showcase .sc-va-nav{display:flex;flex-direction:column;gap:3px}
+#showcase .sc-va-nav-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;font-size:13px;font-weight:600;color:var(--text-secondary)}
+#showcase .sc-va-nav-row.is-active{background:rgba(234,88,12,.14);color:#F97316}
+#showcase .sc-va-fl{margin-top:4px;padding:10px 8px;border-radius:13px;border:1px solid rgba(234,88,12,.32);background:rgba(234,88,12,.08);display:flex;flex-direction:column;gap:6px}
+#showcase .sc-va-fl-head{display:flex;align-items:center;gap:6px;padding:0 3px;font-size:12px;font-weight:700;color:#F97316}
+#showcase .sc-va-fl-badge{margin-left:auto;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#EA580C;color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+#showcase .sc-va-fl-item{display:flex;align-items:center;gap:6px;padding:6px 7px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-size:11.5px;font-weight:600;color:var(--text)}
+#showcase .sc-va-fl-item span.sc-fl-lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#showcase .sc-va-fl-date{padding:2px 5px;border-radius:5px;background:rgba(234,88,12,.14);color:#F97316;font-size:10px;font-weight:700;flex:none}
+#showcase .sc-va-body{padding:18px 20px 20px;min-width:0}
+#showcase .sc-va-toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+#showcase .sc-va-heading{font-size:19px;font-weight:700;color:var(--text);margin:0}
+#showcase .sc-va-days{display:inline-flex;gap:3px;padding:3px;border-radius:9px;background:var(--surface);border:1px solid var(--border);font-size:11.5px;font-weight:600}
+#showcase .sc-va-days span{padding:4px 9px;border-radius:7px;color:var(--text-secondary)}
+#showcase .sc-va-days span.on{background:rgba(234,88,12,.16);color:#F97316}
+#showcase .sc-card{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:15px;display:flex;flex-direction:column;gap:10px}
+#showcase .sc-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#showcase .sc-card-body{font-size:13.5px;line-height:1.5;color:var(--text);white-space:pre-line;margin:0}
+#showcase .sc-why{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:10px;background:var(--sc-why-bg);border:1px solid var(--sc-why-border);font-size:12px;line-height:1.4;color:var(--sc-why-text)}
+#showcase .sc-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:auto}
+#showcase .sc-actions .sc-btn{padding:6px 8px;font-size:11.5px;min-height:33px;border-radius:9px}
+#showcase .sc-skeletons{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width: 900px){
+  #showcase .sc-va-shell{grid-template-columns:1fr}
+  #showcase .sc-va-side{display:none}
+  #showcase .sc-panel,#showcase .sc-skeletons{grid-template-columns:1fr}
+  #showcase .sc-va-body{padding:14px}
+}
+
 /* Homepage product showcase */
 #showcase{--sc-green:#4ADE80;--sc-green-bg:rgba(34,197,94,.12);--sc-green-border:rgba(74,222,128,.25);--sc-why-bg:rgba(245,158,11,.12);--sc-why-border:rgba(245,158,11,.28);--sc-why-text:#FDE68A;overflow:hidden;text-align:left}
 html[data-theme="light"] #showcase{--sc-green:#166534;--sc-green-bg:#DCFCE7;--sc-green-border:#BBF7D0;--sc-why-bg:#FFF4DC;--sc-why-border:#FDE2AD;--sc-why-text:#78350F}
@@ -1717,6 +1753,7 @@ html[data-theme="light"] #showcase{--sc-green:#166534;--sc-green-bg:#DCFCE7;--sc
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ViralTray">
 <script src="./pwa.js" defer></script>
+<script src="./hugeicons-inline.js"></script>
 <script src="./i18n-dict.js" defer></script>
 <script src="./i18n.js" defer></script>
 </head>
@@ -1817,127 +1854,224 @@ html[data-theme="light"] #showcase{--sc-green:#166534;--sc-green-bg:#DCFCE7;--sc
     <!-- ==================== 3. INTERACTIVE WORKSPACE PREVIEW ==================== -->
     <section class="zg-workspace-sec" id="workspace" aria-label="Interactive Workspace Preview">
       <div class="zg-container">
-        <div class="zg-preview-box sc-box" id="showcase">
-            <div class="sc-header">
-              <div class="sc-tabs" role="tablist" aria-label="Workspace tabs">
-                <button type="button" role="tab" id="tab-drafts" class="sc-tab" data-tab="drafts" aria-selected="true" aria-controls="preview-drafts" tabindex="0"><span>Posts</span><span class="sc-count">10</span></button>
-                <button type="button" role="tab" id="tab-uiboard" class="sc-tab" data-tab="uiboard" aria-selected="false" aria-controls="preview-uiboard" tabindex="-1"><span>UI Ideas</span><span class="sc-count">10</span></button>
-                <button type="button" role="tab" id="tab-inspirations" class="sc-tab" data-tab="inspirations" aria-selected="false" aria-controls="preview-inspirations" tabindex="-1"><span>Replies</span><span class="sc-count">15</span></button>
+        <div class="zg-preview-box sc-box sc-va-box" id="showcase">
+          <div class="sc-va-shell">
+            <aside class="sc-va-side" aria-label="Workspace sidebar preview">
+              <div class="sc-va-brand">
+                <span class="sc-va-mark" data-hi="tray" data-hi-size="15"></span>
+                <span>ViralTray</span>
               </div>
-              <div class="sc-tuned"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6-2.6 7.9-2.6-7.9L1.5 12l7.9-2.6L12 1.5z"/></svg><span>Tuned by 12 of your likes</span></div>
+              <div class="sc-va-nav">
+                <div class="sc-va-nav-row is-active"><span data-hi="home" data-hi-size="15"></span><span>Today's tray</span></div>
+                <div class="sc-va-nav-row"><span data-hi="bookmark" data-hi-size="15"></span><span>For later</span></div>
+                <div class="sc-va-nav-row"><span data-hi="canvas" data-hi-size="15"></span><span>Canvas</span></div>
+                <div class="sc-va-nav-row"><span data-hi="settings" data-hi-size="15"></span><span>Settings</span></div>
+              </div>
+              <div class="sc-va-fl">
+                <div class="sc-va-fl-head">
+                  <span data-hi="bookmark" data-hi-size="13"></span>
+                  <span>For later</span>
+                  <span class="sc-va-fl-badge">3</span>
+                </div>
+                <div class="sc-va-fl-item"><span data-hi="drag" data-hi-size="12"></span><span class="sc-fl-lbl">Thread about building in public</span><span class="sc-va-fl-date">Jan 2</span></div>
+                <div class="sc-va-fl-item"><span data-hi="drag" data-hi-size="12"></span><span class="sc-fl-lbl">Hot take on AI tools</span><span class="sc-va-fl-date">Jan 2</span></div>
+                <div class="sc-va-fl-item"><span data-hi="drag" data-hi-size="12"></span><span class="sc-fl-lbl">Why simplicity wins</span><span class="sc-va-fl-date">Jan 1</span></div>
+              </div>
+            </aside>
+
+            <div class="sc-va-body">
+              <div class="sc-va-toprow">
+                <div class="sc-va-heading">Today's tray</div>
+                <div class="sc-va-days" aria-hidden="true"><span class="on">Today</span><span>Yesterday</span><span>All</span></div>
+              </div>
+
+              <div class="sc-header">
+                <div class="sc-tabs" role="tablist" aria-label="Workspace tabs">
+                  <button type="button" role="tab" id="tab-drafts" class="sc-tab" data-tab="drafts" aria-selected="true" aria-controls="preview-drafts" tabindex="0"><span>Post Drafts</span><span class="sc-count">10</span></button>
+                  <button type="button" role="tab" id="tab-uiboard" class="sc-tab" data-tab="uiboard" aria-selected="false" aria-controls="preview-uiboard" tabindex="-1"><span>UI Board</span><span class="sc-count">10</span></button>
+                  <button type="button" role="tab" id="tab-inspirations" class="sc-tab" data-tab="inspirations" aria-selected="false" aria-controls="preview-inspirations" tabindex="-1"><span>Inspirations</span><span class="sc-count">15</span></button>
+                </div>
+              </div>
+              <div class="sc-progress" aria-hidden="true"><span id="showcaseProgress"></span></div>
+
+              <div class="sc-panels">
+                <!-- Tab 1: Post Drafts (2 real cards + 2 skeletons) -->
+                <div class="sc-panel" id="preview-drafts" role="tabpanel" aria-labelledby="tab-drafts">
+                  <article class="sc-card">
+                    <div class="sc-card-top">
+                      <span class="sc-score"><span data-hi="trend-up" data-hi-size="13"></span><span>Viral score: High</span></span>
+                      <span data-hi="more" data-hi-size="16" style="color:var(--text-secondary)"></span>
+                    </div>
+                    <p class="sc-card-body">Shipped a small feature in 2 hours
+that users immediately loved.
+Sometimes speed &gt; perfection.
+
+Building in public pays off.</p>
+                    <div class="sc-why">
+                      <span data-hi="bulb" data-hi-size="15" style="flex:none;margin-top:1px"></span>
+                      <div><strong>Why this draft</strong><br>Relatable, timely, and sparks builder FOMO.</div>
+                    </div>
+                    <div class="sc-actions">
+                      <button type="button" class="sc-btn" data-save-card="p1" aria-pressed="false"><span data-hi="bookmark" data-hi-size="13"></span><span>Save for later</span></button>
+                      <a class="sc-btn sc-x" href="https://x.com/intent/post?text=Shipped%20a%20small%20feature%20in%202%20hours%20that%20users%20immediately%20loved." target="_blank" rel="noopener noreferrer"><span data-hi="x-twitter" data-hi-size="13"></span><span>Post on X</span></a>
+                      <button type="button" class="sc-btn" data-copy-text="Shipped a small feature in 2 hours that users immediately loved. Sometimes speed > perfection. Building in public pays off."><span data-hi="copy" data-hi-size="13"></span><span>Copy</span></button>
+                    </div>
+                  </article>
+
+                  <article class="sc-card">
+                    <div class="sc-card-top">
+                      <span class="sc-score"><span data-hi="trend-up" data-hi-size="13"></span><span>Viral score: High</span></span>
+                      <span data-hi="more" data-hi-size="16" style="color:var(--text-secondary)"></span>
+                    </div>
+                    <p class="sc-card-body">Most AI tools are just wrappers
+with better marketing.
+
+The real moat is taste + distribution.
+Change my mind.</p>
+                    <div class="sc-why">
+                      <span data-hi="bulb" data-hi-size="15" style="flex:none;margin-top:1px"></span>
+                      <div><strong>Why this draft</strong><br>Provocative take + debate bait.</div>
+                    </div>
+                    <div class="sc-actions">
+                      <button type="button" class="sc-btn" data-save-card="p2" aria-pressed="false"><span data-hi="bookmark" data-hi-size="13"></span><span>Save for later</span></button>
+                      <a class="sc-btn sc-x" href="https://x.com/intent/post?text=Most%20AI%20tools%20are%20just%20wrappers%20with%20better%20marketing.%20The%20real%20moat%20is%20taste%20%2B%20distribution." target="_blank" rel="noopener noreferrer"><span data-hi="x-twitter" data-hi-size="13"></span><span>Post on X</span></a>
+                      <button type="button" class="sc-btn" data-copy-text="Most AI tools are just wrappers with better marketing. The real moat is taste + distribution. Change my mind."><span data-hi="copy" data-hi-size="13"></span><span>Copy</span></button>
+                    </div>
+                  </article>
+                  
+                <div class="sc-skeletons" aria-hidden="true" inert>
+                  <div class="sc-skeleton" aria-hidden="true" inert>
+                    <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
+                    <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
+                    <span class="sc-sk-bar sc-sk-why"></span>
+                    <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+                  </div>
+                  <div class="sc-skeleton" aria-hidden="true" inert>
+                    <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
+                    <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
+                    <span class="sc-sk-bar sc-sk-why"></span>
+                    <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+                  </div>
+                </div>
+                </div>
+
+                <!-- Tab 2: UI Board (2 real cards + 2 skeletons) -->
+                <div class="sc-panel" id="preview-uiboard" role="tabpanel" aria-labelledby="tab-uiboard" hidden>
+                  <article class="sc-card">
+                    <div class="sc-card-top">
+                      <span class="sc-score"><span data-hi="trend-up" data-hi-size="13"></span><span>Viral score: High</span></span>
+                      <span data-hi="canvas" data-hi-size="15" style="color:var(--text-secondary)"></span>
+                    </div>
+                    <p class="sc-card-body"><strong>Before / After Pricing Grid</strong>
+Cut 14 noisy badges down to 1 clear recommended tier and a 2-line anchor.
+Ready on your infinite Canvas with zoom &amp; fullscreen.</p>
+                    <div class="sc-why">
+                      <span data-hi="bulb" data-hi-size="15" style="flex:none;margin-top:1px"></span>
+                      <div><strong>Why this draft</strong><br>Before/after redesigns with a closing question pull high replies.</div>
+                    </div>
+                    <div class="sc-actions">
+                      <button type="button" class="sc-btn" data-save-card="u1" aria-pressed="false"><span data-hi="bookmark" data-hi-size="13"></span><span>Save for later</span></button>
+                      <a class="sc-btn sc-x" href="https://x.com/intent/post?text=Before%20%2F%20After%20Pricing%20Grid%3A%20cut%2014%20badges%20down%20to%201%20clear%20recommendation." target="_blank" rel="noopener noreferrer"><span data-hi="x-twitter" data-hi-size="13"></span><span>Post on X</span></a>
+                      <button type="button" class="sc-btn" data-copy-text="Before / After Pricing Grid: cut 14 noisy badges down to 1 clear recommendation."><span data-hi="copy" data-hi-size="13"></span><span>Copy</span></button>
+                    </div>
+                  </article>
+
+                  <article class="sc-card">
+                    <div class="sc-card-top">
+                      <span class="sc-score"><span data-hi="trend-up" data-hi-size="13"></span><span>Viral score: High</span></span>
+                      <span data-hi="canvas" data-hi-size="15" style="color:var(--text-secondary)"></span>
+                    </div>
+                    <p class="sc-card-body"><strong>Glass Command Bar Study</strong>
+Keyboard-first palette with frosted glass depth and crisp focus states.
+Filter by day or category directly inside Canvas.</p>
+                    <div class="sc-why">
+                      <span data-hi="bulb" data-hi-size="15" style="flex:none;margin-top:1px"></span>
+                      <div><strong>Why this draft</strong><br>Visual micro-interaction studies earn strong bookmarks from designers.</div>
+                    </div>
+                    <div class="sc-actions">
+                      <button type="button" class="sc-btn" data-save-card="u2" aria-pressed="false"><span data-hi="bookmark" data-hi-size="13"></span><span>Save for later</span></button>
+                      <a class="sc-btn sc-x" href="https://x.com/intent/post?text=Glass%20Command%20Bar%20Study%3A%20keyboard-first%20palette%20with%20frosted%20glass%20depth." target="_blank" rel="noopener noreferrer"><span data-hi="x-twitter" data-hi-size="13"></span><span>Post on X</span></a>
+                      <button type="button" class="sc-btn" data-copy-text="Glass Command Bar Study: keyboard-first palette with frosted glass depth."><span data-hi="copy" data-hi-size="13"></span><span>Copy</span></button>
+                    </div>
+                  </article>
+                  
+                <div class="sc-skeletons" aria-hidden="true" inert>
+                  <div class="sc-skeleton" aria-hidden="true" inert>
+                    <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
+                    <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
+                    <span class="sc-sk-bar sc-sk-why"></span>
+                    <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+                  </div>
+                  <div class="sc-skeleton" aria-hidden="true" inert>
+                    <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
+                    <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
+                    <span class="sc-sk-bar sc-sk-why"></span>
+                    <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+                  </div>
+                </div>
+                </div>
+
+                <!-- Tab 3: Inspirations (2 real cards + 2 skeletons) -->
+                <div class="sc-panel" id="preview-inspirations" role="tabpanel" aria-labelledby="tab-inspirations" hidden>
+                  <article class="sc-card">
+                    <div class="sc-card-top">
+                      <span class="sc-score"><span data-hi="trend-up" data-hi-size="13"></span><span>Viral score: High</span></span>
+                      <span data-hi="more" data-hi-size="16" style="color:var(--text-secondary)"></span>
+                    </div>
+                    <p class="sc-card-body">Deleting half my dashboard
+made our product 10x clearer.
+
+Simplicity isn't less.
+It's intentional.</p>
+                    <div class="sc-why">
+                      <span data-hi="bulb" data-hi-size="15" style="flex:none;margin-top:1px"></span>
+                      <div><strong>Why this draft</strong><br>Strong contrarian angle on UX most founders ignore.</div>
+                    </div>
+                    <div class="sc-actions">
+                      <button type="button" class="sc-btn" data-save-card="i1" aria-pressed="false"><span data-hi="bookmark" data-hi-size="13"></span><span>Save for later</span></button>
+                      <a class="sc-btn sc-x" href="https://x.com/intent/post?text=Deleting%20half%20my%20dashboard%20made%20our%20product%2010x%20clearer." target="_blank" rel="noopener noreferrer"><span data-hi="x-twitter" data-hi-size="13"></span><span>Post on X</span></a>
+                      <button type="button" class="sc-btn" data-copy-text="Deleting half my dashboard made our product 10x clearer. Simplicity isn't less. It's intentional."><span data-hi="copy" data-hi-size="13"></span><span>Copy</span></button>
+                    </div>
+                  </article>
+
+                  <article class="sc-card">
+                    <div class="sc-card-top">
+                      <span class="sc-score"><span data-hi="trend-up" data-hi-size="13"></span><span>Viral score: High</span></span>
+                      <span data-hi="more" data-hi-size="16" style="color:var(--text-secondary)"></span>
+                    </div>
+                    <p class="sc-card-body">Reply angle to @founder on shipping fast:
+"Speed only compounds when you cut scope before writing code — not when you rush the polish."</p>
+                    <div class="sc-why">
+                      <span data-hi="bulb" data-hi-size="15" style="flex:none;margin-top:1px"></span>
+                      <div><strong>Why this draft</strong><br>Adds one sharp point under a fresh post to pull profile visits.</div>
+                    </div>
+                    <div class="sc-actions">
+                      <button type="button" class="sc-btn" data-save-card="i2" aria-pressed="false"><span data-hi="bookmark" data-hi-size="13"></span><span>Save for later</span></button>
+                      <a class="sc-btn sc-x" href="https://x.com/intent/post?text=Speed%20only%20compounds%20when%20you%20cut%20scope%20before%20writing%20code." target="_blank" rel="noopener noreferrer"><span data-hi="x-twitter" data-hi-size="13"></span><span>Post on X</span></a>
+                      <button type="button" class="sc-btn" data-copy-text="Speed only compounds when you cut scope before writing code — not when you rush the polish."><span data-hi="copy" data-hi-size="13"></span><span>Copy</span></button>
+                    </div>
+                  </article>
+                  
+                <div class="sc-skeletons" aria-hidden="true" inert>
+                  <div class="sc-skeleton" aria-hidden="true" inert>
+                    <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
+                    <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
+                    <span class="sc-sk-bar sc-sk-why"></span>
+                    <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+                  </div>
+                  <div class="sc-skeleton" aria-hidden="true" inert>
+                    <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
+                    <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
+                    <span class="sc-sk-bar sc-sk-why"></span>
+                    <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+                  </div>
+                </div>
+                </div>
+              </div>
+              <div class="sc-sr" id="showcaseStatus" role="status" aria-live="polite"></div>
             </div>
-            <div class="sc-progress" aria-hidden="true"><span id="showcaseProgress"></span></div>
-            <div id="previewContent">
-              <div class="sc-panel" id="preview-drafts" role="tabpanel" aria-labelledby="tab-drafts" tabindex="0">
-                <article class="sc-card is-selected" data-sc-card="0">
- <div class="sc-meta"><span class="sc-chip">Variation 1 of 4</span><span class="sc-score">Viral score: High</span></div>
- <p class="sc-text">Stop writing &quot;Supercharge your workflow with AI&quot; on your homepage. Tell me the exact 45-minute chore you eliminate before 9 AM.</p>
- <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this draft: going viral in SaaS this week, similar to creators you follow</p></div>
- <div class="sc-actions"><button type="button" class="sc-btn sc-pick" data-sc-pick="0" aria-pressed="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Top Pick</span></button><a class="sc-btn sc-x" href="https://x.com/intent/post?text=Stop%20writing%20%22Supercharge%20your%20workflow%20with%20AI%22%20on%20your%20homepage.%20Tell%20me%20the%20exact%2045-minute%20chore%20you%20eliminate%20before%209%20AM." target="_blank" rel="noopener noreferrer" data-sc-post="Stop writing &quot;Supercharge your workflow with AI&quot; on your homepage. Tell me the exact 45-minute chore you eliminate before 9 AM.">Post on X</a><button type="button" class="sc-btn" data-sc-copy="Stop writing &quot;Supercharge your workflow with AI&quot; on your homepage. Tell me the exact 45-minute chore you eliminate before 9 AM."><span>Copy</span></button></div>
- </article>
-                <article class="sc-card" data-sc-card="1">
- <div class="sc-meta"><span class="sc-chip">Variation 2 of 4</span><span class="sc-score">Viral score: Medium</span></div>
- <p class="sc-text">Every great designer has a folder called &quot;v2_rejected_final&quot; with cleaner layouts than what actually shipped.</p>
- <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this draft: relatable designer humor is trending in UI/UX</p></div>
- <div class="sc-actions"><button type="button" class="sc-btn sc-pick" data-sc-pick="1" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Top Pick</span></button><a class="sc-btn sc-x" href="https://x.com/intent/post?text=Every%20great%20designer%20has%20a%20folder%20called%20%22v2_rejected_final%22%20with%20cleaner%20layouts%20than%20what%20actually%20shipped." target="_blank" rel="noopener noreferrer" data-sc-post="Every great designer has a folder called &quot;v2_rejected_final&quot; with cleaner layouts than what actually shipped.">Post on X</a><button type="button" class="sc-btn" data-sc-copy="Every great designer has a folder called &quot;v2_rejected_final&quot; with cleaner layouts than what actually shipped."><span>Copy</span></button></div>
- </article>
-                <div class="sc-skeletons" aria-hidden="true" inert>
-<div class="sc-skeleton" aria-hidden="true" inert>
- <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
- <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
- <span class="sc-sk-bar sc-sk-why"></span>
- <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
- </div>
-<div class="sc-skeleton" aria-hidden="true" inert>
- <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
- <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
- <span class="sc-sk-bar sc-sk-why"></span>
- <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
- </div>
-                </div>
-              </div>
-              <div class="sc-panel" id="preview-uiboard" role="tabpanel" aria-labelledby="tab-uiboard" tabindex="0" hidden>
-                <article class="sc-card">
- <div class="sc-thumb sc-thumb-dash" aria-hidden="true">
- <div class="sc-app">
-  <div class="sc-app-bar"><span></span><span></span><span></span><b>Project overview</b></div>
-  <div class="sc-app-body">
-   <aside><i class="on"></i><i></i><i></i><i></i></aside>
-   <div class="sc-app-main">
-    <div class="sc-kpis"><div><small>Active projects</small><strong>8</strong></div><div><small>Tasks today</small><strong>12</strong></div></div>
-    <div class="sc-chart"><div class="sc-chart-title">Weekly progress</div><div class="sc-bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:44%"></i><i style="height:72%"></i><i class="hi" style="height:92%"></i><i style="height:62%"></i><i style="height:78%"></i></div></div>
-   </div>
-  </div>
- </div>
-</div>
- <h3 class="sc-title">Dark SaaS Dashboard</h3>
- <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this idea: trending in UI/UX, with compact layouts and warm accent colors</p></div>
- <div class="sc-actions"><button type="button" class="sc-btn sc-save" data-sc-save="0" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save</span></button><a class="sc-btn sc-x" href="canvas.html">Open canvas</a></div>
- </article>
-                <article class="sc-card">
- <div class="sc-thumb sc-thumb-mobile" aria-hidden="true">
- <div class="sc-phone">
-  <div class="sc-phone-notch"></div>
-  <div class="sc-phone-hi">Good morning</div>
-  <div class="sc-phone-title">Your focus for today</div>
-  <div class="sc-focus"><small>Focus session</small><strong>25:00</strong><div><i></i></div></div>
-  <div class="sc-task"><i>✓</i><span>Review wireframes</span></div>
-  <div class="sc-task"><i></i><span>Plan the next screen</span></div>
- </div>
- <div class="sc-float"><span>✦</span><div><b>Daily checklist</b><small>3 small steps</small></div></div>
-</div>
- <h3 class="sc-title">Calm Focus Planner</h3>
- <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this idea: trending in UI/UX, where simple mobile screens help people focus on one task</p></div>
- <div class="sc-actions"><button type="button" class="sc-btn sc-save" data-sc-save="1" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save</span></button><a class="sc-btn sc-x" href="canvas.html">Open canvas</a></div>
- </article>
-                <div class="sc-skeletons" aria-hidden="true" inert>
-<div class="sc-skeleton" aria-hidden="true" inert>
- <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
- <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
- <span class="sc-sk-bar sc-sk-why"></span>
- <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
- </div>
-<div class="sc-skeleton" aria-hidden="true" inert>
- <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
- <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
- <span class="sc-sk-bar sc-sk-why"></span>
- <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
- </div>
-                </div>
-              </div>
-              <div class="sc-panel" id="preview-inspirations" role="tabpanel" aria-labelledby="tab-inspirations" tabindex="0" hidden>
-                <article class="sc-card">
- <div class="sc-meta"><span class="sc-chip">Reply draft</span><span class="sc-score">Viral score: High</span></div>
- <blockquote class="sc-quote"><div class="sc-handle"><span aria-hidden="true">S</span><b translate="no">@sample_founder</b></div><p>What's one thing you changed on your landing page that made it easier to understand?</p></blockquote>
- <p class="sc-text">Swap the big promise for a short before-and-after. Show one person's task, then show how you make it easier.</p>
- <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this reply: practical advice makes it easy to join a conversation about SaaS</p></div>
- <div class="sc-actions"><a class="sc-btn sc-x" href="https://x.com/intent/post?text=Swap%20the%20big%20promise%20for%20a%20short%20before-and-after.%20Show%20one%20person's%20task%2C%20then%20show%20how%20you%20make%20it%20easier." target="_blank" rel="noopener noreferrer" data-sc-post="Swap the big promise for a short before-and-after. Show one person's task, then show how you make it easier.">Reply on X</a><button type="button" class="sc-btn" data-sc-copy="Swap the big promise for a short before-and-after. Show one person's task, then show how you make it easier."><span>Copy</span></button></div>
- </article>
-                <article class="sc-card">
- <div class="sc-meta"><span class="sc-chip">Reply draft</span><span class="sc-score">Viral score: Medium</span></div>
- <blockquote class="sc-quote"><div class="sc-handle"><span aria-hidden="true">S</span><b translate="no">@sample_designer</b></div><p>Do you keep your unused design explorations or delete them?</p></blockquote>
- <p class="sc-text">I keep them with a one-line note on why they didn't ship. It saves me from solving the same problem twice.</p>
- <div class="sc-why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8.5 14.5A7 7 0 1 1 15.5 14.5C14.5 15.3 14 16 14 17h-4c0-1-.5-1.7-1.5-2.5z"/></svg><p>Why this reply: shares a useful design habit and adds a new perspective to the thread</p></div>
- <div class="sc-actions"><a class="sc-btn sc-x" href="https://x.com/intent/post?text=I%20keep%20them%20with%20a%20one-line%20note%20on%20why%20they%20didn't%20ship.%20It%20saves%20me%20from%20solving%20the%20same%20problem%20twice." target="_blank" rel="noopener noreferrer" data-sc-post="I keep them with a one-line note on why they didn't ship. It saves me from solving the same problem twice.">Reply on X</a><button type="button" class="sc-btn" data-sc-copy="I keep them with a one-line note on why they didn't ship. It saves me from solving the same problem twice."><span>Copy</span></button></div>
- </article>
-                <div class="sc-skeletons" aria-hidden="true" inert>
-<div class="sc-skeleton" aria-hidden="true" inert>
- <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
- <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
- <span class="sc-sk-bar sc-sk-why"></span>
- <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
- </div>
-<div class="sc-skeleton" aria-hidden="true" inert>
- <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
- <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
- <span class="sc-sk-bar sc-sk-why"></span>
- <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
- </div>
-                </div>
-              </div>
-            </div>
-            <div class="sc-sr" id="showcaseStatus" role="status" aria-live="polite"></div>
           </div>
+        </div>
       </div>
     </section>
 

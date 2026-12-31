@@ -21,7 +21,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
     "- Specific, useful, opinionated. Short lines, line breaks like real X posts. Most posts under 280 characters unless it is a list or thread opener.",
     "- Never invent fake statistics presented as facts about real people.",
   ].join("\n"),
-  posts_instructions: "Create exactly 10 posts. Each post needs a format and exactly 4 variants: different angles of the same idea. Each variant has text, a short angle name, and a score out of 10 (one decimal). Vary formats: original post, contrarian take, saveable list, short opinion, build in public, open question, before / after, relatable truth.",
+  posts_instructions: "Create exactly 10 posts. Each post needs a format and exactly 4 variants: different angles of the same idea. Each variant has text, a short angle name, a score out of 10 (one decimal), and a one-line why (max 90 chars explaining why this draft fits the creator and why it can perform well). Vary formats: original post, contrarian take, saveable list, short opinion, build in public, open question, before / after, relatable truth.",
   ui_ideas_instructions: "Create exactly 10 UI ideas. Each needs a title, a one-or-two-sentence description, a category (e.g. Dashboard, Landing page, Mobile app), a detailed design prompt (layout, colors, components), and 3 short captions.",
   replies_instructions: "Create exactly 15 reply angles for typical posts from the favourite creators, or typical creators in the niche. Live posts are not available, so use realistic typical topics and do not claim these are real posts. Each needs creator (name), handle (@handle), typical_post, a sharp valuable reply, and a curious question reply.",
 };
@@ -127,7 +127,7 @@ const arr = (items: unknown, minItems: number, maxItems = minItems) => ({ type: 
 const PARTS: { key: PartKey; tab: string; settingKey: string; schema: unknown }[] = [
   {
     key: "posts", tab: "post_drafts", settingKey: "posts_instructions",
-    schema: obj({ posts: arr(obj({ format: S, variants: arr(obj({ text: S, angle: S, score: { type: "number" } }), 4) }), 10) }),
+    schema: obj({ posts: arr(obj({ format: S, why: S, variants: arr(obj({ text: S, angle: S, why: S, score: { type: "number" } }), 4) }), 10) }),
   },
   {
     key: "ui_ideas", tab: "ui_ideas", settingKey: "ui_ideas_instructions",
@@ -378,22 +378,43 @@ async function loadAndRefreshTaste(sb: SupabaseClient, userId: string, learnEnab
   const userNotes = tasteRow?.user_notes || "";
   const since = tasteRow?.updated_at || "1970-01-01T00:00:00Z";
 
-  const [newFbRes, styleRes] = await Promise.all([
+  const SIGNAL_WEIGHTS: Record<string, number> = {
+    posted: 5,
+    edited: 5,
+    saved_for_later: 4,
+    like: 4,
+    reordered_later: 3,
+    copied: 3,
+    viewed: 1,
+    skipped: -1,
+    removed_from_later: -2,
+    dislike: -4,
+  };
+
+  const [newFbRes, styleRes, newSigRes, sigStyleRes] = await Promise.all([
     sb.from("draft_feedback").select("action, tab, variant, text_snapshot, created_at").eq("user_id", userId).gt("created_at", since).order("created_at", { ascending: false }).limit(40),
     sb.from("draft_feedback").select("action, tab, text_snapshot").eq("user_id", userId).in("action", ["edited", "posted", "like"]).not("text_snapshot", "is", null).order("created_at", { ascending: false }).limit(5),
+    sb.from("draft_signals").select("signal, tab, variant, text_snapshot, created_at").eq("user_id", userId).gt("created_at", since).order("created_at", { ascending: false }).limit(60),
+    sb.from("draft_signals").select("signal, tab, text_snapshot").eq("user_id", userId).in("signal", ["posted", "edited", "saved_for_later", "like"]).not("text_snapshot", "is", null).order("created_at", { ascending: false }).limit(5),
   ]);
 
   let tasteUpdated = false;
   let tasteTokens = { in: 0, out: 0 };
-  const newFb = newFbRes.data ?? [];
-  if (learnEnabled && newFb.length >= 5) {
+  const combinedSignals = [
+    ...(newFbRes.data ?? []).map((f: any) => ({ signal: f.action, tab: f.tab, text_snapshot: f.text_snapshot, weight: SIGNAL_WEIGHTS[f.action] ?? 1 })),
+    ...(newSigRes.data ?? []).map((s: any) => ({ signal: s.signal, tab: s.tab, text_snapshot: s.text_snapshot, weight: SIGNAL_WEIGHTS[s.signal] ?? 1 })),
+  ].sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight)).slice(0, 50);
+
+  if (learnEnabled && combinedSignals.length >= 5) {
     try {
-      const fbLines = newFb.map((f: any) => `[${f.action.toUpperCase()} · ${f.tab}] ${String(f.text_snapshot || "").slice(0, 260)}`).join("\n");
+      const fbLines = combinedSignals
+        .map((f: any) => `[${String(f.signal).toUpperCase()} (w:${f.weight > 0 ? "+" : ""}${f.weight}) · ${f.tab}] ${String(f.text_snapshot || "").slice(0, 260)}`)
+        .join("\n");
       const tastePrompt = [
         "Summarize this X creator's content taste and preferences in 5–8 crisp bullet points (max 900 chars total).",
-        "Weight EDITED and POSTED examples highest (strongest signal), then LIKE, then COPIED, and note what they DISLIKE so we avoid it.",
+        "Weight signals by their weight score: POSTED (+5) and EDITED (+5) strongest, then SAVED_FOR_LATER (+4) and LIKE (+4), then COPIED (+3) and REORDERED_LATER (+3), VIEWED (+1) weak positive; avoid patterns with DISLIKE (-4), REMOVED_FROM_LATER (-2), and SKIPPED (-1).",
         summary ? "Previous summary:\n" + summary : "",
-        "Recent feedback:\n" + fbLines,
+        "Recent weighted signals:\n" + fbLines,
         "Return plain bullet points only.",
       ].filter(Boolean).join("\n\n");
       const res = await callGemini(tastePrompt, null);
@@ -408,9 +429,10 @@ async function loadAndRefreshTaste(sb: SupabaseClient, userId: string, learnEnab
     }
   }
 
-  const styleExamples = (styleRes.data ?? [])
-    .map((r: any) => `[${r.action} · ${r.tab}] ${String(r.text_snapshot || "").trim().slice(0, 260)}`)
-    .filter(Boolean);
+  const styleExamples = [
+    ...(styleRes.data ?? []).map((r: any) => `[${r.action} · ${r.tab}] ${String(r.text_snapshot || "").trim().slice(0, 260)}`),
+    ...(sigStyleRes.data ?? []).map((r: any) => `[${r.signal} · ${r.tab}] ${String(r.text_snapshot || "").trim().slice(0, 260)}`),
+  ].filter(Boolean).slice(0, 8);
 
   return { summary, userNotes, styleExamples, tasteUpdated, tasteTokens };
 }
@@ -469,13 +491,20 @@ function buildRows(t: Target, out: any, expMeta: Record<string, string>) {
     const slot = `SLOT ${String(i + 1).padStart(2, "0")}`;
     const format = str(p?.format, "Original Post");
     const vs: any[] = Array.isArray(p?.variants) ? p.variants : [];
-    const variants: Record<string, { text: string; angle: string; score: string }> = {};
+    const postWhy = str(p?.why, "");
+    const variants: Record<string, { text: string; angle: string; score: string; why?: string }> = {};
     ["V1", "V2", "V3", "V4"].forEach((k, j) => {
       const v = vs[j] ?? vs[0] ?? {};
-      variants[k] = { text: str(v?.text, str(p?.text, "")), angle: str(v?.angle, `Variant ${j + 1}`), score: scoreText(v?.score) };
+      const vWhy = str(v?.why, postWhy);
+      variants[k] = {
+        text: str(v?.text, str(p?.text, "")),
+        angle: str(v?.angle, `Variant ${j + 1}`),
+        score: scoreText(v?.score),
+        ...(vWhy ? { why: vWhy } : {}),
+      };
     });
     if (!variants.V1.text) return;
-    const item = { id, slot, format, dateTag: t.label, variants, quoteSource: null };
+    const item = { id, slot, format, ...(postWhy ? { why: postWhy } : {}), dateTag: t.label, variants, quoteSource: null };
     rows.push({
       ...base, tab: "post_drafts", title: `${t.date} · ${slot} · ${format}`, body: variants.V1.text, captions: [],
       source_author: null, category: format,

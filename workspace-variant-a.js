@@ -1,0 +1,764 @@
+/* ==========================================================================
+   ViralTray — Workspace Variant A Controller
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  const TIPS = [
+    { n: 1, cat: "Morning playbook", text: "Reply-first rule: spend the first 30 minutes of the morning replying to bigger AI and design accounts before posting anything." },
+    { n: 2, cat: "Morning playbook", text: "Pick 10 fresh posts (under 1 hour old) in AI tools, marketing and UI/UX and leave replies that add one real point." },
+    { n: 3, cat: "Morning playbook", text: "Post your first original draft mid-morning, after replies have warmed up your profile visits." },
+    { n: 4, cat: "Morning playbook", text: "Screenshot + 2-line critique: show the screen, name one problem, suggest one fix. Short beats long." },
+    { n: 5, cat: "Morning playbook", text: "Side-by-side comparisons travel furthest: same task, two apps, one line of opinion." },
+    { n: 6, cat: "Morning playbook", text: "Before/after redesigns with a closing question (\"Left or right?\") pull replies." },
+    { n: 7, cat: "Night playbook", text: "Night block: reply again for 20 minutes to everyone who answered your posts and replies today." },
+    { n: 8, cat: "Night playbook", text: "Bookmarkable lists win saves: \"7 AI tools I actually use for UI work\" beats a vague opinion." },
+    { n: 9, cat: "Night playbook", text: "Turn your best-performing reply of the day into tomorrow's original post." },
+    { n: 10, cat: "Night playbook", text: "Avoid generic \"let's connect\" posts. They pull very few views and say nothing about you." },
+    { n: 11, cat: "Night playbook", text: "Quote-tweet trending AI launches early with one sharp design angle." },
+    { n: 12, cat: "From this week's research", text: "Check bookmarks and profile visits, not just likes. Saves show what people found useful." },
+    { n: 13, cat: "From this week's research", text: "Across 107 fast-growing small accounts, the median account made 76% of its posts as replies." },
+    { n: 14, cat: "From this week's research", text: "Saveable lists, videos and X Articles broke out most often for small accounts." },
+    { n: 15, cat: "From this week's research", text: "In small-account breakout studies, almost 90% of top posts paired a screenshot or video with a short, casual opinion." },
+    { n: 16, cat: "From this week's research", text: "Keep a pinned post that shows clearly what you post about so every profile visit converts to a follow." }
+  ];
+
+  const PRO_THEMES = [
+    { key: "white", name: "White", desc: "Premium light glass" },
+    { key: "green", name: "Green", desc: "Premium dark glass" },
+    { key: "metallic", name: "Metallic", desc: "Brushed-metal tiles" },
+    { key: "silver", name: "Silver", desc: "Brushed-silver tiles" }
+  ];
+
+  const DEFAULT_WHY_MAP = [
+    "Relatable, timely, and sparks builder FOMO.",
+    "Provocative take + debate bait.",
+    "Strong contrarian angle on UX most founders ignore.",
+    "Practical value + saveable structure.",
+    "High-signal observation that invites replies.",
+    "Clear before/after framing that travels well."
+  ];
+
+  const STORAGE_FOR_LATER = "viraltray-for-later-v1";
+  const STORAGE_PRO_THEME = "viraltray-pro-theme";
+  const STORAGE_BRIGHTNESS = "viraltray-brightness-v1";
+
+  const hi = (name, size, cls) => (window.VTIcon ? window.VTIcon(name, { size: size || 16, className: cls || "" }) : "");
+  const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  function formatShortDate(iso) {
+    if (!iso) return "";
+    const parts = String(iso).slice(0, 10).split("-");
+    if (parts.length !== 3) return iso;
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const m = months[Number(parts[1]) - 1];
+    return m ? (m + " " + Number(parts[2])) : iso;
+  }
+
+  function viralLabel(scoreStr) {
+    const n = parseFloat(String(scoreStr || ""));
+    if (!isNaN(n)) {
+      if (n >= 8.0) return "Viral score: High";
+      if (n >= 6.5) return "Viral score: Medium";
+      return "Viral score: Steady";
+    }
+    return "Viral score: High";
+  }
+
+  function shortTitle(text) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return "Saved draft";
+    return clean.length > 42 ? clean.slice(0, 41) + "…" : clean;
+  }
+
+  window.VTVariantA = {
+    initialized: false,
+    api: null,
+    nav: "tray",
+    subtab: "drafts",
+    tipIdx: 0,
+    tipsOpen: false,
+    forLater: [],
+    editingId: null,
+    openMenuId: null,
+    dragIdx: null,
+    interactedIds: new Set(),
+    viewedIds: new Set(),
+    skippedIds: new Set(),
+    observer: null,
+
+    init(api) {
+      if (this.initialized) return;
+      this.initialized = true;
+      this.api = api;
+      document.body.classList.add("vt-va-body");
+      this.buildShell();
+      this.loadForLaterLocal();
+      this.applySavedProThemeAndBrightness();
+      this.bindGlobalEvents();
+      this.renderSidebarForLater();
+      this.renderTipBar();
+      this.renderMain();
+      this.syncForLaterFromCloud();
+    },
+
+    isProOrAdmin() {
+      if (this.api && typeof this.api.isProOrAdmin === "function") return !!this.api.isProOrAdmin();
+      try {
+        const p = JSON.parse(localStorage.getItem("viraltray-profile") || "null");
+        if (p && (p.plan === "pro" || p.plan === "creator_pro" || p.is_admin === true)) return true;
+      } catch (e) {}
+      return false;
+    },
+
+    logSignal(signal, item, extra) {
+      try {
+        const sb = this.api && this.api.getSb ? this.api.getSb() : null;
+        const user = this.api && this.api.getUser ? this.api.getUser() : null;
+        if (!sb || !user) return;
+        const localId = item && item.id ? String(item.id) : null;
+        const draftId = (this.api && this.api.getDraftRowId && localId) ? this.api.getDraftRowId(localId) : null;
+        const tab = (extra && extra.tab) || "post_drafts";
+        const variant = (extra && extra.variant) || null;
+        const text = (extra && extra.text) || (item && item.text) || null;
+        sb.from("draft_signals").insert({
+          user_id: user.id,
+          draft_id: draftId || null,
+          local_id: localId,
+          tab: tab,
+          signal: signal,
+          variant: variant,
+          text_snapshot: text ? String(text).slice(0, 600) : null,
+          metadata: (extra && extra.meta) || {}
+        }).then(() => {}).catch(() => {});
+        if (["posted", "copied", "like", "dislike", "edited"].includes(signal)) {
+          sb.from("draft_feedback").insert({
+            user_id: user.id,
+            draft_id: draftId || null,
+            tab: tab,
+            action: signal,
+            variant: variant,
+            text_snapshot: text ? String(text).slice(0, 600) : null
+          }).then(() => {}).catch(() => {});
+        }
+      } catch (e) {}
+    },
+
+    applySavedProThemeAndBrightness() {
+      const pro = this.isProOrAdmin();
+      let savedPt = "";
+      try { savedPt = localStorage.getItem(STORAGE_PRO_THEME) || ""; } catch (e) {}
+      if (pro && PRO_THEMES.some(t => t.key === savedPt)) {
+        document.documentElement.setAttribute("data-pro-theme", savedPt);
+      } else {
+        document.documentElement.removeAttribute("data-pro-theme");
+      }
+      let bVal = 50;
+      try {
+        const raw = localStorage.getItem(STORAGE_BRIGHTNESS);
+        if (raw !== null && !isNaN(Number(raw))) bVal = Math.max(0, Math.min(100, Number(raw)));
+      } catch (e) {}
+      this.applyBrightness(pro ? bVal : 50, false);
+    },
+
+    setProTheme(themeKey) {
+      if (!this.isProOrAdmin()) return;
+      if (themeKey && PRO_THEMES.some(t => t.key === themeKey)) {
+        document.documentElement.setAttribute("data-pro-theme", themeKey);
+        try { localStorage.setItem(STORAGE_PRO_THEME, themeKey); } catch (e) {}
+      } else {
+        document.documentElement.removeAttribute("data-pro-theme");
+        try { localStorage.removeItem(STORAGE_PRO_THEME); } catch (e) {}
+      }
+      if (this.nav === "settings") this.renderMain();
+    },
+
+    applyBrightness(val, persist) {
+      const clamped = Math.max(0, Math.min(100, Number(val)));
+      const factor = (0.76 + (clamped / 100) * 0.46).toFixed(3);
+      document.documentElement.style.setProperty("--va-bright-filter", "brightness(" + factor + ")");
+      document.documentElement.style.setProperty("--hgb", (clamped / 100).toFixed(2));
+      if (persist && this.isProOrAdmin()) {
+        try { localStorage.setItem(STORAGE_BRIGHTNESS, String(clamped)); } catch (e) {}
+      }
+      const out = document.getElementById("vaBrightPct");
+      if (out) out.textContent = Math.round(clamped) + "%";
+    },
+
+    loadForLaterLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_FOR_LATER);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) { this.forLater = parsed; return; }
+        }
+      } catch (e) {}
+      this.forLater = [
+        { id: "fl-demo-1", local_id: "demo-1", title: "Thread about building in public", draft_text: "Shipped a small feature in 2 hours that users immediately loved. Sometimes speed > perfection.\n\nBuilding in public pays off.", post_date: "2027-01-02", sort_order: 0 },
+        { id: "fl-demo-2", local_id: "demo-2", title: "Hot take on AI tools", draft_text: "Most AI tools are just wrappers with better marketing.\n\nThe real moat is taste + distribution.\nChange my mind.", post_date: "2027-01-02", sort_order: 1 },
+        { id: "fl-demo-3", local_id: "demo-3", title: "Why simplicity wins", draft_text: "Deleting half my dashboard made our product 10x clearer.\n\nSimplicity isn't less.\nIt's intentional.", post_date: "2027-01-01", sort_order: 2 }
+      ];
+    },
+
+    saveForLaterLocal() {
+      try { localStorage.setItem(STORAGE_FOR_LATER, JSON.stringify(this.forLater)); } catch (e) {}
+    },
+
+    async syncForLaterFromCloud() {
+      const sb = this.api && this.api.getSb ? this.api.getSb() : null;
+      const user = this.api && this.api.getUser ? this.api.getUser() : null;
+      if (!sb || !user) return;
+      try {
+        const { data, error } = await sb.from("saved_drafts").select("*").eq("user_id", user.id).order("sort_order", { ascending: true }).order("created_at", { ascending: false });
+        if (!error && Array.isArray(data)) {
+          this.forLater = data.map((r, i) => ({
+            id: r.id, draft_id: r.draft_id, local_id: r.local_id || r.id,
+            title: r.title || shortTitle(r.draft_text), draft_text: r.draft_text,
+            why_text: r.why_text || "", viral_score: r.viral_score || "",
+            post_date: r.post_date || "", sort_order: r.sort_order != null ? r.sort_order : i
+          }));
+          this.saveForLaterLocal();
+          this.renderSidebarForLater();
+          if (this.nav === "forlater" || (this.nav === "tray" && this.subtab === "drafts")) this.renderMain();
+        }
+      } catch (e) {}
+    },
+
+    isSavedForLater(localId) {
+      return this.forLater.some(x => x.local_id === localId);
+    },
+
+    async toggleSaveForLater(item, text, why, score) {
+      const existingIdx = this.forLater.findIndex(x => x.local_id === item.id);
+      const sb = this.api && this.api.getSb ? this.api.getSb() : null;
+      const user = this.api && this.api.getUser ? this.api.getUser() : null;
+      if (existingIdx >= 0) {
+        const removed = this.forLater.splice(existingIdx, 1)[0];
+        this.saveForLaterLocal();
+        this.renderSidebarForLater();
+        this.logSignal("removed_from_later", item, { text });
+        if (sb && user && removed && removed.id && !String(removed.id).startsWith("fl-")) {
+          sb.from("saved_drafts").delete().eq("id", removed.id).eq("user_id", user.id).then(() => {}).catch(() => {});
+        }
+        return false;
+      }
+      const entry = {
+        id: "fl-" + Date.now(), local_id: item.id, title: shortTitle(text),
+        draft_text: text, why_text: why || "", viral_score: score || "", post_date: "", sort_order: 0
+      };
+      this.forLater.unshift(entry);
+      this.forLater.forEach((x, idx) => { x.sort_order = idx; });
+      this.saveForLaterLocal();
+      this.renderSidebarForLater();
+      this.logSignal("saved_for_later", item, { text });
+      if (sb && user) {
+        try {
+          const draftId = this.api && this.api.getDraftRowId ? this.api.getDraftRowId(item.id) : null;
+          const { data } = await sb.from("saved_drafts").insert({
+            user_id: user.id, draft_id: draftId || null, local_id: item.id, title: entry.title,
+            draft_text: entry.draft_text, why_text: entry.why_text || null, viral_score: entry.viral_score || null,
+            post_date: null, sort_order: 0
+          }).select().single();
+          if (data && data.id) { entry.id = data.id; this.saveForLaterLocal(); }
+        } catch (e) {}
+      }
+      return true;
+    },
+
+    async removeForLaterByIndex(idx) {
+      const removed = this.forLater.splice(idx, 1)[0];
+      if (!removed) return;
+      this.forLater.forEach((x, i) => { x.sort_order = i; });
+      this.saveForLaterLocal();
+      this.renderSidebarForLater();
+      this.logSignal("removed_from_later", { id: removed.local_id }, { text: removed.draft_text });
+      const sb = this.api && this.api.getSb ? this.api.getSb() : null;
+      const user = this.api && this.api.getUser ? this.api.getUser() : null;
+      if (sb && user && removed.id && !String(removed.id).startsWith("fl-")) {
+        sb.from("saved_drafts").delete().eq("id", removed.id).eq("user_id", user.id).then(() => {}).catch(() => {});
+      }
+      if (this.nav === "forlater" || (this.nav === "tray" && this.subtab === "drafts")) this.renderMain();
+    },
+
+    async updateForLaterDate(idx, dateVal) {
+      const entry = this.forLater[idx];
+      if (!entry) return;
+      entry.post_date = dateVal || "";
+      this.saveForLaterLocal();
+      this.renderSidebarForLater();
+      if (this.nav === "forlater") this.renderMain();
+      const sb = this.api && this.api.getSb ? this.api.getSb() : null;
+      const user = this.api && this.api.getUser ? this.api.getUser() : null;
+      if (sb && user && entry.id && !String(entry.id).startsWith("fl-")) {
+        sb.from("saved_drafts").update({ post_date: dateVal || null }).eq("id", entry.id).eq("user_id", user.id).then(() => {}).catch(() => {});
+      }
+    },
+
+    async reorderForLater(fromIdx, toIdx) {
+      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= this.forLater.length || toIdx >= this.forLater.length) return;
+      const moved = this.forLater.splice(fromIdx, 1)[0];
+      this.forLater.splice(toIdx, 0, moved);
+      this.forLater.forEach((x, i) => { x.sort_order = i; });
+      this.saveForLaterLocal();
+      this.renderSidebarForLater();
+      if (this.nav === "forlater") this.renderMain();
+      this.logSignal("reordered_later", { id: moved.local_id }, { text: moved.draft_text, meta: { from: fromIdx, to: toIdx } });
+      const sb = this.api && this.api.getSb ? this.api.getSb() : null;
+      const user = this.api && this.api.getUser ? this.api.getUser() : null;
+      if (sb && user) {
+        this.forLater.forEach((x, i) => {
+          if (x.id && !String(x.id).startsWith("fl-")) {
+            sb.from("saved_drafts").update({ sort_order: i }).eq("id", x.id).eq("user_id", user.id).then(() => {}).catch(() => {});
+          }
+        });
+      }
+    },
+
+    buildShell() {
+      const legacyMain = document.querySelector("main.vt-workspace-wrap");
+      const shell = document.createElement("div");
+      shell.className = "vt-va-shell";
+      shell.id = "vtVaShell";
+      shell.innerHTML =
+        '<div class="vt-va-backdrop" id="vaBackdrop"></div>' +
+        '<aside class="vt-va-sidebar" id="vaSidebar" aria-label="Workspace navigation">' +
+          '<div style="display:flex;align-items:center;gap:6px;">' +
+            '<a href="index.html" class="vt-va-brand" aria-label="ViralTray Home">' +
+              '<span class="vt-va-brand-mark">' + hi("tray", 20) + '</span>' +
+              '<span class="vt-va-brand-name">ViralTray</span>' +
+            '</a>' +
+            '<button type="button" class="vt-va-sidebar-close" id="vaSidebarClose" aria-label="Close navigation">' + hi("close", 16) + '</button>' +
+          '</div>' +
+          '<nav class="vt-va-nav" aria-label="Main navigation">' +
+            '<button type="button" class="vt-va-nav-item active" data-va-nav="tray">' + hi("home", 18) + '<span>Today\'s tray</span></button>' +
+            '<button type="button" class="vt-va-nav-item" data-va-nav="forlater">' + hi("bookmark", 18) + '<span>For later</span><span class="vt-va-nav-badge" id="vaNavFlCount">0</span></button>' +
+            '<button type="button" class="vt-va-nav-item" data-va-nav="canvas">' + hi("canvas", 18) + '<span>Canvas</span></button>' +
+            '<button type="button" class="vt-va-nav-item" data-va-nav="settings">' + hi("settings", 18) + '<span>Settings</span></button>' +
+          '</nav>' +
+          '<section class="vt-forlater-box" aria-label="For later saved drafts">' +
+            '<div class="vt-fl-head">' + hi("bookmark", 16) + '<span>For later</span><span class="vt-fl-count" id="vaBoxFlCount">0</span></div>' +
+            '<div class="vt-fl-list" id="vaSidebarFlList"></div>' +
+            '<button type="button" class="vt-fl-view-all" id="vaViewAllLaterBtn"><span>View all drafts</span>' + hi("arrow-right", 14) + '</button>' +
+          '</section>' +
+        '</aside>' +
+        '<div class="vt-va-main" id="vaMain">' +
+          '<div class="vt-va-topbar" id="vaTopbar">' +
+            '<button type="button" class="vt-va-mobile-menu" id="vaMobileMenuBtn" aria-label="Open navigation">' + hi("menu", 18) + '</button>' +
+            '<h1 class="vt-va-page-title" id="vaPageTitle">Today\'s tray</h1>' +
+            '<div class="vt-va-day-pills" id="vaDayPills" role="group" aria-label="Filter by day">' +
+              '<button type="button" class="vt-va-day-pill" data-va-day="today" aria-pressed="true">Today</button>' +
+              '<button type="button" class="vt-va-day-pill" data-va-day="yesterday" aria-pressed="false">Yesterday</button>' +
+              '<button type="button" class="vt-va-day-pill" data-va-day="all" aria-pressed="false">All</button>' +
+            '</div>' +
+            '<div class="vt-va-topbar-right">' +
+              '<div class="vt-va-subtabs" id="vaSubtabs" role="tablist" aria-label="Tray categories">' +
+                '<button type="button" class="vt-va-subtab active" data-va-sub="drafts">' + hi("home", 14) + '<span>Posts</span></button>' +
+                '<button type="button" class="vt-va-subtab" data-va-sub="showcases">' + hi("bulb", 14) + '<span>UI Ideas</span></button>' +
+                '<button type="button" class="vt-va-subtab" data-va-sub="replies">' + hi("replies", 14) + '<span>Replies</span></button>' +
+              '</div>' +
+              '<button type="button" class="vt-va-icon-btn" id="vaQuickThemeBtn" aria-label="Toggle dark or light mode" title="Toggle Dark / Light"></button>' +
+              '<button type="button" class="vt-va-profile-chip" id="vaProfileChip" title="Account & profiles">' + hi("user", 15) + '<span id="vaProfileHandle">@zimgrids</span></button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="vt-hg-tipwrap" id="vaTipWrap"></div>' +
+          '<div id="vaContent"></div>' +
+        '</div>';
+      if (legacyMain && legacyMain.parentNode) {
+        legacyMain.parentNode.insertBefore(shell, legacyMain);
+        const host = document.createElement("div");
+        host.id = "vaLegacyHost";
+        host.hidden = true;
+        host.appendChild(legacyMain);
+        document.getElementById("vaMain").appendChild(host);
+      } else {
+        document.body.appendChild(shell);
+      }
+      this.syncThemeToggleIcon();
+      this.syncProfileChip();
+    },
+
+    syncThemeToggleIcon() {
+      const btn = document.getElementById("vaQuickThemeBtn");
+      if (!btn) return;
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      btn.innerHTML = isLight ? hi("moon", 16) : hi("sun", 16);
+    },
+
+    syncProfileChip() {
+      const lbl = document.getElementById("vaProfileHandle");
+      const topLbl = document.getElementById("topHandleLabel");
+      if (lbl && topLbl) lbl.textContent = topLbl.textContent || "@zimgrids";
+    },
+
+    renderTipBar() {
+      const wrap = document.getElementById("vaTipWrap");
+      if (!wrap) return;
+      if (this.nav !== "tray") { wrap.hidden = true; return; }
+      wrap.hidden = false;
+      const cur = TIPS[this.tipIdx % TIPS.length];
+      const morning = TIPS.filter(t => t.cat === "Morning playbook" && t.n !== 1);
+      const night = TIPS.filter(t => t.cat === "Night playbook");
+      const research = TIPS.filter(t => t.cat === "From this week's research");
+      const renderItems = (arr) => arr.map(t => '<li class="vt-hg-tip-item" data-pick-tip="' + (t.n - 1) + '"><span class="vt-hg-tip-num">' + t.n + '</span><span>' + esc(t.text) + '</span></li>').join("");
+      wrap.innerHTML =
+        '<div class="vt-hg-tipbar" role="region" aria-label="Tip of the day">' +
+          '<div class="vt-hg-tipbar-main">' +
+            '<span class="vt-hg-tipbar-ico">' + hi("bulb", 17) + '</span>' +
+            '<span class="vt-hg-tipbar-label">TIP OF THE DAY</span>' +
+            '<span class="vt-hg-tipbar-text" title="' + esc(cur.text) + '">' + esc(cur.text) + '</span>' +
+          '</div>' +
+          '<div class="vt-hg-tipbar-nav">' +
+            '<button type="button" class="vt-hg-tipbtn" id="vaTipPrev" aria-label="Previous tip">' + hi("chevron-left", 16) + '</button>' +
+            '<button type="button" class="vt-hg-tipbtn" id="vaTipNext" aria-label="Next tip">' + hi("chevron-right", 16) + '</button>' +
+            '<button type="button" class="vt-hg-tipmore" id="vaTipToggle" aria-expanded="' + this.tipsOpen + '"><span>Today\'s ' + TIPS.length + '</span>' + hi(this.tipsOpen ? "chevron-up" : "chevron-down", 14) + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="vt-hg-tips-panel" id="vaTipsPanel"' + (this.tipsOpen ? "" : " hidden") + '>' +
+          '<div class="vt-hg-tp-head">' +
+            '<div class="vt-hg-tp-title"><span class="vt-hg-tipbar-ico">' + hi("bulb", 16) + '</span><span>Today\'s tips</span></div>' +
+            '<div class="vt-hg-tp-meta"><span>' + TIPS.length + ' tips · page 1 of 1</span><button type="button" class="vt-hg-tipbtn" id="vaTipsClose" aria-label="Close tips panel">' + hi("close", 16) + '</button></div>' +
+          '</div>' +
+          '<div class="vt-hg-tp-body">' +
+            '<div class="vt-hg-tp-featured"><div class="vt-hg-tp-sec-lbl">TIP OF THE DAY</div><div class="vt-hg-tip-item" data-pick-tip="0" style="padding:2px 0;"><span class="vt-hg-tip-num">1</span><span>' + esc(TIPS[0].text) + '</span></div></div>' +
+            '<div><div class="vt-hg-tp-sec-lbl">MORNING PLAYBOOK</div><ul class="vt-hg-tips-list">' + renderItems(morning) + '</ul></div>' +
+            '<div><div class="vt-hg-tp-sec-lbl">NIGHT PLAYBOOK</div><ul class="vt-hg-tips-list">' + renderItems(night) + '</ul></div>' +
+            '<div><div class="vt-hg-tp-sec-lbl">FROM THIS WEEK\'S RESEARCH</div><ul class="vt-hg-tips-list">' + renderItems(research) + '</ul></div>' +
+          '</div>' +
+          '<div class="vt-hg-tp-foot">' +
+            '<button type="button" class="vt-hg-tp-pagebtn" disabled>' + hi("chevron-left", 14) + '<span>Prev</span></button>' +
+            '<span>1 / 1</span>' +
+            '<button type="button" class="vt-hg-tp-pagebtn" disabled><span>Next</span>' + hi("chevron-right", 14) + '</button>' +
+          '</div>' +
+        '</div>';
+    },
+
+    renderSidebarForLater() {
+      const list = document.getElementById("vaSidebarFlList");
+      const boxCnt = document.getElementById("vaBoxFlCount");
+      const navCnt = document.getElementById("vaNavFlCount");
+      if (boxCnt) boxCnt.textContent = String(this.forLater.length);
+      if (navCnt) navCnt.textContent = String(this.forLater.length);
+      if (!list) return;
+      if (!this.forLater.length) {
+        list.innerHTML = '<div class="vt-fl-empty">No saved drafts yet. Tap "Save for later" on any card.</div>';
+        return;
+      }
+      list.innerHTML = this.forLater.slice(0, 6).map((item, idx) =>
+        '<div class="vt-fl-item" draggable="true" data-fl-idx="' + idx + '">' +
+          '<span class="vt-fl-drag" title="Drag to reorder">' + hi("drag", 14) + '</span>' +
+          '<span class="vt-fl-title" title="' + esc(item.draft_text) + '">' + esc(item.title || shortTitle(item.draft_text)) + '</span>' +
+          '<button type="button" class="vt-fl-date-btn" data-fl-date-idx="' + idx + '" title="Set posting date">' + (item.post_date ? esc(formatShortDate(item.post_date)) : "+ Date") + '</button>' +
+          '<button type="button" class="vt-fl-rm-btn" data-fl-rm-idx="' + idx + '" aria-label="Remove saved draft" title="Remove">' + hi("close", 13) + '</button>' +
+        '</div>'
+      ).join("");
+    },
+
+    renderMain() {
+      const titleEl = document.getElementById("vaPageTitle");
+      const dayPills = document.getElementById("vaDayPills");
+      const subtabs = document.getElementById("vaSubtabs");
+      const content = document.getElementById("vaContent");
+      const legacyHost = document.getElementById("vaLegacyHost");
+      document.querySelectorAll("[data-va-nav]").forEach(b => b.classList.toggle("active", b.getAttribute("data-va-nav") === this.nav));
+      document.querySelectorAll("[data-va-sub]").forEach(b => b.classList.toggle("active", b.getAttribute("data-va-sub") === this.subtab));
+      this.renderTipBar();
+      this.syncProfileChip();
+      if (this.nav === "tray") {
+        if (titleEl) titleEl.textContent = "Today's tray";
+        if (dayPills) dayPills.hidden = false;
+        if (subtabs) subtabs.hidden = false;
+        if (this.subtab === "drafts") {
+          if (legacyHost) legacyHost.hidden = true;
+          content.hidden = false;
+          this.renderTrayPosts(content);
+        } else {
+          content.hidden = true;
+          if (legacyHost) legacyHost.hidden = false;
+          if (this.api && this.api.selectLegacyTab) this.api.selectLegacyTab(this.subtab);
+        }
+        return;
+      }
+      if (legacyHost) legacyHost.hidden = true;
+      content.hidden = false;
+      if (dayPills) dayPills.hidden = true;
+      if (subtabs) subtabs.hidden = true;
+      if (this.nav === "forlater") { if (titleEl) titleEl.textContent = "For later"; this.renderForLaterFull(content); }
+      else if (this.nav === "canvas") { if (titleEl) titleEl.textContent = "Canvas"; this.renderCanvasView(content); }
+      else if (this.nav === "settings") { if (titleEl) titleEl.textContent = "Settings"; this.renderSettingsView(content); }
+    },
+
+    renderTrayPosts(container) {
+      const posts = (this.api && this.api.getFilteredPosts) ? this.api.getFilteredPosts() : [];
+      if (!posts.length) {
+        container.innerHTML = '<div class="vt-va-card" style="text-align:center;padding:38px 20px;"><p style="margin:0 0 12px;color:var(--va-text-2);">No drafts for this day filter yet.</p><button type="button" class="vt-act-btn" style="max-width:160px;margin:0 auto;" data-va-day="all">Show all drafts</button></div>';
+        return;
+      }
+      container.innerHTML = '<div class="vt-va-grid" id="vaDraftsGrid">' + posts.map((item, idx) => {
+        const state = this.api.getState();
+        const activeV = state.selectedVariants[item.id] || "V1";
+        const vObj = (item.variants && (item.variants[activeV] || item.variants.V1)) || { text: "", score: "9.0/10" };
+        const editKey = item.id + ":" + activeV;
+        const text = state.editedDrafts[editKey] != null ? state.editedDrafts[editKey] : (vObj.text || "");
+        const isSaved = this.isSavedForLater(item.id);
+        const isEditing = this.editingId === item.id;
+        const isMenuOpen = this.openMenuId === item.id;
+        const isStarter = !String(item.id || "").startsWith("eng-");
+        const whyText = (vObj.why || item.why || (isStarter ? DEFAULT_WHY_MAP[idx % DEFAULT_WHY_MAP.length] : "")).trim();
+        const liked = this.api.fbActive("post_drafts", item.id, "like");
+        const disliked = this.api.fbActive("post_drafts", item.id, "dislike");
+        const vBtns = ["V1", "V2", "V3", "V4"].map(v => '<button type="button" class="vt-more-vbtn ' + (activeV === v ? "active" : "") + '" data-va-variant="' + v + '" data-id="' + esc(item.id) + '">' + v + '</button>').join("");
+        return '<article class="vt-va-card" data-va-card-id="' + esc(item.id) + '">' +
+          '<div class="vt-va-card-top">' +
+            '<span class="vt-viral-pill">' + hi("trend-up", 14) + '<span>' + esc(viralLabel(vObj.score)) + '</span></span>' +
+            '<div class="vt-more-wrap">' +
+              '<button type="button" class="vt-more-btn" data-va-menu-btn="' + esc(item.id) + '" aria-label="More options" aria-expanded="' + isMenuOpen + '">' + hi("more", 18) + '</button>' +
+              '<div class="vt-more-menu"' + (isMenuOpen ? "" : " hidden") + '>' +
+                '<button type="button" class="vt-more-item ' + (liked ? "active" : "") + '" data-va-vote="like" data-id="' + esc(item.id) + '">' + hi("thumbs-up", 15) + '<span>Like</span></button>' +
+                '<button type="button" class="vt-more-item ' + (disliked ? "active" : "") + '" data-va-vote="dislike" data-id="' + esc(item.id) + '">' + hi("thumbs-down", 15) + '<span>Dislike</span></button>' +
+                '<button type="button" class="vt-more-item" data-va-edit="' + esc(item.id) + '">' + hi("edit", 15) + '<span>' + (isEditing ? "Done editing" : "Edit draft") + '</span></button>' +
+                '<div class="vt-more-variants" aria-label="Variants">' + vBtns + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          (isEditing ? '<textarea class="vt-va-edit-area" data-va-textarea="' + esc(item.id) + '">' + esc(text) + '</textarea>' : '<div class="vt-va-body-text">' + esc(text) + '</div>') +
+          (whyText ? '<div class="vt-why-box"><span class="vt-why-ico">' + hi("bulb", 16) + '</span><div><div class="vt-why-lbl">Why this draft</div><div class="vt-why-txt">' + esc(whyText) + '</div></div></div>' : "") +
+          '<div class="vt-va-actions">' +
+            '<button type="button" class="vt-act-btn is-save ' + (isSaved ? "saved" : "") + '" data-va-save="' + esc(item.id) + '">' + hi("bookmark", 15) + '<span>' + (isSaved ? "Saved" : "Save for later") + '</span></button>' +
+            '<a class="vt-act-btn is-post-x" href="https://x.com/intent/post?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener noreferrer" data-va-postx="' + esc(item.id) + '"><span class="vt-x-ico">' + hi("x-twitter", 14) + '</span><span>Post on X</span></a>' +
+            '<button type="button" class="vt-act-btn" data-va-copy="' + esc(item.id) + '">' + hi("copy", 15) + '<span>Copy</span></button>' +
+          '</div>' +
+        '</article>';
+      }).join("") + '</div>';
+      this.observeCardSignals();
+    },
+
+    observeCardSignals() {
+      if (this.observer) this.observer.disconnect();
+      if (typeof IntersectionObserver === "undefined") return;
+      const timers = new Map();
+      this.observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const id = entry.target.getAttribute("data-va-card-id");
+          if (!id) return;
+          if (entry.isIntersecting) {
+            if (!this.viewedIds.has(id) && !timers.has(id)) {
+              timers.set(id, setTimeout(() => {
+                this.viewedIds.add(id);
+                const item = this.findPostById(id);
+                if (item) this.logSignal("viewed", item, { text: this.getPostText(item) });
+              }, 1500));
+            }
+          } else {
+            if (timers.has(id)) { clearTimeout(timers.get(id)); timers.delete(id); }
+            if (this.viewedIds.has(id) && !this.interactedIds.has(id) && !this.skippedIds.has(id)) {
+              this.skippedIds.add(id);
+              const item = this.findPostById(id);
+              if (item) this.logSignal("skipped", item, { text: this.getPostText(item) });
+            }
+          }
+        });
+      }, { threshold: 0.45 });
+      document.querySelectorAll("[data-va-card-id]").forEach(el => this.observer.observe(el));
+    },
+
+    findPostById(id) {
+      const posts = (this.api && this.api.getAllPosts) ? this.api.getAllPosts() : [];
+      return posts.find(p => p.id === id) || null;
+    },
+
+    getPostText(item) {
+      const state = this.api.getState();
+      const activeV = state.selectedVariants[item.id] || "V1";
+      const vObj = (item.variants && (item.variants[activeV] || item.variants.V1)) || {};
+      const editKey = item.id + ":" + activeV;
+      return state.editedDrafts[editKey] != null ? state.editedDrafts[editKey] : (vObj.text || "");
+    },
+
+    renderForLaterFull(container) {
+      if (!this.forLater.length) {
+        container.innerHTML = '<div class="vt-va-card" style="text-align:center;padding:42px 20px;"><p style="margin:0 0 12px;color:var(--va-text-2);">Your For later queue is empty. Save drafts from Today\'s tray to schedule and reorder them here.</p><button type="button" class="vt-act-btn is-save" style="max-width:190px;margin:0 auto;" data-va-nav="tray">Go to Today\'s tray</button></div>';
+        return;
+      }
+      container.innerHTML = '<div class="vt-fl-full-list" id="vaFlFullList">' + this.forLater.map((item, idx) =>
+        '<article class="vt-fl-full-card" draggable="true" data-fl-full-idx="' + idx + '">' +
+          '<span class="vt-fl-drag" style="margin-top:4px;" title="Drag to reorder">' + hi("drag", 18) + '</span>' +
+          '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;">' +
+            '<div class="vt-va-body-text">' + esc(item.draft_text) + '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
+              '<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--va-text-2);">' + hi("calendar", 14) + '<span>Post date:</span><input type="date" class="vt-fl-date-input" data-fl-date-input="' + idx + '" value="' + esc(item.post_date || "") + '"></label>' +
+              '<a class="vt-act-btn is-post-x" style="height:32px;padding:0 12px;" href="https://x.com/intent/post?text=' + encodeURIComponent(item.draft_text) + '" target="_blank" rel="noopener noreferrer"><span class="vt-x-ico">' + hi("x-twitter", 13) + '</span><span>Post on X</span></a>' +
+              '<button type="button" class="vt-act-btn" style="height:32px;padding:0 12px;" data-fl-copy-idx="' + idx + '">' + hi("copy", 14) + '<span>Copy</span></button>' +
+              '<button type="button" class="vt-act-btn" style="height:32px;padding:0 12px;color:#EF4444;" data-fl-rm-idx="' + idx + '">' + hi("trash", 14) + '<span>Remove</span></button>' +
+            '</div>' +
+          '</div>' +
+        '</article>'
+      ).join("") + '</div>';
+    },
+
+    renderCanvasView(container) {
+      container.innerHTML =
+        '<div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><a href="canvas.html" class="vt-act-btn" style="height:34px;padding:0 13px;">' + hi("maximize", 15) + '<span>Open Fullscreen Canvas</span></a></div>' +
+        '<div class="vt-canvas-frame-wrap"><iframe src="canvas.html?embed=1" title="ViralTray UI Canvas" allow="fullscreen"></iframe></div>';
+    },
+
+    renderSettingsView(container) {
+      const pro = this.isProOrAdmin();
+      const curMode = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      const curProTheme = document.documentElement.getAttribute("data-pro-theme") || "";
+      let bVal = 50;
+      try { const raw = localStorage.getItem(STORAGE_BRIGHTNESS); if (raw !== null && !isNaN(Number(raw))) bVal = Math.max(0, Math.min(100, Number(raw))); } catch (e) {}
+      const planLabel = pro ? "Creator Pro" : "Early Bird";
+      const handle = (document.getElementById("topHandleLabel") && document.getElementById("topHandleLabel").textContent) || "@zimgrids";
+      const themeTiles = PRO_THEMES.map(t => {
+        const isActive = pro && curProTheme === t.key;
+        return '<button type="button" class="vt-theme-tile ' + (isActive ? "active" : "") + (pro ? "" : " locked") + '" data-va-pro-theme="' + t.key + '"' + (pro ? "" : ' aria-disabled="true"') + '>' +
+          '<span class="vt-sw vt-sw-' + t.key + '" aria-hidden="true"></span>' +
+          '<span class="vt-theme-info"><div class="vt-theme-name">' + t.name + '</div><div class="vt-theme-desc">' + t.desc + '</div></span>' +
+          '<span class="vt-lock-pill">' + (pro ? (isActive ? hi("check", 16) : "") : hi("lock", 15)) + '</span>' +
+        '</button>';
+      }).join("");
+      container.innerHTML =
+        '<div class="vt-settings-grid">' +
+          '<section class="vt-set-card" aria-label="Appearance and themes">' +
+            '<h2 class="vt-set-title">' + hi("palette", 18) + '<span>Themes & Appearance</span></h2>' +
+            '<p class="vt-set-sub">Early Bird includes Dark and Light mode. Creator Pro unlocks all 4 studio themes and brightness control.</p>' +
+            '<div class="vt-mode-row" role="group" aria-label="Base color mode">' +
+              '<button type="button" class="vt-mode-btn ' + (!curProTheme && curMode === "dark" ? "active" : "") + '" data-va-base-theme="dark">' + hi("moon", 16) + '<span>Dark</span></button>' +
+              '<button type="button" class="vt-mode-btn ' + (!curProTheme && curMode === "light" ? "active" : "") + '" data-va-base-theme="light">' + hi("sun", 16) + '<span>Light</span></button>' +
+            '</div>' +
+            '<div class="vt-pro-themes-grid" role="group" aria-label="Creator Pro themes">' + themeTiles + '</div>' +
+            (pro ? "" : '<div class="vt-pro-upsell-bar"><span>Unlock White, Green, Metallic & Silver themes</span><a href="pricing.html">Upgrade to Creator Pro →</a></div>') +
+            '<div class="vt-bright-box ' + (pro ? "" : "locked") + '">' +
+              '<div class="vt-bright-head"><span style="display:inline-flex;align-items:center;gap:6px;">' + hi("sliders", 15) + '<span>Brightness</span>' + (pro ? "" : hi("lock", 14)) + '</span><span id="vaBrightPct">' + (pro ? Math.round(bVal) + "%" : "Pro only") + '</span></div>' +
+              '<div class="vt-bright-row">' + hi("moon", 15) + '<input type="range" id="vaBrightnessRange" class="vt-bright-range" min="0" max="100" step="1" value="' + (pro ? bVal : 50) + '"' + (pro ? "" : " disabled") + ' aria-label="Workspace brightness">' + hi("sun", 15) + '</div>' +
+              (pro ? "" : '<a href="pricing.html" style="font-size:12px;font-weight:700;color:var(--va-accent);text-decoration:none;">Upgrade to Creator Pro to adjust brightness →</a>') +
+            '</div>' +
+          '</section>' +
+          '<section class="vt-set-card" aria-label="Workspace account">' +
+            '<h2 class="vt-set-title">' + hi("user", 18) + '<span>Account & Schedule</span></h2>' +
+            '<p class="vt-set-sub">Signed in profile: <strong>' + esc(handle) + '</strong> · Plan: <strong>' + esc(planLabel) + '</strong></p>' +
+            '<div style="display:flex;flex-direction:column;gap:10px;">' +
+              '<button type="button" class="vt-act-btn" id="vaOpenDropTimeBtn" style="justify-content:flex-start;padding:0 14px;">' + hi("clock", 16) + '<span>Change daily tray drop time</span></button>' +
+              '<button type="button" class="vt-act-btn" id="vaOpenProfilesBtn" style="justify-content:flex-start;padding:0 14px;">' + hi("layers", 16) + '<span>Manage creator profiles</span></button>' +
+              '<a href="pricing.html" class="vt-act-btn" style="justify-content:flex-start;padding:0 14px;">' + hi("sparkle", 16) + '<span>View plan & pricing</span></a>' +
+            '</div>' +
+          '</section>' +
+        '</div>';
+    },
+
+    bindGlobalEvents() {
+      const shell = document.getElementById("vtVaShell");
+      if (!shell) return;
+      const setMobileSidebar = (open) => {
+        const sbEl = document.getElementById("vaSidebar");
+        const bdEl = document.getElementById("vaBackdrop");
+        if (sbEl) sbEl.classList.toggle("open", open);
+        if (bdEl) bdEl.classList.toggle("open", open);
+      };
+      shell.addEventListener("click", (e) => {
+        const t = e.target;
+        if (t.closest("#vaMobileMenuBtn")) return setMobileSidebar(true);
+        if (t.closest("#vaSidebarClose") || t.closest("#vaBackdrop")) return setMobileSidebar(false);
+        const navBtn = t.closest("[data-va-nav]");
+        if (navBtn) { this.nav = navBtn.getAttribute("data-va-nav"); this.openMenuId = null; setMobileSidebar(false); this.renderMain(); return; }
+        if (t.closest("#vaViewAllLaterBtn")) { this.nav = "forlater"; setMobileSidebar(false); this.renderMain(); return; }
+        const subBtn = t.closest("[data-va-sub]");
+        if (subBtn) { this.subtab = subBtn.getAttribute("data-va-sub"); this.renderMain(); return; }
+        const dayBtn = t.closest("[data-va-day]");
+        if (dayBtn) {
+          const d = dayBtn.getAttribute("data-va-day");
+          document.querySelectorAll("[data-va-day]").forEach(b => b.setAttribute("aria-pressed", String(b.getAttribute("data-va-day") === d)));
+          const legacyBtn = document.querySelector('#vtDayFilter [data-day="' + d + '"]');
+          if (legacyBtn) legacyBtn.click();
+          this.renderMain();
+          return;
+        }
+        if (t.closest("#vaQuickThemeBtn")) {
+          const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+          document.documentElement.removeAttribute("data-pro-theme");
+          try { localStorage.removeItem(STORAGE_PRO_THEME); } catch (err) {}
+          if (this.api && this.api.applyTheme) this.api.applyTheme(next, true);
+          this.syncThemeToggleIcon();
+          return;
+        }
+        if (t.closest("#vaProfileChip") || t.closest("#vaOpenProfilesBtn")) { const b = document.getElementById("drawerOpenBtn"); if (b) b.click(); return; }
+        if (t.closest("#vaOpenDropTimeBtn")) { const b = document.getElementById("changeDropBtn"); if (b) b.click(); return; }
+        if (t.closest("#vaTipPrev")) { this.tipIdx = (this.tipIdx - 1 + TIPS.length) % TIPS.length; this.renderTipBar(); return; }
+        if (t.closest("#vaTipNext")) { this.tipIdx = (this.tipIdx + 1) % TIPS.length; this.renderTipBar(); return; }
+        if (t.closest("#vaTipToggle")) { this.tipsOpen = !this.tipsOpen; this.renderTipBar(); return; }
+        if (t.closest("#vaTipsClose")) { this.tipsOpen = false; this.renderTipBar(); return; }
+        const pickTip = t.closest("[data-pick-tip]");
+        if (pickTip) { this.tipIdx = Number(pickTip.getAttribute("data-pick-tip")) || 0; this.tipsOpen = false; this.renderTipBar(); return; }
+        const menuBtn = t.closest("[data-va-menu-btn]");
+        if (menuBtn) { const id = menuBtn.getAttribute("data-va-menu-btn"); this.openMenuId = this.openMenuId === id ? null : id; this.renderMain(); return; }
+        const voteBtn = t.closest("[data-va-vote]");
+        if (voteBtn) {
+          const vote = voteBtn.getAttribute("data-va-vote"); const id = voteBtn.getAttribute("data-id"); const item = this.findPostById(id);
+          if (item) { this.interactedIds.add(id); this.api.toggleFbMark("post_drafts", id, vote); this.logSignal(vote, item, { variant: this.api.getState().selectedVariants[id] || "V1", text: this.getPostText(item) }); this.openMenuId = null; this.renderMain(); }
+          return;
+        }
+        const editBtn = t.closest("[data-va-edit]");
+        if (editBtn) { const id = editBtn.getAttribute("data-va-edit"); this.editingId = this.editingId === id ? null : id; this.openMenuId = null; this.renderMain(); return; }
+        const vBtn = t.closest("[data-va-variant]");
+        if (vBtn) { const v = vBtn.getAttribute("data-va-variant"); const id = vBtn.getAttribute("data-id"); this.api.getState().selectedVariants[id] = v; this.api.saveState(); this.openMenuId = null; this.renderMain(); return; }
+        const saveBtn = t.closest("[data-va-save]");
+        if (saveBtn) {
+          const id = saveBtn.getAttribute("data-va-save"); const item = this.findPostById(id);
+          if (item) { this.interactedIds.add(id); const text = this.getPostText(item); const av = this.api.getState().selectedVariants[id] || "V1"; const vo = (item.variants && item.variants[av]) || {}; this.toggleSaveForLater(item, text, vo.why || item.why || "", vo.score || "").then(() => this.renderMain()); }
+          return;
+        }
+        const postX = t.closest("[data-va-postx]");
+        if (postX) { const id = postX.getAttribute("data-va-postx"); const item = this.findPostById(id); if (item) { this.interactedIds.add(id); this.logSignal("posted", item, { variant: this.api.getState().selectedVariants[id] || "V1", text: this.getPostText(item) }); } return; }
+        const copyBtn = t.closest("[data-va-copy]");
+        if (copyBtn) {
+          const id = copyBtn.getAttribute("data-va-copy"); const item = this.findPostById(id);
+          if (item) { this.interactedIds.add(id); const text = this.getPostText(item); if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {}); this.logSignal("copied", item, { variant: this.api.getState().selectedVariants[id] || "V1", text }); copyBtn.innerHTML = hi("check", 15) + "<span>Copied</span>"; setTimeout(() => { copyBtn.innerHTML = hi("copy", 15) + "<span>Copy</span>"; }, 1400); }
+          return;
+        }
+        const flRm = t.closest("[data-fl-rm-idx]");
+        if (flRm) { this.removeForLaterByIndex(Number(flRm.getAttribute("data-fl-rm-idx"))); return; }
+        const flCopy = t.closest("[data-fl-copy-idx]");
+        if (flCopy) { const entry = this.forLater[Number(flCopy.getAttribute("data-fl-copy-idx"))]; if (entry && navigator.clipboard) { navigator.clipboard.writeText(entry.draft_text || "").catch(() => {}); flCopy.innerHTML = hi("check", 14) + "<span>Copied</span>"; setTimeout(() => { flCopy.innerHTML = hi("copy", 14) + "<span>Copy</span>"; }, 1400); } return; }
+        const flDateBtn = t.closest("[data-fl-date-idx]");
+        if (flDateBtn) { this.nav = "forlater"; this.renderMain(); return; }
+        const baseBtn = t.closest("[data-va-base-theme]");
+        if (baseBtn) { const mode = baseBtn.getAttribute("data-va-base-theme"); this.setProTheme(""); if (this.api && this.api.applyTheme) this.api.applyTheme(mode, true); this.syncThemeToggleIcon(); this.renderMain(); return; }
+        const proBtn = t.closest("[data-va-pro-theme]");
+        if (proBtn) { if (!this.isProOrAdmin()) { location.href = "pricing.html"; return; } this.setProTheme(proBtn.getAttribute("data-va-pro-theme")); return; }
+        if (this.openMenuId && !t.closest(".vt-more-wrap")) { this.openMenuId = null; this.renderMain(); }
+      });
+      shell.addEventListener("input", (e) => {
+        const ta = e.target.closest("[data-va-textarea]");
+        if (ta) {
+          const id = ta.getAttribute("data-va-textarea"); const st = this.api.getState(); const av = st.selectedVariants[id] || "V1";
+          st.editedDrafts[id + ":" + av] = ta.value; this.api.saveState(); this.interactedIds.add(id);
+          clearTimeout(this._editTimer);
+          this._editTimer = setTimeout(() => { const item = this.findPostById(id); if (item) this.logSignal("edited", item, { variant: av, text: ta.value }); }, 1800);
+          return;
+        }
+        if (e.target && e.target.id === "vaBrightnessRange") this.applyBrightness(e.target.value, true);
+      });
+      shell.addEventListener("change", (e) => {
+        const di = e.target.closest("[data-fl-date-input]");
+        if (di) this.updateForLaterDate(Number(di.getAttribute("data-fl-date-input")), di.value);
+      });
+      shell.addEventListener("dragstart", (e) => {
+        const el = e.target.closest("[data-fl-idx],[data-fl-full-idx]"); if (!el) return;
+        this.dragIdx = Number(el.getAttribute("data-fl-idx") || el.getAttribute("data-fl-full-idx"));
+        el.classList.add("dragging"); if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+      });
+      shell.addEventListener("dragover", (e) => {
+        const el = e.target.closest("[data-fl-idx],[data-fl-full-idx]"); if (!el || this.dragIdx === null) return;
+        e.preventDefault(); el.classList.add("drag-over");
+      });
+      shell.addEventListener("dragleave", (e) => { const el = e.target.closest("[data-fl-idx],[data-fl-full-idx]"); if (el) el.classList.remove("drag-over"); });
+      shell.addEventListener("drop", (e) => {
+        const el = e.target.closest("[data-fl-idx],[data-fl-full-idx]"); if (!el || this.dragIdx === null) return;
+        e.preventDefault(); el.classList.remove("drag-over");
+        const toIdx = Number(el.getAttribute("data-fl-idx") || el.getAttribute("data-fl-full-idx"));
+        const fromIdx = this.dragIdx; this.dragIdx = null; this.reorderForLater(fromIdx, toIdx);
+      });
+      shell.addEventListener("dragend", () => { this.dragIdx = null; shell.querySelectorAll(".dragging,.drag-over").forEach(n => n.classList.remove("dragging", "drag-over")); });
+    }
+  };
+})();
