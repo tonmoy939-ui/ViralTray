@@ -80,6 +80,16 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@BNONews",
         "followers": "554K",
         "note": "Breaking news and developing US stories"
+      },
+      {
+        "handle": "@IntelDoge",
+        "followers": "154K",
+        "note": "Independent updates on world events"
+      },
+      {
+        "handle": "@Breaking911",
+        "followers": "2.36M",
+        "note": "Independent alternative breaking-news account"
       }
     ]
   },
@@ -161,6 +171,16 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@MiddleEastEye",
         "followers": "649K",
         "note": "Independent news from the Middle East and North Africa"
+      },
+      {
+        "handle": "@Liveuamap",
+        "followers": "340K",
+        "note": "Mapped updates on conflicts and world events"
+      },
+      {
+        "handle": "@GlobalUpdates24",
+        "followers": "107K",
+        "note": "Real-time international affairs and global trends"
       }
     ]
   },
@@ -242,6 +262,21 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@TheeDarkCircle",
         "followers": "683K",
         "note": "Unscripted raw nature moments, including user submissions"
+      },
+      {
+        "handle": "@NatureBrutality",
+        "followers": "301K",
+        "note": "Raw wildlife footage and survival in nature"
+      },
+      {
+        "handle": "@AfricanimaIs",
+        "followers": "170K",
+        "note": "Curated videos and photos of wild animals and pets"
+      },
+      {
+        "handle": "@Strange_Animals",
+        "followers": "141K",
+        "note": "Photos of unusual and lesser-known animal species"
       }
     ]
   },
@@ -404,6 +439,21 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@ExploreAstro",
         "followers": "141K",
         "note": "CaltechIPAC account sharing astrophysics with the public"
+      },
+      {
+        "handle": "@AstronomyVibes",
+        "followers": "95K",
+        "note": "Daily astronomy news and cosmic discoveries"
+      },
+      {
+        "handle": "@Kurz_Gesagt",
+        "followers": "469K",
+        "note": "Animated explainers on science and the universe"
+      },
+      {
+        "handle": "@veritasium",
+        "followers": "520K",
+        "note": "Accessible science videos and experiments"
       }
     ]
   },
@@ -485,6 +535,21 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@HistoryCalendar",
         "followers": "81K",
         "note": "Daily historical trivia, photos and facts"
+      },
+      {
+        "handle": "@PopCulture2000s",
+        "followers": "2.3M",
+        "note": "Nostalgic 2000s pop culture"
+      },
+      {
+        "handle": "@GhanaianMuseum",
+        "followers": "217K",
+        "note": "Rare archival footage and photos from Ghana's history"
+      },
+      {
+        "handle": "@IgboHistoFacts",
+        "followers": "382K",
+        "note": "Stories and facts about Igbo history and culture"
       }
     ]
   },
@@ -566,6 +631,21 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@bindureddy",
         "followers": "394K",
         "note": "AI founder and CEO of Abacus.AI sharing industry developments"
+      },
+      {
+        "handle": "@testingcatalog",
+        "followers": "93K",
+        "note": "Latest AI news and product tests"
+      },
+      {
+        "handle": "@Dr_Singularity",
+        "followers": "99K",
+        "note": "AI developments and perspectives on AGI"
+      },
+      {
+        "handle": "@TheFigen_",
+        "followers": "2.75M",
+        "note": "Technology, art and humorous media"
       }
     ]
   },
@@ -809,6 +889,21 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@factpostnews",
         "followers": "235K",
         "note": "Short posts sharing facts"
+      },
+      {
+        "handle": "@Fun_Viral_Vids",
+        "followers": "1.4M",
+        "note": "Fun, humorous and viral videos"
+      },
+      {
+        "handle": "@ViralVideos",
+        "followers": "252K",
+        "note": "Curated viral videos"
+      },
+      {
+        "handle": "@AfricaFactsZone",
+        "followers": "1.37M",
+        "note": "Facts and current information about Africa"
       }
     ]
   },
@@ -890,6 +985,26 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@90sfootball",
         "followers": "894K",
         "note": "Nostalgic soccer moments from the 1990s"
+      },
+      {
+        "handle": "@TrollFootball",
+        "followers": "4.96M",
+        "note": "Soccer memes and trolling humor"
+      },
+      {
+        "handle": "@NFLMemes",
+        "followers": "1.58M",
+        "note": "American football memes"
+      },
+      {
+        "handle": "@theMadridZone",
+        "followers": "1.88M",
+        "note": "Independent Real Madrid and Champions League updates"
+      },
+      {
+        "handle": "@NBAMemes",
+        "followers": "732K",
+        "note": "Basketball memes"
       }
     ]
   },
@@ -971,6 +1086,21 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@WallStreetPeak",
         "followers": "519K",
         "note": "Financial markets and business commentary"
+      },
+      {
+        "handle": "@CramerTracker",
+        "followers": "1.59M",
+        "note": "Market news, financial parody and memes"
+      },
+      {
+        "handle": "@wallstengine",
+        "followers": "243K",
+        "note": "Fast stock-market news and earnings highlights"
+      },
+      {
+        "handle": "@FirstSquawk",
+        "followers": "587K",
+        "note": "Rapid financial and economic headlines"
       }
     ]
   },
@@ -1052,6 +1182,21 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@zachxbt",
         "followers": "1.12M",
         "note": "Investigations into crypto scams and hacks"
+      },
+      {
+        "handle": "@AshCrypto",
+        "followers": "2.14M",
+        "note": "Crypto news, memes, charts and market analysis"
+      },
+      {
+        "handle": "@MMCrypto",
+        "followers": "1.76M",
+        "note": "Bitcoin news and commentary"
+      },
+      {
+        "handle": "@cryptorover",
+        "followers": "1.63M",
+        "note": "Bitcoin and crypto news and analysis"
       }
     ]
   },
@@ -1133,6 +1278,21 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@FunnyPicsDepot",
         "followers": "767K",
         "note": "Curated funny pictures and memes"
+      },
+      {
+        "handle": "@FadeHubb",
+        "followers": "1.24M",
+        "note": "Curated memes, comedy, news and entertainment"
+      },
+      {
+        "handle": "@PlanetOfMemes",
+        "followers": "317K",
+        "note": "Memes and satire"
+      },
+      {
+        "handle": "@knowyourmeme",
+        "followers": "736K",
+        "note": "Documentation and explanations of internet memes"
       }
     ]
   },
@@ -1457,6 +1617,16 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@thedankoe",
         "followers": "1.23M",
         "note": "Self-improvement, productivity and building an independent career"
+      },
+      {
+        "handle": "@EzuieQuotes",
+        "followers": "779K",
+        "note": "Motivational posts on mindset and personal growth"
+      },
+      {
+        "handle": "@RTLifeQuotes",
+        "followers": "219K",
+        "note": "Wisdom quotes from notable thinkers"
       }
     ]
   },
@@ -1538,6 +1708,21 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@marvel_updat3s",
         "followers": "398K",
         "note": "News and updates on Marvel movies and shows"
+      },
+      {
+        "handle": "@Factsonfilm",
+        "followers": "302K",
+        "note": "Facts about movies and cinema"
+      },
+      {
+        "handle": "@Thrones_Facts",
+        "followers": "342K",
+        "note": "Facts and news about Game of Thrones and House of the Dragon"
+      },
+      {
+        "handle": "@Simpsons_tweets",
+        "followers": "463K",
+        "note": "Fan-curated Simpsons jokes and moments"
       }
     ]
   },
@@ -1619,6 +1804,16 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@RapUp",
         "followers": "361K",
         "note": "Daily hip-hop and R&B news"
+      },
+      {
+        "handle": "@DailyRapFacts",
+        "followers": "3.91M",
+        "note": "Daily hip-hop facts, news and updates"
+      },
+      {
+        "handle": "@HipHopDX",
+        "followers": "1.01M",
+        "note": "Hip-hop news and culture"
       }
     ]
   },
@@ -2117,6 +2312,11 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@EQTW",
         "followers": "456K",
         "note": "Independent feed of earthquake and tsunami alerts"
+      },
+      {
+        "handle": "@StormHour",
+        "followers": "98K",
+        "note": "Weather photography and meteorology posts"
       }
     ]
   },
@@ -2285,6 +2485,21 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@webtoonofficial",
         "followers": "704K",
         "note": "Official webcomic news and updates"
+      },
+      {
+        "handle": "@anime_",
+        "followers": "1.81M",
+        "note": "Aesthetic anime clips and images"
+      },
+      {
+        "handle": "@AniTrendz",
+        "followers": "1.21M",
+        "note": "Anime rankings, polls and trends"
+      },
+      {
+        "handle": "@animeposts",
+        "followers": "816K",
+        "note": "Anime news and memes"
       }
     ]
   },
@@ -2341,6 +2556,11 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@AppleBooks",
         "followers": "603K",
         "note": "Book recommendations from Apple Books"
+      },
+      {
+        "handle": "@CSLewisDaily",
+        "followers": "1.54M",
+        "note": "C. S. Lewis quotes and updates"
       }
     ]
   },
@@ -2397,6 +2617,26 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@peta",
         "followers": "1.06M",
         "note": "Animal rights advocacy"
+      },
+      {
+        "handle": "@PostsOfCats",
+        "followers": "2.46M",
+        "note": "Curated cat posts"
+      },
+      {
+        "handle": "@CatWorkers",
+        "followers": "2.29M",
+        "note": "Cats acting like they're at work"
+      },
+      {
+        "handle": "@NoCatsNoLife_m",
+        "followers": "446K",
+        "note": "Heartwarming viral cat stories from around the world"
+      },
+      {
+        "handle": "@nocontextscats",
+        "followers": "816K",
+        "note": "Cat memes and posts"
       }
     ]
   },
@@ -2453,6 +2693,296 @@ export const NICHE_DATA: Niche[] = [
         "handle": "@adafruit",
         "followers": "246K",
         "note": "DIY electronics, components and maker projects"
+      },
+      {
+        "handle": "@stem_feed",
+        "followers": "546K",
+        "note": "Science, technology, engineering and math posts and memes"
+      },
+      {
+        "handle": "@TheB1M",
+        "followers": "93K",
+        "note": "Construction projects and buildings"
+      }
+    ]
+  },
+  {
+    "id": "k-pop",
+    "name": "K-pop",
+    "accounts": [
+      {
+        "handle": "@allkpop",
+        "followers": "8.54M",
+        "note": "K-pop news and viral stories"
+      },
+      {
+        "handle": "@soompi",
+        "followers": "6.57M",
+        "note": "K-pop and Korean entertainment news and community"
+      },
+      {
+        "handle": "@Koreaboo",
+        "followers": "5.41M",
+        "note": "Viral K-pop news and stories"
+      },
+      {
+        "handle": "@kchartsmaster",
+        "followers": "4.23M",
+        "note": "Korean music charts, award shows and industry updates"
+      },
+      {
+        "handle": "@kpopers_family",
+        "followers": "3.12M",
+        "note": "Korean entertainment fan community and updates"
+      },
+      {
+        "handle": "@SpotifyKpop",
+        "followers": "656K",
+        "note": "Spotify's K-pop playlists, videos and artist content"
+      },
+      {
+        "handle": "@Kpop_Herald",
+        "followers": "438K",
+        "note": "K-pop news from The Korea Herald"
+      },
+      {
+        "handle": "@KoreanUpdates",
+        "followers": "325K",
+        "note": "Korean entertainment and cultural updates"
+      },
+      {
+        "handle": "@KBSWorldTV",
+        "followers": "1.84M",
+        "note": "Korean music, TV and entertainment from KBS World"
+      },
+      {
+        "handle": "@MnetKR",
+        "followers": "2.81M",
+        "note": "Korean music shows and performances"
+      }
+    ]
+  },
+  {
+    "id": "islamic-reminders-quran",
+    "name": "Islamic reminders & Quran",
+    "accounts": [
+      {
+        "handle": "@AllahGreatQuran",
+        "followers": "1.67M",
+        "note": "Islamic reminders and messages"
+      },
+      {
+        "handle": "@TheNobleQuran",
+        "followers": "1.05M",
+        "note": "Quranic verses and reflections"
+      },
+      {
+        "handle": "@AlMosahfEN",
+        "followers": "649K",
+        "note": "Quranic text with English interpretation"
+      },
+      {
+        "handle": "@QuranAndHadithh",
+        "followers": "503K",
+        "note": "Islamic reminders based on the Quran and hadith"
+      },
+      {
+        "handle": "@Quranconnect_",
+        "followers": "472K",
+        "note": "Posts exploring the Quran"
+      },
+      {
+        "handle": "@QuranMisk",
+        "followers": "263K",
+        "note": "Islamic reminders, reflection and self-improvement"
+      },
+      {
+        "handle": "@quranic_inspire",
+        "followers": "211K",
+        "note": "Quran-inspired posts"
+      },
+      {
+        "handle": "@islamicstrength",
+        "followers": "641K",
+        "note": "Faith-based Islamic reminders and inspiration"
+      },
+      {
+        "handle": "@topislamicnet",
+        "followers": "563K",
+        "note": "Islamic information and educational posts"
+      },
+      {
+        "handle": "@Tilawatul_Quran",
+        "followers": "87K",
+        "note": "Quran recitations"
+      }
+    ]
+  },
+  {
+    "id": "psychology-relationships",
+    "name": "Psychology & relationships",
+    "accounts": [
+      {
+        "handle": "@PsychToday",
+        "followers": "1.23M",
+        "note": "Insights on psychology and human behavior"
+      },
+      {
+        "handle": "@PsychologyF_",
+        "followers": "281K",
+        "note": "Psychology facts and behavioral insights"
+      },
+      {
+        "handle": "@Psychology_DQ",
+        "followers": "277K",
+        "note": "Daily thoughts on psychology"
+      },
+      {
+        "handle": "@DeepPsycho_HQ",
+        "followers": "264K",
+        "note": "Psychology insights and timeless wisdom"
+      },
+      {
+        "handle": "@PsychologyDose_",
+        "followers": "126K",
+        "note": "Daily psychology-related posts"
+      },
+      {
+        "handle": "@PsychNews",
+        "followers": "372K",
+        "note": "Psychology news from around the world"
+      },
+      {
+        "handle": "@SocialPsych",
+        "followers": "218K",
+        "note": "Social psychology research and news"
+      },
+      {
+        "handle": "@SportPsychTips",
+        "followers": "196K",
+        "note": "Sports psychology, mindset and performance tips"
+      },
+      {
+        "handle": "@StephanSpeaks",
+        "followers": "403K",
+        "note": "Relationship advice from an author and coach"
+      },
+      {
+        "handle": "@Psy_of_Money",
+        "followers": "188K",
+        "note": "Quotes about the psychology of money"
+      }
+    ]
+  },
+  {
+    "id": "education-learning",
+    "name": "Education & learning",
+    "accounts": [
+      {
+        "handle": "@khanacademy",
+        "followers": "730K",
+        "note": "Free online lessons across many subjects"
+      },
+      {
+        "handle": "@duolingo",
+        "followers": "1.05M",
+        "note": "Language learning with playful memes"
+      },
+      {
+        "handle": "@coursera",
+        "followers": "483K",
+        "note": "Online courses and career learning"
+      },
+      {
+        "handle": "@freeCodeCamp",
+        "followers": "1.2M",
+        "note": "Free programming lessons and resources"
+      },
+      {
+        "handle": "@openculture",
+        "followers": "373K",
+        "note": "Free educational and cultural resources"
+      },
+      {
+        "handle": "@fermatslibrary",
+        "followers": "795K",
+        "note": "Annotated academic papers and explainers"
+      },
+      {
+        "handle": "@MITOCW",
+        "followers": "213K",
+        "note": "Free course materials from MIT"
+      },
+      {
+        "handle": "@TED_ED",
+        "followers": "514K",
+        "note": "Animated educational lessons"
+      },
+      {
+        "handle": "@3blue1brown",
+        "followers": "465K",
+        "note": "Visual explanations of mathematics and science"
+      },
+      {
+        "handle": "@waitbutwhy",
+        "followers": "902K",
+        "note": "Deep, illustrated explainers on complex topics"
+      }
+    ]
+  },
+  {
+    "id": "productivity-tools",
+    "name": "Productivity & tools",
+    "accounts": [
+      {
+        "handle": "@lifehacker",
+        "followers": "3.29M",
+        "note": "Productivity tips and practical life hacks"
+      },
+      {
+        "handle": "@heynavtoor",
+        "followers": "152K",
+        "note": "Step-by-step AI guides and practical tools"
+      },
+      {
+        "handle": "@gudanglifehack",
+        "followers": "469K",
+        "note": "Excel, AI and productivity tips"
+      },
+      {
+        "handle": "@NotionHQ",
+        "followers": "541K",
+        "note": "Notion workspace tips and templates"
+      },
+      {
+        "handle": "@todoist",
+        "followers": "72K",
+        "note": "Task management and productivity tips"
+      },
+      {
+        "handle": "@zapier",
+        "followers": "98K",
+        "note": "Automation tips and workflows"
+      },
+      {
+        "handle": "@IFTTT",
+        "followers": "141K",
+        "note": "Automation tools and ideas"
+      },
+      {
+        "handle": "@GoogleWorkspace",
+        "followers": "1.06M",
+        "note": "Workspace apps and productivity updates"
+      },
+      {
+        "handle": "@Crowdfire",
+        "followers": "4.58M",
+        "note": "Social media, web and AI tools for creators"
+      },
+      {
+        "handle": "@AliAbdaal",
+        "followers": "359K",
+        "note": "Productivity and learning advice"
       }
     ]
   }
@@ -2488,7 +3018,7 @@ export function nicheSourcePrompt(picked: string[], favourites: string[]): strin
     ? "Curated X accounts for the creator's selected niches."
     : sources.hasPicked
       ? "Background pool of curated X accounts across all niches. The creator chose custom topics; use only sources relevant to those topics."
-      : "Background pool of curated X accounts across all 34 niches, because the creator has not selected a niche.";
+      : "Background pool of curated X accounts across all 39 niches, because the creator has not selected a niche.";
   const lines = sources.niches.map((n) =>
     n.name + ":\n" + n.accounts.map((a) => "- " + a.handle + " (" + a.followers + " followers): " + a.note).join("\n")
   );
