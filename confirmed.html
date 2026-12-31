@@ -257,6 +257,14 @@ a,#foot{overflow-wrap:anywhere}
 .cf-screen .vt-btn{height:auto;min-height:52px;padding:12px 16px;text-align:center;white-space:normal}
 .cf-screen .vt-link{min-height:44px}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ViralTray">
+<script src="./pwa.js" defer></script>
+<script src="./i18n-dict.js" defer></script>
+<script src="./i18n.js" defer></script>
 </head>
 <body>
 <div class="vt-col">
@@ -311,6 +319,7 @@ a,#foot{overflow-wrap:anywhere}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="supabase-client.js"></script>
+<script src="./onboarding-route.js"></script>
 <script src="confirm-email.js"></script>
 <script>
 (function () {
@@ -414,7 +423,16 @@ a,#foot{overflow-wrap:anywhere}
       $("cfEmail").hidden = !user.email;
       $("cfContinue").hidden = false;
       $("cfRetry").hidden = true;
-      $("cfOnboarding").hidden = !!(profile && profile.onboarding_completed && profile.x_handle);
+      const needsSetup = !!(window.ViralTrayOnboarding && profile && window.ViralTrayOnboarding.needs(profile));
+      $("cfOnboarding").hidden = !!(profile && (profile.onboarding_completed_at || (profile.onboarding_completed && profile.x_handle)));
+      if (needsSetup) {
+        $("cfContinue").href = "./onboarding.html";
+        $("cfContinue").textContent = "Set up my tray →";
+        $("cfOnboarding").href = "./onboarding.html";
+        cleanUrl();
+        location.replace("./onboarding.html");
+        return;
+      }
       cleanUrl();
       try { await db.applyMaintenanceAndBanner(profile); } catch (e) {}
     } catch (err) {

@@ -2,7 +2,7 @@
 
 Leave email confirmation off until a working custom email sender is connected. The frontend supports both settings:
 
-- **Off:** signing up with email returns a session and continues to plan selection, as before.
+- **Off:** signing up with email returns a session and continues to the new-user onboarding page.
 - **On:** [login.html](../login.html) shows **Check your inbox**, with resend, use-a-different-email and back-to-sign-in actions. Signing in before confirmation shows the same screen.
 - The email link opens [confirmed.html](../confirmed.html), which continues to the workspace or offers a new link if the old one expired.
 

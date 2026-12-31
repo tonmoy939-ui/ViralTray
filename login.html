@@ -255,6 +255,14 @@ a,#foot{overflow-wrap:anywhere}
 .cf-screen .vt-btn{height:auto;min-height:52px;padding:12px 16px;text-align:center;white-space:normal}
 .cf-screen .vt-link{min-height:44px}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ViralTray">
+<script src="./pwa.js" defer></script>
+<script src="./i18n-dict.js" defer></script>
+<script src="./i18n.js" defer></script>
 </head>
 <body>
 <div class="vt-col">
@@ -352,8 +360,8 @@ a,#foot{overflow-wrap:anywhere}
     <p class="vt-subtitle">You can change this anytime.</p>
     <form novalidate id="planForm" style="display:contents">
       <div class="vt-list" role="radiogroup" aria-label="Plan selection">
-        <button type="button" role="radio" class="vt-opt vt-plan-opt" data-plan="early-bird"><span><b>Early Bird</b><span class="vt-tag">Best for starting</span><small><span class="vt-price">$5/mo</span> · 1 profile · Locked forever</small></span><span class="vt-radio"></span></button>
-        <button type="button" role="radio" class="vt-opt vt-plan-opt" data-plan="pro"><span><b>Creator Pro</b><small><span class="vt-price">$10/mo</span> · Up to 3 profiles · Priority refresh</small></span><span class="vt-radio"></span></button>
+        <button type="button" role="radio" class="vt-opt vt-plan-opt" data-plan="early-bird"><span><b>Early Bird</b><span class="vt-tag">Best for starting</span><small><span class="vt-price">$15/mo</span> · 1 profile · Locked forever</small></span><span class="vt-radio"></span></button>
+        <button type="button" role="radio" class="vt-opt vt-plan-opt" data-plan="pro"><span><b>Creator Pro</b><small><span class="vt-price">$20/mo</span> · Up to 3 profiles · Priority refresh</small></span><span class="vt-radio"></span></button>
       </div>
       <div class="vt-actions"><button type="submit" class="vt-btn vt-btn-amber">Continue</button></div>
     </form>
@@ -450,6 +458,7 @@ a,#foot{overflow-wrap:anywhere}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="supabase-client.js"></script>
+<script src="./onboarding-route.js"></script>
 <script src="confirm-email.js"></script>
 <script>
 window.addEventListener("error", () => { try { const l=document.getElementById("loading"); if (l) l.hidden = true; const w=document.getElementById("s-welcome"); if (w && !document.querySelector(".vt-screen:not([hidden])")) w.hidden = false; } catch (e) {} });
@@ -746,9 +755,19 @@ const CREATOR_SUGGESTIONS = [
     return row;
   }
 
+  function profileReady(row) {
+    return !!(row && (row.onboarding_completed_at || (row.onboarding_completed && row.x_handle)));
+  }
+
   function afterLogin(row) {
-    if (row && row.onboarding_completed && row.x_handle) reset("s-ready");
+    if (profileReady(row)) reset("s-ready");
     else go("s-plan");
+  }
+
+  async function onboardingRedirectNeeded(user) {
+    if (!window.ViralTrayOnboarding || !user) return false;
+    var result = await window.ViralTrayOnboarding.check(user);
+    return result.redirect;
   }
 
   function showConfirmInbox(email, fromSignup) {
@@ -798,7 +817,16 @@ const CREATOR_SUGGESTIONS = [
     const email = state.email;
     const pwd = passwordInput.value;
     // Going Back after the account exists must not sign up a second time
-    if (authedEmail && authedEmail === email.toLowerCase()) { go("s-plan"); return; }
+    if (authedEmail && authedEmail === email.toLowerCase()) {
+      const returningUser = window.ViralTrayDB ? await window.ViralTrayDB.getUser() : null;
+      if (await onboardingRedirectNeeded(returningUser)) { location.assign("./onboarding.html"); return; }
+      if (returningUser) {
+        const returningProfile = await window.ViralTrayDB.loadProfile(returningUser.id);
+        if (profileReady(returningProfile)) { reset("s-ready"); return; }
+      }
+      go("s-plan");
+      return;
+    }
     if (!pwd || pwd.length < 8) {
       showStep1Error("Please enter a password with at least 8 characters.", passwordInput);
       return;
@@ -843,7 +871,7 @@ const CREATOR_SUGGESTIONS = [
         }
         await db.saveProfile(data.user.id, { email: email });
         authedEmail = email.toLowerCase();
-        next = () => go("s-plan");
+        next = () => location.assign("./onboarding.html");
       } else {
         const { data, error } = await db.signIn(email, pwd);
         if (error) {
@@ -860,8 +888,9 @@ const CREATOR_SUGGESTIONS = [
           cf.clear(email);
         }
         const row = await syncLocalProfileFromDb(data.user);
+        const needsSetup = await onboardingRedirectNeeded(data.user);
         authedEmail = email.toLowerCase();
-        next = () => afterLogin(row);
+        next = () => needsSetup ? location.assign("./onboarding.html") : afterLogin(row);
       }
     } catch (err) {
       showStep1Error("Network error. Please try again.");
@@ -1243,7 +1272,7 @@ const CREATOR_SUGGESTIONS = [
   /* ---------- Ready ---------- */
   document.querySelector("#s-ready form").addEventListener("submit", e => { e.preventDefault(); $("openWorkspace").click(); });
   function renderSummary() {
-    const planText = state.plan === "pro" ? "Creator Pro ($10/mo)" : "Early Bird ($5/mo · Locked forever)";
+    const planText = state.plan === "pro" ? "Creator Pro ($20/mo)" : "Early Bird ($15/mo · Locked forever)";
     $("readyTitle").textContent = `You're all set, ${state.handle} 🎉`;
     $("summaryBox").innerHTML = [["Plan", planText], ["Platform", state.platform], ["Handle", state.handle], ["Niches", state.niches.join(", ")]]
       .map(r => `<div class="vt-summary-row"><span>${r[0]}</span><strong>${escapeHtml(r[1])}</strong></div>`).join("");
@@ -1371,7 +1400,13 @@ const CREATOR_SUGGESTIONS = [
           new Promise(r => setTimeout(() => r(null), 3000))
         ]);
       } catch (e) {}
-      reset(row && row.onboarding_completed && row.x_handle ? "s-ready" : "s-plan");
+      const p = db.initialAuthParams;
+      if (!(p && p.get("type") === "recovery") && await onboardingRedirectNeeded(session.user)) {
+        location.replace("./onboarding.html");
+        return;
+      }
+      if (!row) row = await db.loadProfile(session.user.id);
+      reset(profileReady(row) ? "s-ready" : "s-plan");
     } catch (e) {
       startSignedOut();
     }

@@ -2790,6 +2790,14 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
 .vt-fb-btn.active-dislike{border-color:#EF4444;color:#EF4444;background:rgba(239,68,68,.1)}
 .vt-fb-btn.active-posted{border-color:#F59E0B;color:#F59E0B;background:rgba(245,158,11,.12)}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ViralTray">
+<script src="./pwa.js" defer></script>
+<script src="./i18n-dict.js" defer></script>
+<script src="./i18n.js" defer></script>
 </head>
 <body>
 <div id="vtDemoBanner" role="status" hidden style="position:sticky;top:0;z-index:130;display:flex;justify-content:center;align-items:center;gap:8px;padding:7px 14px;font:500 12.5px/1.4 var(--font-sans);background:var(--accent-soft);color:var(--text);border-bottom:1px solid var(--border);">
@@ -3011,7 +3019,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
       <h2 class="vt-dialog-title" id="upsellTitle">Manage up to 3 profiles</h2>
       <p class="vt-dialog-body">Creator Pro gives you 3 creator profiles, each with its own daily tray.</p>
       <div class="vt-dialog-actions">
-        <a href="index.html#pricing" class="vt-btn-primary-lg" id="upsellUpgradeLink">Upgrade to Creator Pro · $10/mo</a>
+        <a href="index.html#pricing" class="vt-btn-primary-lg" id="upsellUpgradeLink">Upgrade to Creator Pro · $20/mo</a>
         <button type="button" class="vt-drop-cancel-btn" id="upsellCloseBtn" style="margin-top:2px;">Not now</button>
       </div>
     </div>
@@ -3146,6 +3154,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="supabase-client.js"></script>
+<script src="./onboarding-route.js"></script>
 <script>
 /* ==========================================================================
    VIRALTRAY WORKSPACE APPLICATION — DROP TIME, MULTI-PROFILE & PNG EXPORTER
@@ -3731,9 +3740,9 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
       captions: [
         "Two clear tiers convert better than a 4-column comparison table.",
         "Using an amber 1.5px border on the recommended plan guides the eye effortlessly.",
-        "Clean $5 Early Bird vs $10 Creator Pro card layout."
+        "Clean $15 Early Bird vs $20 Creator Pro card layout."
       ],
-      prompt: "Build a 2-column dark pricing card grid with #111114 surfaces, a 1.5px #F59E0B highlighted Early Bird card ($5/mo), green checkmarks, and a high-contrast #F59E0B CTA button.",
+      prompt: "Build a 2-column dark pricing card grid with #111114 surfaces, a 1.5px #F59E0B highlighted Early Bird card ($15/mo), green checkmarks, and a high-contrast #F59E0B CTA button.",
       slides: [
         {
           id: "ui-04-s1",
@@ -3744,14 +3753,14 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
               <div class="mk-panel" style="border-color:#F59E0B;display:flex;flex-direction:column;justify-content:space-between;">
                 <div>
                   <span class="mk-tag amber">EARLY BIRD</span>
-                  <div style="font-size:18px;font-weight:700;color:#FAFAFA;margin-top:6px;">$5<span style="font-size:11px;color:#71717A;">/mo</span></div>
+                  <div style="font-size:18px;font-weight:700;color:#FAFAFA;margin-top:6px;">$15<span style="font-size:11px;color:#71717A;">/mo</span></div>
                 </div>
                 <div style="background:#F59E0B;color:#09090B;font-size:10px;font-weight:700;text-align:center;padding:5px;border-radius:6px;">Claim Spot</div>
               </div>
               <div class="mk-panel" style="display:flex;flex-direction:column;justify-content:space-between;">
                 <div>
                   <span class="mk-tag">CREATOR PRO</span>
-                  <div style="font-size:18px;font-weight:700;color:#FAFAFA;margin-top:6px;">$10<span style="font-size:11px;color:#71717A;">/mo</span></div>
+                  <div style="font-size:18px;font-weight:700;color:#FAFAFA;margin-top:6px;">$20<span style="font-size:11px;color:#71717A;">/mo</span></div>
                 </div>
                 <div style="background:#18181B;border:1px solid #27272A;color:#FAFAFA;font-size:10px;font-weight:600;text-align:center;padding:5px;border-radius:6px;">Select Pro</div>
               </div>
@@ -3770,13 +3779,13 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
             ctx.fillText("EARLY BIRD · LOCKED FOREVER", 120, 376);
             ctx.fillStyle = "#FAFAFA";
             ctx.font = "700 68px Inter, sans-serif";
-            ctx.fillText("$5 / mo", 120, 468);
+            ctx.fillText("$15 / mo", 120, 468);
             ctx.fillStyle = "#F59E0B";
             roundRect(ctx, 120, 646, 420, 68, 12);
             ctx.fill();
             ctx.fillStyle = "#09090B";
             ctx.font = "700 24px Inter, sans-serif";
-            ctx.fillText("Claim $5 Early Bird →", 198, 689);
+            ctx.fillText("Claim $15 Early Bird →", 198, 689);
 
             ctx.fillStyle = "#111114";
             roundRect(ctx, 624, 320, 492, 430, 20);
@@ -3789,7 +3798,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
             ctx.fillText("STANDARD · MULTI-BRAND", 660, 376);
             ctx.fillStyle = "#FAFAFA";
             ctx.font = "700 68px Inter, sans-serif";
-            ctx.fillText("$10 / mo", 660, 468);
+            ctx.fillText("$20 / mo", 660, 468);
             ctx.fillStyle = "#18181B";
             roundRect(ctx, 660, 646, 420, 68, 12);
             ctx.fill();
@@ -7388,6 +7397,26 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
       const today = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
       const { count, error } = await sb.from("drafts").select("id", { count: "exact", head: true }).eq("user_id", cloudUser.id).eq("day_date", today);
       if (error || count) return;
+      // Avoid starting a second generation while onboarding is preparing the first tray.
+      const onboardingRoute = window.ViralTrayOnboarding;
+      const initial = onboardingRoute && onboardingRoute.getGeneration(cloudUser.id);
+      if (initial && Date.now() - initial.started < 120000) {
+        if (initial.state !== "running") return;
+        const deadline = Date.now() + 60000;
+        let appeared = 0;
+        while (Date.now() < deadline) {
+          await new Promise(resolve => setTimeout(resolve, 1500));
+          const current = onboardingRoute.getGeneration(cloudUser.id);
+          if (!current || current.state !== "running") return;
+          const poll = await sb.from("drafts").select("tab").eq("user_id", cloudUser.id).eq("day_date", today);
+          if (!poll.error && poll.data && poll.data.length) {
+            if (!appeared) appeared = Date.now();
+            const tabs = new Set(poll.data.map(d => d.tab));
+            if (tabs.size >= 3 || Date.now() - appeared > 6000) return;
+          }
+        }
+        return;
+      }
       const session = await VT.getSession();
       if (!session || !session.access_token) return;
       await fetch("https://pxgnntwyxljkbicybdhc.supabase.co/functions/v1/generate-trays", {
@@ -7427,6 +7456,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
           emailLabel.textContent = "Signed in as " + cloudUser.email;
         }
 
+        if (window.ViralTrayOnboarding && await window.ViralTrayOnboarding.redirectIfNeeded(cloudUser)) return;
         await loadCloudProfile();
         await loadExtraProfiles();
 

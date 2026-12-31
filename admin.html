@@ -128,6 +128,12 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
 /* SVG Charts */
 .chart-svg{width:100%;height:120px;display:block}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ViralTray">
+<script src="./pwa.js" defer></script>
 </head>
 <body>
 
@@ -1322,20 +1328,121 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
 
     var enrollBtn = document.getElementById("mfaEnrollBtn");
     if (enrollBtn) enrollBtn.addEventListener("click", async function () {
-      var res = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "ViralTray Admin" });
-      if (res.error) return showToast("Error: " + res.error.message);
-      var box = document.getElementById("mfaEnrollBox");
-      box.innerHTML = '<div style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-bottom:8px"><img src="' + res.data.totp.qr_code + '" alt="TOTP QR" style="width:160px;height:160px;display:block"></div>' +
-        '<div class="sub">Secret: <code class="mono">' + esc(res.data.totp.secret) + '</code></div>' +
-        '<div class="toolbar"><input id="enrCode" placeholder="6-digit code" maxlength="6" style="width:100%"><button class="btn btn-amber btn-sm" id="enrVerify">Verify &amp; Enable</button></div>';
-      document.getElementById("enrVerify").addEventListener("click", async function () {
-        var ch = await sb.auth.mfa.challenge({ factorId: res.data.id });
-        if (ch.error) return showToast(ch.error.message);
-        var ver = await sb.auth.mfa.verify({ factorId: res.data.id, challengeId: ch.data.id, code: document.getElementById("enrCode").value.trim() });
-        if (ver.error) return showToast(ver.error.message);
-        showToast("Two-step login enabled!");
-        checkAccess();
-      });
+      if (state._mfaEnrolling) return;
+      state._mfaEnrolling = true;
+      enrollBtn.disabled = true;
+
+      function friendlyMfa(err, fallback) {
+        var m = String((err && ((err.code || "") + " " + (err.message || ""))) || "").toLowerCase();
+        if (/aal|insufficient.assurance/.test(m)) return "Sign in again and enter your existing two-step code, then try again.";
+        if (/rate|too many/.test(m)) return "Too many attempts. Please wait a minute and try again.";
+        if (/failed to fetch|network/.test(m)) return "Couldn’t connect. Check your internet connection and try again.";
+        if (/session|jwt|unauthorized/.test(m)) return "Your session has expired. Sign in again to set up two-step login.";
+        return fallback;
+      }
+
+      async function removeUnfinished() {
+        var listed = await sb.auth.mfa.listFactors();
+        if (!listed || listed.error) throw (listed && listed.error) || new Error("Could not list factors");
+        // Only data.all includes unfinished factors; data.totp contains verified ones.
+        var all = (listed.data && listed.data.all) || [];
+        var pending = all.filter(function (f) { return f.factor_type === "totp" && f.status === "unverified"; });
+        for (var i = 0; i < pending.length; i++) {
+          var removed = await sb.auth.mfa.unenroll({ factorId: pending[i].id });
+          if (removed && removed.error) throw removed.error;
+        }
+        return all;
+      }
+
+      try {
+        var allFactors = await removeUnfinished();
+        if (allFactors.some(function (f) { return f.factor_type === "totp" && f.status === "verified"; })) {
+          showToast("Two-step login is already enabled.");
+          checkAccess();
+          return;
+        }
+
+        function enrollmentOptions() {
+          var now = new Date();
+          var stamp = now.toISOString().replace("T", " ").replace("Z", " UTC");
+          var suffix = Math.random().toString(36).slice(2, 7);
+          return { factorType: "totp", friendlyName: "ViralTray Admin " + stamp + " " + suffix };
+        }
+        var res = await sb.auth.mfa.enroll(enrollmentOptions());
+        if (res && res.error && /friendly.name|already exists|conflict/i.test((res.error.code || "") + " " + (res.error.message || ""))) {
+          await removeUnfinished();
+          res = await sb.auth.mfa.enroll(enrollmentOptions());
+        }
+        if (!res || res.error) throw (res && res.error) || new Error("Enrollment failed");
+        if (!res.data || !res.data.id || !res.data.totp) throw new Error("Incomplete enrollment response");
+
+        var box = document.getElementById("mfaEnrollBox");
+        if (!box || !box.isConnected) return;
+        var factorId = res.data.id;
+        box.innerHTML = '<div style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-bottom:8px"><img src="' + esc(res.data.totp.qr_code) + '" alt="TOTP QR" style="width:160px;height:160px;display:block"></div>' +
+          '<div class="sub" style="overflow-wrap:anywhere">Secret: <code class="mono">' + esc(res.data.totp.secret) + '</code></div>' +
+          '<div class="toolbar"><input id="enrCode" aria-label="6-digit code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" maxlength="6" style="width:100%"><button type="button" class="btn btn-amber btn-sm" id="enrVerify">Verify &amp; Enable</button><button type="button" class="btn btn-sm" id="enrCancel">Cancel</button></div>' +
+          '<div id="enrError" class="msg err" role="alert"></div>';
+
+        var verifyBtn = document.getElementById("enrVerify");
+        var cancelBtn = document.getElementById("enrCancel");
+        var errorBox = document.getElementById("enrError");
+        var codeInput = document.getElementById("enrCode");
+        var verifying = false;
+
+        verifyBtn.addEventListener("click", async function () {
+          if (verifying) return;
+          errorBox.textContent = "";
+          var code = codeInput.value.trim();
+          if (!/^\d{6}$/.test(code)) {
+            errorBox.textContent = "Enter the 6-digit code from your authenticator app.";
+            return;
+          }
+          verifying = true;
+          verifyBtn.disabled = true;
+          cancelBtn.disabled = true;
+          try {
+            var ch = await sb.auth.mfa.challenge({ factorId: factorId });
+            if (!ch || ch.error || !ch.data) throw (ch && ch.error) || new Error("Challenge failed");
+            var ver = await sb.auth.mfa.verify({ factorId: factorId, challengeId: ch.data.id, code: code });
+            if (!ver || ver.error) {
+              var ve = ver && ver.error;
+              errorBox.textContent = friendlyMfa(ve, "That code didn’t work. Enter the latest code from your authenticator app, or start setup again.");
+              return;
+            }
+            showToast("Two-step login enabled!");
+            checkAccess();
+          } catch (err) {
+            errorBox.textContent = friendlyMfa(err, "Couldn’t verify this setup. Enter a fresh code, or click Set up Two-Step Login to start again.");
+          } finally {
+            verifying = false;
+            verifyBtn.disabled = false;
+            cancelBtn.disabled = false;
+          }
+        });
+
+        cancelBtn.addEventListener("click", async function () {
+          if (verifying) return;
+          cancelBtn.disabled = true;
+          verifyBtn.disabled = true;
+          box.innerHTML = "";
+          try {
+            var listed = await sb.auth.mfa.listFactors();
+            if (!listed || listed.error) throw (listed && listed.error) || new Error("Could not list factors");
+            var pending = ((listed.data && listed.data.all) || []).filter(function (f) {
+              return f.id === factorId && f.factor_type === "totp" && f.status === "unverified";
+            })[0];
+            if (pending) await sb.auth.mfa.unenroll({ factorId: pending.id });
+          } catch (err) {
+            // The next setup attempt clears any remaining unfinished factor.
+          }
+        });
+      } catch (err) {
+        showToast(friendlyMfa(err, "Couldn’t start two-step setup. Please click Set up Two-Step Login to try again."));
+      } finally {
+        state._mfaEnrolling = false;
+        enrollBtn.disabled = false;
+      }
     });
     var unBtn = document.getElementById("mfaUnenroll");
     if (unBtn) unBtn.addEventListener("click", async function () {

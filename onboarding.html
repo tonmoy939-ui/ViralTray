@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<script src="auth-gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Set up your tray — ViralTray</title>
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:#0A0A0B;color:#F4F4F5;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;min-height:100dvh}
+a{color:#F59E0B;text-decoration:none}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:2px solid #F59E0B;outline-offset:3px}
+.topbar{height:60px;padding:0 16px;border-bottom:1px solid #232326;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:#F4F4F5}
+.logo img{width:26px;height:26px;border-radius:6px}
+.wrap{width:100%;max-width:580px;margin:0 auto;padding:24px 16px 88px}
+.card{background:#141416;border:1px solid #232326;border-radius:16px;padding:22px 18px;min-width:0}
+.progress-head{display:flex;justify-content:space-between;gap:12px;color:#A1A1AA;font-size:13px;margin-bottom:9px}
+.progress{height:6px;background:#27272A;border-radius:99px;overflow:hidden;margin-bottom:28px}
+.progress span{display:block;height:100%;width:25%;background:#F59E0B;border-radius:inherit;transition:width .2s}
+h1{font-size:25px;line-height:1.25;letter-spacing:-.025em;margin:0 0 10px;overflow-wrap:anywhere}
+h1:focus{outline:none}
+.sub{color:#A1A1AA;margin:0 0 22px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{max-width:100%;min-height:42px;border:1px solid #303034;background:#0A0A0B;color:#E4E4E7;border-radius:999px;padding:9px 14px;font-size:14px;overflow-wrap:anywhere}
+.chip:hover{border-color:#F59E0B}
+.chip[aria-pressed=true]{background:#F59E0B1F;border-color:#F59E0B;color:#FCD34D}
+label{display:block;font-size:13px;font-weight:500;margin:22px 0 7px;color:#E4E4E7}
+.add{display:flex;gap:8px;min-width:0}
+input{width:100%;min-width:0;flex:1;background:#0A0A0B;border:1px solid #303034;border-radius:10px;padding:12px;color:#F4F4F5;font-size:16px;min-height:46px}
+input:focus{border-color:#F59E0B}
+.primary,.secondary{min-height:46px;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.primary{background:#F59E0B;color:#09090B;border:1px solid #F59E0B}
+.primary:hover{background:#FBBF24}
+.secondary{background:transparent;color:#F4F4F5;border:1px solid #303034}
+.link{background:none;border:0;color:#A1A1AA;padding:8px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.actions{display:flex;gap:10px;margin-top:26px}
+.actions .primary{flex:1}
+.actions .full{width:100%;flex:1}
+.secondary-row{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin-top:14px}
+.error{color:#FCA5A5;font-size:13px;margin:12px 0 0;overflow-wrap:anywhere}
+.error:empty{display:none}
+.hint{font-size:12.5px;color:#A1A1AA;margin:8px 0 0}
+.chosen{margin-top:14px}
+.tones{display:grid;grid-template-columns:1fr;gap:10px}
+.tone{border-radius:12px;text-align:left;padding:12px 14px;width:100%}
+.tone small{display:block;color:#A1A1AA;font-size:12.5px;margin-top:2px}
+.finish-icon{width:52px;height:52px;border-radius:14px;display:block;margin-bottom:22px}
+.summary{background:#0A0A0B;border:1px solid #27272A;border-radius:12px;padding:14px;margin:20px 0 0;font-size:13px;color:#D4D4D8;overflow-wrap:anywhere}
+.summary div+div{margin-top:5px}
+@media(min-width:720px){.wrap{padding-top:56px}.card{padding:36px}h1{font-size:30px}.tones{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ViralTray">
+<script src="./pwa.js" defer></script>
+<script src="./i18n-dict.js" defer></script>
+<script src="./i18n.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <span class="logo"><img src="./icons/icon-192.png" alt="">ViralTray</span>
+  <button type="button" class="link" id="signOut" hidden>Sign out</button>
+</header>
+<main class="wrap">
+  <section class="card" id="statusCard" aria-live="polite"><p class="sub" id="statusText" style="margin:0">Loading your profile…</p><button type="button" class="secondary" id="retry" hidden style="margin-top:16px">Try again</button></section>
+  <section class="card" id="setup" hidden>
+    <div class="progress-head"><span id="stepLabel">Step 1 of 4</span><span id="stepName">Your niche</span></div>
+    <div class="progress" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" id="progress"><span id="progressFill"></span></div>
+    <form id="form" novalidate>
+      <section data-step="0">
+        <h1 tabindex="-1">What do you create about?</h1>
+        <p class="sub">Pick up to 5 topics. Your daily tray will be written around them.</p>
+        <div class="chips" id="nicheChips"></div>
+        <label for="customNiche">Another topic?</label>
+        <div class="add"><input id="customNiche" type="text" maxlength="60" placeholder="Add your own niche"><button type="button" class="secondary" id="addNiche">Add</button></div>
+      </section>
+      <section data-step="1" hidden>
+        <h1 tabindex="-1">Who do you learn from on X?</h1>
+        <p class="sub">Add 3–5 favourite creators. Enter their @handles or paste a profile link.</p>
+        <label for="creatorInput" style="margin-top:0">X handle</label>
+        <div class="add"><input id="creatorInput" type="text" maxlength="200" placeholder="@creator" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="secondary" id="addCreator">Add</button></div>
+        <p class="hint" id="creatorCount" aria-live="polite">0 of 5 selected</p>
+        <div class="chips chosen" id="chosenCreators"></div>
+        <label id="suggestLabel">Suggestions</label>
+        <div class="chips" id="creatorSuggestions" aria-labelledby="suggestLabel"></div>
+        <p class="hint" style="margin-top:14px">Not sure yet? Skip this step and we’ll choose three creators for you.</p>
+      </section>
+      <section data-step="2" hidden>
+        <h1 tabindex="-1">How should your posts sound?</h1>
+        <p class="sub">Choose the tone closest to your voice.</p>
+        <div class="tones" id="toneChips"></div>
+      </section>
+      <section data-step="3" hidden>
+        <h1 tabindex="-1">What’s your main goal?</h1>
+        <p class="sub">Optional. This helps ViralTray aim your drafts at what matters to you.</p>
+        <div class="chips" id="goalChips"></div>
+      </section>
+      <p class="error" id="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="secondary" id="back" hidden>Back</button>
+        <button type="submit" class="primary" id="next">Continue</button>
+      </div>
+      <div class="secondary-row">
+        <button type="button" class="link" id="skipStep" hidden>Skip this step</button>
+        <button type="button" class="link" id="skipAll">Skip setup and use defaults</button>
+      </div>
+    </form>
+  </section>
+  <section class="card" id="finish" hidden aria-live="polite">
+    <img class="finish-icon" src="./icons/icon-192.png" alt="">
+    <h1 id="finishTitle" tabindex="-1">Your first tray is being prepared</h1>
+    <p class="sub" id="finishText" style="margin-top:10px">Your preferences are saved. ViralTray is writing your first posts, ideas and replies.</p>
+    <div class="progress" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span style="width:100%"></span></div>
+    <div class="summary" id="summary" style="margin-top:0"></div>
+    <div class="actions"><a href="./workspace.html" class="primary full" id="openWorkspace">Open my workspace →</a></div>
+    <p class="hint" style="margin-top:14px">You can change your topics, creators and tone anytime in your <a href="./dashboard.html">dashboard</a>.</p>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="supabase-client.js"></script>
+<script src="onboarding-route.js"></script>
+<script src="onboarding.js"></script>
+</body>
+</html>
