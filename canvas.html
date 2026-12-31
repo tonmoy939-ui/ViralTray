@@ -135,6 +135,9 @@ button,select{font:inherit;color:inherit}
 .tab .tab-count{font-weight:500;opacity:.65;font-variant-numeric:tabular-nums}
 .tab:focus-visible,.info-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 a.who.insp-post-link{color:inherit;text-decoration:none;cursor:pointer}
+@media (min-width:901px){
+  #dateFilter,.zoom,#themeToggle,#tabs{flex-shrink:0}
+}
 a.who.insp-post-link:hover{color:var(--accent);text-decoration:underline}
 /* inspiration frames */
 .frame.insp img{object-fit:contain;background:#262626}
@@ -1412,7 +1415,7 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
       loadInsp().then(function () {
         if (tab !== "insp") return;
         layoutInsp();
-        goTo("all");
+        goTo(columns["viral-inspirations"] ? "viral-inspirations" : "all");
         if (inspError) { statusEl.style.display = ""; statusEl.textContent = "Could not load UI inspirations: " + inspError.message; }
         else { statusEl.style.display = inspPosts.length ? "none" : ""; if (!inspPosts.length) statusEl.textContent = "No UI inspirations found."; }
         window.__canvasInspReady = true;
@@ -1446,8 +1449,8 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
       parts.push(fmtFull(p.retweets) + " reposts · " + fmtFull(p.replies) + " replies · " + fmtFull(p.bookmarks) + " bookmarks");
       parts.push(p.category + " · " + shortDate(p.__date) + ", " + p.__date.slice(0, 4));
       details = parts.filter(Boolean).join("\n\n");
-      document.getElementById("ipImpr").textContent = fmtFull(p.impressions);
-      if (p.breakout_ratio == null) document.getElementById("ipBreak").textContent = "–";
+      document.getElementById("ipImpr").textContent = p.impressions ? fmtFull(p.impressions) : "–";
+      if (!p.breakout_ratio) document.getElementById("ipBreak").textContent = "–";
     }
     document.getElementById("ipText").textContent = details;
     var a = document.getElementById("ipLink");
