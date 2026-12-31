@@ -52,6 +52,31 @@
         "handle": "@weatherchannel",
         "followers": "5.21M",
         "note": "Dramatic storm and extreme-weather clips"
+      },
+      {
+        "handle": "@HQNewsNow",
+        "followers": "1.16M",
+        "note": "Independent news updates"
+      },
+      {
+        "handle": "@LeadingReport",
+        "followers": "1.01M",
+        "note": "Independent breaking-news feed"
+      },
+      {
+        "handle": "@coolnotesix",
+        "followers": "1.08M",
+        "note": "Breaking Desk; worldwide updates on breaking incidents"
+      },
+      {
+        "handle": "@anytimeinsights",
+        "followers": "682K",
+        "note": "Round-the-clock monitoring of breaking news and global developments"
+      },
+      {
+        "handle": "@BNONews",
+        "followers": "554K",
+        "note": "Breaking news and developing US stories"
       }
     ]
   },
@@ -108,6 +133,31 @@
         "handle": "@TheEconomist",
         "followers": "26.4M",
         "note": "Global politics and economics with commentary"
+      },
+      {
+        "handle": "@GlobeEyeNews",
+        "followers": "903K",
+        "note": "International affairs and global trends, with coverage from South Asia to the Middle East"
+      },
+      {
+        "handle": "@WarMonitor3",
+        "followers": "1.56M",
+        "note": "Independent reporting on wars and conflicts"
+      },
+      {
+        "handle": "@NOELreports",
+        "followers": "534K",
+        "note": "Conflict-zone coverage focused on the Russia-Ukraine war"
+      },
+      {
+        "handle": "@wartranslated",
+        "followers": "745K",
+        "note": "Estonian independent blogger covering global events"
+      },
+      {
+        "handle": "@MiddleEastEye",
+        "followers": "649K",
+        "note": "Independent news from the Middle East and North Africa"
       }
     ]
   },
@@ -164,6 +214,31 @@
         "handle": "@mischiefanimals",
         "followers": "1.21M",
         "note": "Funny and unusual animal videos"
+      },
+      {
+        "handle": "@AmazingSights",
+        "followers": "1.07M",
+        "note": "Dramatic clips of animal encounters caught on camera"
+      },
+      {
+        "handle": "@xyzontwi",
+        "followers": "836K",
+        "note": "Curated visuals celebrating beautiful nature"
+      },
+      {
+        "handle": "@NatureUnedited",
+        "followers": "392K",
+        "note": "Unexpected, fascinating and funny animal moments"
+      },
+      {
+        "handle": "@AmazingNature00",
+        "followers": "339K",
+        "note": "Curated fascinating and inspiring nature posts"
+      },
+      {
+        "handle": "@TheeDarkCircle",
+        "followers": "683K",
+        "note": "Unscripted raw nature moments, including user submissions"
       }
     ]
   },
@@ -220,6 +295,31 @@
         "handle": "@UNESCO",
         "followers": "5.97M",
         "note": "World Heritage sites and cultural landmarks"
+      },
+      {
+        "handle": "@thepointsguy",
+        "followers": "745K",
+        "note": "Travel tips, airline points, miles and aviation news"
+      },
+      {
+        "handle": "@theberneese",
+        "followers": "786K",
+        "note": "Creator sharing travel and football content"
+      },
+      {
+        "handle": "@RickSteves",
+        "followers": "271K",
+        "note": "European travel advice from a guidebook author and TV host"
+      },
+      {
+        "handle": "@TravelMagazine",
+        "followers": "3.7M",
+        "note": "Travel news, guides and offers"
+      },
+      {
+        "handle": "@CNTIndia",
+        "followers": "629K",
+        "note": "Luxury travel inspiration from Condé Nast Traveller's India edition"
       }
     ]
   },
@@ -276,6 +376,31 @@
         "handle": "@neiltyson",
         "followers": "13.8M",
         "note": "Accessible science explanations and commentary"
+      },
+      {
+        "handle": "@latestinspace",
+        "followers": "1.36M",
+        "note": "Breaking space news and ongoing coverage"
+      },
+      {
+        "handle": "@konstructivizm",
+        "followers": "877K",
+        "note": "Space, astronomy and nature news, images and videos"
+      },
+      {
+        "handle": "@universal_sci",
+        "followers": "930K",
+        "note": "Curated selection of interesting science news"
+      },
+      {
+        "handle": "@earthskyscience",
+        "followers": "763K",
+        "note": "Skywatching, astronomy and Earth updates"
+      },
+      {
+        "handle": "@ExploreAstro",
+        "followers": "141K",
+        "note": "CaltechIPAC account sharing astrophysics with the public"
       }
     ]
   },
@@ -332,6 +457,31 @@
         "handle": "@DalrympleWill",
         "followers": "1.24M",
         "note": "Historian sharing stories and insights about the past"
+      },
+      {
+        "handle": "@AfricanArchives",
+        "followers": "1.11M",
+        "note": "Daily posts on African and Black history"
+      },
+      {
+        "handle": "@internetpreai",
+        "followers": "584K",
+        "note": "Nostalgic posts mixed with interesting history"
+      },
+      {
+        "handle": "@URDailyHistory",
+        "followers": "516K",
+        "note": "Daily posts about what happened on this day in history"
+      },
+      {
+        "handle": "@NatGeoHistory",
+        "followers": "792K",
+        "note": "National Geographic's stories about the past"
+      },
+      {
+        "handle": "@HistoryCalendar",
+        "followers": "81K",
+        "note": "Daily historical trivia, photos and facts"
       }
     ]
   },
@@ -388,6 +538,31 @@
         "handle": "@OpenAI",
         "followers": "5.8M",
         "note": "Major AI product announcements"
+      },
+      {
+        "handle": "@TansuYegen",
+        "followers": "1.72M",
+        "note": "Fascinating stories across AI, robotics, technology, space and science"
+      },
+      {
+        "handle": "@_akhaliq",
+        "followers": "558K",
+        "note": "Curated highlights from AI research papers"
+      },
+      {
+        "handle": "@rohanpaul_ai",
+        "followers": "165K",
+        "note": "Real-time roundup of developments in AI and AGI"
+      },
+      {
+        "handle": "@tom_doerr",
+        "followers": "221K",
+        "note": "Curated GitHub repositories, developer tools and AI agents"
+      },
+      {
+        "handle": "@bindureddy",
+        "followers": "394K",
+        "note": "AI founder and CEO of Abacus.AI sharing industry developments"
       }
     ]
   },
@@ -444,6 +619,31 @@
         "handle": "@Design",
         "followers": "1.33M",
         "note": "The X design team showing interface updates"
+      },
+      {
+        "handle": "@smashingmag",
+        "followers": "809K",
+        "note": "Articles and resources for designers and web developers"
+      },
+      {
+        "handle": "@DesignerDepot",
+        "followers": "550K",
+        "note": "Web design trends and UX from WebdesignerDepot"
+      },
+      {
+        "handle": "@designtaxi",
+        "followers": "389K",
+        "note": "Design, art and technology ideas"
+      },
+      {
+        "handle": "@emilkowalski",
+        "followers": "131K",
+        "note": "Insights on interface design and animation"
+      },
+      {
+        "handle": "@vanschneider",
+        "followers": "124K",
+        "note": "Designer and maker sharing creative work and ideas"
       }
     ]
   },
@@ -500,6 +700,31 @@
         "handle": "@WorldPressPhoto",
         "followers": "307K",
         "note": "Award-winning photojournalism"
+      },
+      {
+        "handle": "@4AAAAart",
+        "followers": "245K",
+        "note": "Architecture, design and aesthetic visuals"
+      },
+      {
+        "handle": "@CultureExploreX",
+        "followers": "260K",
+        "note": "Traditional culture, beauty and heritage"
+      },
+      {
+        "handle": "@_theinspiration",
+        "followers": "101K",
+        "note": "Curated inspiration from advertising, art, design, photography and architecture"
+      },
+      {
+        "handle": "@artnet",
+        "followers": "1.75M",
+        "note": "Art news, artists and the art market"
+      },
+      {
+        "handle": "@Artforum",
+        "followers": "298K",
+        "note": "Contemporary art coverage"
       }
     ]
   },
@@ -556,6 +781,31 @@
         "handle": "@ladbible",
         "followers": "3.53M",
         "note": "Viral videos, news and pop culture"
+      },
+      {
+        "handle": "@todayyearsold",
+        "followers": "1.07M",
+        "note": "Trends, discoveries and little-known facts"
+      },
+      {
+        "handle": "@Mind_Essentials",
+        "followers": "1.37M",
+        "note": "Mix of psychology, AI, tech, robotics and finance"
+      },
+      {
+        "handle": "@creepydotorg",
+        "followers": "1.75M",
+        "note": "Curated creepy and eerie content"
+      },
+      {
+        "handle": "@TodayiLearrned",
+        "followers": "886K",
+        "note": "Shareable facts about science, space, technology and engineering"
+      },
+      {
+        "handle": "@factpostnews",
+        "followers": "235K",
+        "note": "Short posts sharing facts"
       }
     ]
   },
@@ -612,6 +862,31 @@
         "handle": "@overtime",
         "followers": "1.74M",
         "note": "Youth basketball and emerging sports content"
+      },
+      {
+        "handle": "@TheDunkCentral",
+        "followers": "2.26M",
+        "note": "Independent NBA news and highlights account"
+      },
+      {
+        "handle": "@nocontextfooty",
+        "followers": "4.4M",
+        "note": "Funny out-of-context soccer moments"
+      },
+      {
+        "handle": "@TouchlineX",
+        "followers": "1.82M",
+        "note": "Soccer news, clips and commentary"
+      },
+      {
+        "handle": "@statmuse",
+        "followers": "884K",
+        "note": "Sports statistics, scores and records"
+      },
+      {
+        "handle": "@90sfootball",
+        "followers": "894K",
+        "note": "Nostalgic soccer moments from the 1990s"
       }
     ]
   },
@@ -668,6 +943,31 @@
         "handle": "@WSJ",
         "followers": "22.3M",
         "note": "The Wall Street Journal's business and financial reporting"
+      },
+      {
+        "handle": "@WOLF_Financial",
+        "followers": "506K",
+        "note": "Financial content and creators"
+      },
+      {
+        "handle": "@WallStreetMav",
+        "followers": "1.72M",
+        "note": "Finance, economics, news and market memes"
+      },
+      {
+        "handle": "@WallStreetApes",
+        "followers": "1.46M",
+        "note": "Unfiltered breaking news with a strongly opinionated viewpoint"
+      },
+      {
+        "handle": "@burrytracker",
+        "followers": "604K",
+        "note": "Tracks hedge funds and Michael Burry's stock positions"
+      },
+      {
+        "handle": "@WallStreetPeak",
+        "followers": "519K",
+        "note": "Financial markets and business commentary"
       }
     ]
   },
@@ -724,6 +1024,31 @@
         "handle": "@binance",
         "followers": "16M",
         "note": "Exchange announcements and crypto market updates"
+      },
+      {
+        "handle": "@whale_alert",
+        "followers": "2.84M",
+        "note": "Live alerts on large blockchain transactions"
+      },
+      {
+        "handle": "@AltcoinDaily",
+        "followers": "2.59M",
+        "note": "Daily crypto news and commentary"
+      },
+      {
+        "handle": "@BitcoinArchive",
+        "followers": "1.79M",
+        "note": "Bitcoin news, insights and analysis"
+      },
+      {
+        "handle": "@DegenerateNews",
+        "followers": "424K",
+        "note": "Fast, informal crypto news"
+      },
+      {
+        "handle": "@zachxbt",
+        "followers": "1.12M",
+        "note": "Investigations into crypto scams and hacks"
       }
     ]
   },
@@ -780,6 +1105,31 @@
         "handle": "@thedailymemes_",
         "followers": "1.37M",
         "note": "Daily collection of memes"
+      },
+      {
+        "handle": "@hourly_shitpost",
+        "followers": "1.4M",
+        "note": "Curated memes, including follower submissions"
+      },
+      {
+        "handle": "@ShitpostGate",
+        "followers": "1.61M",
+        "note": "Satire and shitposting memes"
+      },
+      {
+        "handle": "@MensHumor",
+        "followers": "2.37M",
+        "note": "Humor aimed at men, including submitted posts"
+      },
+      {
+        "handle": "@NoContextBrits",
+        "followers": "1.8M",
+        "note": "Sarcastic humor about British life"
+      },
+      {
+        "handle": "@FunnyPicsDepot",
+        "followers": "767K",
+        "note": "Curated funny pictures and memes"
       }
     ]
   },
@@ -836,6 +1186,31 @@
         "handle": "@firstwefeast",
         "followers": "329K",
         "note": "Food and pop culture, including the Hot Ones series"
+      },
+      {
+        "handle": "@FoodPleaser",
+        "followers": "1.56M",
+        "note": "Food photos and videos, restaurants and recipes"
+      },
+      {
+        "handle": "@messedupfoods",
+        "followers": "1.16M",
+        "note": "Food-focused creator posts"
+      },
+      {
+        "handle": "@TipOfTheBanana",
+        "followers": "750K",
+        "note": "Deep dives into food manufacturing and consumer food products"
+      },
+      {
+        "handle": "@food_porn",
+        "followers": "206K",
+        "note": "Food discoveries and restaurant reviews"
+      },
+      {
+        "handle": "@FoodPorn",
+        "followers": "130K",
+        "note": "Long-running feed of appetizing food posts"
       }
     ]
   },
@@ -892,6 +1267,31 @@
         "handle": "@Lamborghini",
         "followers": "2.41M",
         "note": "Supercar reveals and visual showcase content"
+      },
+      {
+        "handle": "@MemesOfCars",
+        "followers": "542K",
+        "note": "Car content and automotive memes"
+      },
+      {
+        "handle": "@Teslarati",
+        "followers": "935K",
+        "note": "Tesla, SpaceX and future technology news"
+      },
+      {
+        "handle": "@Jalopnik",
+        "followers": "306K",
+        "note": "Cars and all forms of transportation, with humor"
+      },
+      {
+        "handle": "@Bringatrailer",
+        "followers": "141K",
+        "note": "Classic and collector cars offered at auction"
+      },
+      {
+        "handle": "@carwowuk",
+        "followers": "137K",
+        "note": "Car reviews and drag races"
       }
     ]
   },
@@ -948,6 +1348,31 @@
         "handle": "@Architectolder",
         "followers": "257K",
         "note": "Traditional and classical architecture"
+      },
+      {
+        "handle": "@archi_tradition",
+        "followers": "825K",
+        "note": "Traditional architecture and historic places"
+      },
+      {
+        "handle": "@NewsArch",
+        "followers": "448K",
+        "note": "Architecture projects, competitions and 3D city visuals"
+      },
+      {
+        "handle": "@Interiorarchdes",
+        "followers": "150K",
+        "note": "Interior design and architecture inspiration"
+      },
+      {
+        "handle": "@AppartDesign",
+        "followers": "277K",
+        "note": "Interior and exterior design and decoration"
+      },
+      {
+        "handle": "@myhouseidea",
+        "followers": "205K",
+        "note": "Architecture and interior design ideas for homes"
       }
     ]
   },
@@ -1004,6 +1429,31 @@
         "handle": "@Schwarzenegger",
         "followers": "5.06M",
         "note": "Fitness, discipline and motivational messages"
+      },
+      {
+        "handle": "@itswords_",
+        "followers": "2.08M",
+        "note": "Gentle threads and reminders about life and feelings"
+      },
+      {
+        "handle": "@quotetoponder",
+        "followers": "1.04M",
+        "note": "Reflective thoughts and life lessons"
+      },
+      {
+        "handle": "@Wisdom_HQ",
+        "followers": "997K",
+        "note": "Philosophy mixed with AI, tech and finance"
+      },
+      {
+        "handle": "@TheQuoteBoook_",
+        "followers": "240K",
+        "note": "Inspirational quotes"
+      },
+      {
+        "handle": "@thedankoe",
+        "followers": "1.23M",
+        "note": "Self-improvement, productivity and building an independent career"
       }
     ]
   },
@@ -1060,6 +1510,31 @@
         "handle": "@EW",
         "followers": "6.22M",
         "note": "Entertainment Weekly's coverage of movies, TV and celebrities"
+      },
+      {
+        "handle": "@TheCinesthetic",
+        "followers": "1.66M",
+        "note": "Film and TV news plus daily watchlist recommendations"
+      },
+      {
+        "handle": "@CultureCrave",
+        "followers": "1.13M",
+        "note": "Pop-culture news covering movies, TV and video games"
+      },
+      {
+        "handle": "@TheCineprism",
+        "followers": "189K",
+        "note": "Curated film content and recommendations"
+      },
+      {
+        "handle": "@ATRightMovies",
+        "followers": "936K",
+        "note": "Stories behind Hollywood films and TV shows"
+      },
+      {
+        "handle": "@marvel_updat3s",
+        "followers": "398K",
+        "note": "News and updates on Marvel movies and shows"
       }
     ]
   },
@@ -1116,6 +1591,31 @@
         "handle": "@AppleMusic",
         "followers": "11.7M",
         "note": "New music, playlists and artist features"
+      },
+      {
+        "handle": "@chartdata",
+        "followers": "6.05M",
+        "note": "Real-time music charts, awards and industry news"
+      },
+      {
+        "handle": "@DailyLoud",
+        "followers": "6.85M",
+        "note": "Hip-hop and viral news"
+      },
+      {
+        "handle": "@TheePopCore",
+        "followers": "3.14M",
+        "note": "Pop culture, music, tours and awards"
+      },
+      {
+        "handle": "@ThePopStuff",
+        "followers": "3.05M",
+        "note": "Pop culture and chart updates"
+      },
+      {
+        "handle": "@RapUp",
+        "followers": "361K",
+        "note": "Daily hip-hop and R&B news"
       }
     ]
   },
@@ -1172,6 +1672,31 @@
         "handle": "@GamesRadar",
         "followers": "1.23M",
         "note": "Game news, guides and features"
+      },
+      {
+        "handle": "@HYPEX",
+        "followers": "4.5M",
+        "note": "Fortnite leaks and news, with occasional GTA 6 updates"
+      },
+      {
+        "handle": "@charlieINTEL",
+        "followers": "6.54M",
+        "note": "Gaming news covering Call of Duty, Grand Theft Auto and Xbox"
+      },
+      {
+        "handle": "@Wario64",
+        "followers": "1.69M",
+        "note": "Video game news and deals"
+      },
+      {
+        "handle": "@OfficialPCMR",
+        "followers": "1.12M",
+        "note": "PC gaming news, humor and community posts"
+      },
+      {
+        "handle": "@OoCPokemon",
+        "followers": "1.13M",
+        "note": "Out-of-context Pokémon clips and memes"
       }
     ]
   },
@@ -1228,6 +1753,703 @@
         "handle": "@wwd",
         "followers": "2.87M",
         "note": "Fashion industry news and runway coverage"
+      },
+      {
+        "handle": "@XFashion",
+        "followers": "3.11M",
+        "note": "Fashion and celebrity outfits"
+      },
+      {
+        "handle": "@dieworkwear",
+        "followers": "1.57M",
+        "note": "Menswear writer and editor"
+      },
+      {
+        "handle": "@nicekicks",
+        "followers": "1.72M",
+        "note": "Sneaker releases and culture"
+      },
+      {
+        "handle": "@badestoutfit",
+        "followers": "377K",
+        "note": "Fan account curating celebrity photos"
+      },
+      {
+        "handle": "@SOLELINKS",
+        "followers": "780K",
+        "note": "Sneaker deals, releases and restocks"
+      }
+    ]
+  },
+  {
+    "id": "south-asia-bangladesh-news",
+    "name": "South Asia & Bangladesh news",
+    "accounts": [
+      {
+        "handle": "@ProthomAlo",
+        "followers": "4.55M",
+        "note": "Leading Bangladeshi daily newspaper"
+      },
+      {
+        "handle": "@bbcbangla",
+        "followers": "2.96M",
+        "note": "BBC News in Bengali for Bangladesh and Bengali-speaking audiences"
+      },
+      {
+        "handle": "@somoytv",
+        "followers": "2.48M",
+        "note": "Bangladeshi television news channel"
+      },
+      {
+        "handle": "@DAILYITTEFAQ",
+        "followers": "1.1M",
+        "note": "Bangladeshi Bengali-language daily newspaper"
+      },
+      {
+        "handle": "@banglanews24com",
+        "followers": "905K",
+        "note": "Bangladeshi multimedia news portal"
+      },
+      {
+        "handle": "@DhakaTribune",
+        "followers": "598K",
+        "note": "English-language news from Bangladesh"
+      },
+      {
+        "handle": "@bdnews24com",
+        "followers": "541K",
+        "note": "Major Bangladeshi online news service"
+      },
+      {
+        "handle": "@DailyJugantor",
+        "followers": "537K",
+        "note": "Popular Bangladeshi Bengali-language daily newspaper"
+      },
+      {
+        "handle": "@dawn_com",
+        "followers": "1.38M",
+        "note": "Pakistan's Dawn news service"
+      },
+      {
+        "handle": "@ndtv",
+        "followers": "17.3M",
+        "note": "Indian and international news"
+      }
+    ]
+  },
+  {
+    "id": "cricket",
+    "name": "Cricket",
+    "accounts": [
+      {
+        "handle": "@cricinfo",
+        "followers": "6.98M",
+        "note": "Cricket scores, news and highlights"
+      },
+      {
+        "handle": "@ICC",
+        "followers": "26.1M",
+        "note": "Official updates from international cricket's governing body"
+      },
+      {
+        "handle": "@cricbuzz",
+        "followers": "5.03M",
+        "note": "Live cricket scores and news"
+      },
+      {
+        "handle": "@BCBtigers",
+        "followers": "3.79M",
+        "note": "Official account of Bangladesh Cricket"
+      },
+      {
+        "handle": "@Cricketracker",
+        "followers": "749K",
+        "note": "Cricket news, clips and fan coverage"
+      },
+      {
+        "handle": "@CricCrazyJohns",
+        "followers": "947K",
+        "note": "Cricket fan creator focused on the IPL"
+      },
+      {
+        "handle": "@WisdenCricket",
+        "followers": "259K",
+        "note": "Independent cricket journalism and commentary"
+      },
+      {
+        "handle": "@IPL",
+        "followers": "8.82M",
+        "note": "Official Indian Premier League updates and highlights"
+      },
+      {
+        "handle": "@StarSportsIndia",
+        "followers": "5.95M",
+        "note": "Sports broadcaster known for major cricket coverage"
+      },
+      {
+        "handle": "@SkyCricket",
+        "followers": "993K",
+        "note": "Sky Sports' cricket coverage and highlights"
+      }
+    ]
+  },
+  {
+    "id": "fitness-gym",
+    "name": "Fitness & gym",
+    "accounts": [
+      {
+        "handle": "@Artofphysique_",
+        "followers": "539K",
+        "note": "Exercise and diet tips from a fitness creator"
+      },
+      {
+        "handle": "@BestProFitness",
+        "followers": "385K",
+        "note": "Daily motivation and workout tips"
+      },
+      {
+        "handle": "@FitnessDadx",
+        "followers": "222K",
+        "note": "Clean eating and consistent training"
+      },
+      {
+        "handle": "@Fitnesswork_out",
+        "followers": "253K",
+        "note": "Fitness and workout posts"
+      },
+      {
+        "handle": "@TheJoeySwoll",
+        "followers": "1.77M",
+        "note": "Gym positivity and fitness commentary"
+      },
+      {
+        "handle": "@muscle_fitness",
+        "followers": "1.16M",
+        "note": "Workout plans, training and nutrition advice"
+      },
+      {
+        "handle": "@MensHealthMag",
+        "followers": "4.29M",
+        "note": "Fitness, health and nutrition magazine"
+      },
+      {
+        "handle": "@MensFitnessX",
+        "followers": "1M",
+        "note": "Men's fitness and healthy living"
+      },
+      {
+        "handle": "@CrossFit",
+        "followers": "1.34M",
+        "note": "CrossFit workouts, athletes and competitions"
+      },
+      {
+        "handle": "@runnersworld",
+        "followers": "1.44M",
+        "note": "Running training tips, news and motivation"
+      }
+    ]
+  },
+  {
+    "id": "health-medicine",
+    "name": "Health & medicine",
+    "accounts": [
+      {
+        "handle": "@thehealthb0t",
+        "followers": "814K",
+        "note": "Longevity protocols and health-related posts"
+      },
+      {
+        "handle": "@hubermanlab",
+        "followers": "1.93M",
+        "note": "Science-based insights on the brain, body and health"
+      },
+      {
+        "handle": "@foundmyfitness",
+        "followers": "1.84M",
+        "note": "Nutrition, brain health and aging"
+      },
+      {
+        "handle": "@health_com_",
+        "followers": "3.15M",
+        "note": "Health and longevity magazine"
+      },
+      {
+        "handle": "@HarvardHealth",
+        "followers": "2.37M",
+        "note": "Health information from Harvard Health"
+      },
+      {
+        "handle": "@drsanjaygupta",
+        "followers": "2.21M",
+        "note": "Neurosurgeon and CNN medical correspondent"
+      },
+      {
+        "handle": "@EricTopol",
+        "followers": "838K",
+        "note": "Physician-scientist sharing medical research"
+      },
+      {
+        "handle": "@EverydayHealth",
+        "followers": "572K",
+        "note": "Wellness and everyday health advice"
+      },
+      {
+        "handle": "@MayoClinic",
+        "followers": "1.95M",
+        "note": "Medical and health information from Mayo Clinic"
+      },
+      {
+        "handle": "@WHO",
+        "followers": "12.7M",
+        "note": "Global public health news and guidance"
+      }
+    ]
+  },
+  {
+    "id": "geography-maps",
+    "name": "Geography & maps",
+    "accounts": [
+      {
+        "handle": "@theepicmap",
+        "followers": "1.28M",
+        "note": "Educational world maps"
+      },
+      {
+        "handle": "@TerribleMaps",
+        "followers": "1.79M",
+        "note": "Humorous and deliberately odd maps"
+      },
+      {
+        "handle": "@amazingmap",
+        "followers": "590K",
+        "note": "Curated interesting maps"
+      },
+      {
+        "handle": "@maps_black",
+        "followers": "378K",
+        "note": "Map-focused creator"
+      },
+      {
+        "handle": "@BrilliantMaps",
+        "followers": "221K",
+        "note": "Maps for curious readers about geography and history"
+      },
+      {
+        "handle": "@MapsAfrican",
+        "followers": "124K",
+        "note": "Informative maps of Africa and the world"
+      },
+      {
+        "handle": "@TrueSizeOfMaps",
+        "followers": "95K",
+        "note": "Comparisons showing the true sizes of countries and continents"
+      },
+      {
+        "handle": "@OurWorldInData",
+        "followers": "313K",
+        "note": "Charts and data on global issues"
+      },
+      {
+        "handle": "@VisualCap",
+        "followers": "372K",
+        "note": "Infographics and data visualizations about global trends"
+      },
+      {
+        "handle": "@googleearth",
+        "followers": "1.12M",
+        "note": "Maps, satellite imagery and geospatial discoveries"
+      }
+    ]
+  },
+  {
+    "id": "weather-extreme-nature",
+    "name": "Weather & extreme nature",
+    "accounts": [
+      {
+        "handle": "@accuweather",
+        "followers": "1.53M",
+        "note": "Forecasts and breaking weather stories"
+      },
+      {
+        "handle": "@NewEarthquake",
+        "followers": "916K",
+        "note": "Feed of global earthquakes and notable seismic events"
+      },
+      {
+        "handle": "@volcaholic1",
+        "followers": "209K",
+        "note": "Volcanic eruptions, extreme weather and natural disasters"
+      },
+      {
+        "handle": "@WeatherNation",
+        "followers": "340K",
+        "note": "Weather forecasts and severe-weather coverage"
+      },
+      {
+        "handle": "@NOAA",
+        "followers": "1.37M",
+        "note": "Climate, ocean and weather science"
+      },
+      {
+        "handle": "@NWS",
+        "followers": "3.18M",
+        "note": "Official US weather forecasts and warnings"
+      },
+      {
+        "handle": "@USGS",
+        "followers": "772K",
+        "note": "Earthquakes, volcanoes and earth science"
+      },
+      {
+        "handle": "@metoffice",
+        "followers": "960K",
+        "note": "UK weather forecasts and warnings"
+      },
+      {
+        "handle": "@WMO",
+        "followers": "212K",
+        "note": "Global weather and climate updates"
+      },
+      {
+        "handle": "@EQTW",
+        "followers": "456K",
+        "note": "Independent feed of earthquake and tsunami alerts"
+      }
+    ]
+  },
+  {
+    "id": "military-aviation",
+    "name": "Military & aviation",
+    "accounts": [
+      {
+        "handle": "@flightradar24",
+        "followers": "2.36M",
+        "note": "Real-time flight tracking and aviation stories"
+      },
+      {
+        "handle": "@Osinttechnical",
+        "followers": "1.93M",
+        "note": "Open-source analysis of military and global events"
+      },
+      {
+        "handle": "@Aviation_Intel",
+        "followers": "189K",
+        "note": "Aviation and military reporting"
+      },
+      {
+        "handle": "@TheAviationist",
+        "followers": "108K",
+        "note": "Independent coverage of military aviation"
+      },
+      {
+        "handle": "@JetPhotos",
+        "followers": "248K",
+        "note": "Aircraft photography"
+      },
+      {
+        "handle": "@AviationWeek",
+        "followers": "339K",
+        "note": "Aviation and aerospace industry analysis"
+      },
+      {
+        "handle": "@USNavy",
+        "followers": "1.96M",
+        "note": "Official US Navy updates and footage"
+      },
+      {
+        "handle": "@usairforce",
+        "followers": "1.82M",
+        "note": "Official US Air Force aircraft and updates"
+      },
+      {
+        "handle": "@USArmy",
+        "followers": "2.27M",
+        "note": "Official US Army updates"
+      },
+      {
+        "handle": "@MilitaryTimes",
+        "followers": "310K",
+        "note": "Independent news about the US military"
+      }
+    ]
+  },
+  {
+    "id": "startups-entrepreneurship",
+    "name": "Startups & entrepreneurship",
+    "accounts": [
+      {
+        "handle": "@levelsio",
+        "followers": "1.01M",
+        "note": "Independent founder sharing his online businesses and products"
+      },
+      {
+        "handle": "@gregisenberg",
+        "followers": "818K",
+        "note": "Daily startup ideas"
+      },
+      {
+        "handle": "@ShaanVP",
+        "followers": "483K",
+        "note": "Founder and investor sharing business ideas"
+      },
+      {
+        "handle": "@MorningBrew",
+        "followers": "595K",
+        "note": "Concise business news roundup"
+      },
+      {
+        "handle": "@paulg",
+        "followers": "5.41M",
+        "note": "Startup advice and essays from a Y Combinator co-founder"
+      },
+      {
+        "handle": "@tbpn",
+        "followers": "1.7M",
+        "note": "Daily show covering technology and business"
+      },
+      {
+        "handle": "@PirateWires",
+        "followers": "1.65M",
+        "note": "Technology, politics and culture"
+      },
+      {
+        "handle": "@ycombinator",
+        "followers": "1.68M",
+        "note": "Startup accelerator advice and founder stories"
+      },
+      {
+        "handle": "@Entrepreneur",
+        "followers": "3.46M",
+        "note": "Business ideas and advice for entrepreneurs"
+      },
+      {
+        "handle": "@ProductHunt",
+        "followers": "568K",
+        "note": "Discovery feed for newly launched products"
+      }
+    ]
+  },
+  {
+    "id": "anime-manga",
+    "name": "Anime & manga",
+    "accounts": [
+      {
+        "handle": "@animeupdates",
+        "followers": "2.22M",
+        "note": "Latest anime news and updates"
+      },
+      {
+        "handle": "@AnimexTwts",
+        "followers": "1.62M",
+        "note": "Daily curated anime posts"
+      },
+      {
+        "handle": "@retro_anime",
+        "followers": "1.69M",
+        "note": "Classic anime from earlier eras"
+      },
+      {
+        "handle": "@anime_shots",
+        "followers": "1.42M",
+        "note": "Daily anime content"
+      },
+      {
+        "handle": "@AnimeePost",
+        "followers": "825K",
+        "note": "Daily anime posts and highlights"
+      },
+      {
+        "handle": "@Crunchyroll",
+        "followers": "10.4M",
+        "note": "Anime streaming news, trailers and announcements"
+      },
+      {
+        "handle": "@myanimelist",
+        "followers": "734K",
+        "note": "Anime and manga community and database"
+      },
+      {
+        "handle": "@shonenjump",
+        "followers": "1.09M",
+        "note": "Manga news and series from Shonen Jump"
+      },
+      {
+        "handle": "@VIZMedia",
+        "followers": "1.27M",
+        "note": "Official manga and anime publisher"
+      },
+      {
+        "handle": "@webtoonofficial",
+        "followers": "704K",
+        "note": "Official webcomic news and updates"
+      }
+    ]
+  },
+  {
+    "id": "books-reading",
+    "name": "Books & reading",
+    "accounts": [
+      {
+        "handle": "@bookpoets",
+        "followers": "1.21M",
+        "note": "Curated books, poetry and literary quotes"
+      },
+      {
+        "handle": "@AlexAndBooks_",
+        "followers": "369K",
+        "note": "Book recommendations and reading habits"
+      },
+      {
+        "handle": "@PoemHeaven",
+        "followers": "3.74M",
+        "note": "Daily curated poems, writing and quotes"
+      },
+      {
+        "handle": "@goodreads",
+        "followers": "4.06M",
+        "note": "Book recommendations and reader discussions"
+      },
+      {
+        "handle": "@AmazonKindle",
+        "followers": "458K",
+        "note": "Books and reading on Kindle"
+      },
+      {
+        "handle": "@POETSorg",
+        "followers": "369K",
+        "note": "Daily poems and American poetry"
+      },
+      {
+        "handle": "@nypl",
+        "followers": "2.25M",
+        "note": "New York Public Library reading recommendations and events"
+      },
+      {
+        "handle": "@nybooks",
+        "followers": "2.05M",
+        "note": "Literary essays and reviews"
+      },
+      {
+        "handle": "@britishlibrary",
+        "followers": "1.61M",
+        "note": "Books, manuscripts and literary history"
+      },
+      {
+        "handle": "@AppleBooks",
+        "followers": "603K",
+        "note": "Book recommendations from Apple Books"
+      }
+    ]
+  },
+  {
+    "id": "dogs-pets",
+    "name": "Dogs & pets",
+    "accounts": [
+      {
+        "handle": "@DogsNonstop",
+        "followers": "280K",
+        "note": "Curated dog posts"
+      },
+      {
+        "handle": "@HeckinGoodDogs",
+        "followers": "231K",
+        "note": "Curated cute and funny dogs"
+      },
+      {
+        "handle": "@TweeetsOfDogs",
+        "followers": "157K",
+        "note": "Dog and animal posts"
+      },
+      {
+        "handle": "@dogssaveworld",
+        "followers": "153K",
+        "note": "Cute dog posts"
+      },
+      {
+        "handle": "@twaniimals",
+        "followers": "1.35M",
+        "note": "Daily dog content with Spanish-language posts"
+      },
+      {
+        "handle": "@catsareblessing",
+        "followers": "320K",
+        "note": "Cute cat posts"
+      },
+      {
+        "handle": "@dodo",
+        "followers": "2.56M",
+        "note": "Heartwarming animal stories and videos"
+      },
+      {
+        "handle": "@DogsTrust",
+        "followers": "308K",
+        "note": "UK dog welfare charity"
+      },
+      {
+        "handle": "@ASPCA",
+        "followers": "489K",
+        "note": "Animal rescue and adoption"
+      },
+      {
+        "handle": "@peta",
+        "followers": "1.06M",
+        "note": "Animal rights advocacy"
+      }
+    ]
+  },
+  {
+    "id": "diy-engineering-builds",
+    "name": "DIY, engineering & builds",
+    "accounts": [
+      {
+        "handle": "@engineers_feed",
+        "followers": "3.51M",
+        "note": "Fun, accessible daily posts about engineering"
+      },
+      {
+        "handle": "@IntEngineering",
+        "followers": "322K",
+        "note": "Interesting engineering projects, technology and innovations"
+      },
+      {
+        "handle": "@InterestingSTEM",
+        "followers": "758K",
+        "note": "Educational posts on science, technology, engineering and math"
+      },
+      {
+        "handle": "@PopSci",
+        "followers": "1.59M",
+        "note": "Science, technology and DIY stories"
+      },
+      {
+        "handle": "@PopMech",
+        "followers": "339K",
+        "note": "Technology, science, aerospace, DIY and automotive news"
+      },
+      {
+        "handle": "@hackaday",
+        "followers": "275K",
+        "note": "Hardware hacks, electronics and maker projects"
+      },
+      {
+        "handle": "@instructables",
+        "followers": "135K",
+        "note": "Community-shared DIY projects and tutorials"
+      },
+      {
+        "handle": "@make",
+        "followers": "218K",
+        "note": "DIY projects, tutorials, electronics and crafts"
+      },
+      {
+        "handle": "@arduino",
+        "followers": "499K",
+        "note": "Open-source electronics and hardware projects"
+      },
+      {
+        "handle": "@adafruit",
+        "followers": "246K",
+        "note": "DIY electronics, components and maker projects"
       }
     ]
   }

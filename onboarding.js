@@ -53,7 +53,8 @@
         if (legacy) return SUGGESTIONS[legacy];
         return curated.match([n]).length ? curated.accounts([n]).map(function (a) { return a.handle; }) : [];
       });
-      for (var i = 0; i < 10; i++) {
+      var rounds = groups.reduce(function (m, g) { return Math.max(m, g.length); }, 0);
+      for (var i = 0; i < rounds; i++) {
         groups.forEach(function (g) { if (g[i] && !has(out, g[i])) out.push(g[i]); });
       }
       return out;
