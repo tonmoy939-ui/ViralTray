@@ -1,11 +1,11 @@
 // ViralTray daily content engine: generate-trays
 // Modes:
-//   cron: POST with header x-cron-secret == CRON_SECRET. Generates trays for users whose
+//   cron: POST with header x-cron-secret matching Vault secret 'viraltray_cron_secret' (or CRON_SECRET env, if set). Generates trays for users whose
 //         local time has passed profiles.drop_time and who have no engine tray for their local today.
 //   self: POST with the signed-in user's JWT (Authorization: Bearer <token>) and body {"mode":"self"}.
 //         Generates that user's tray now if there is no engine tray for their local today.
 // Deploy with verify_jwt = false; auth is checked here.
-// Secrets: GEMINI_API_KEY (required), GEMINI_MODEL (optional, default gemini-2.0-flash), CRON_SECRET (required for cron).
+// Secrets: GEMINI_API_KEY (required), GEMINI_MODEL (optional, default gemini-3.5-flash-lite), CRON_SECRET (optional fallback; primary cron secret is in Vault).
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
@@ -151,7 +151,7 @@ Scores are out of 10 (one decimal). Replies are reply angles for typical posts, 
 async function callGemini(prompt: string) {
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) throw new Error("GEMINI_API_KEY is not set");
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.0-flash";
+  const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const res = await fetch(url, {
     method: "POST",
@@ -295,8 +295,18 @@ Deno.serve(async (req) => {
   }
 
   // ---- cron mode ----
-  const secret = Deno.env.get("CRON_SECRET") || "";
-  if (!safeEqual(req.headers.get("x-cron-secret") || "", secret)) return json({ error: "unauthorized" }, 401);
+  const provided = req.headers.get("x-cron-secret") || "";
+  if (!provided) return json({ error: "unauthorized" }, 401);
+  let authorized = safeEqual(provided, Deno.env.get("CRON_SECRET") || "");
+  if (!authorized) {
+    const { data: valid, error: verifyError } = await sb.rpc("verify_viraltray_cron_secret", { candidate: provided });
+    if (verifyError) {
+      console.error("cron secret verification failed:", verifyError.message);
+      return json({ error: "could not verify cron secret" }, 500);
+    }
+    authorized = valid === true;
+  }
+  if (!authorized) return json({ error: "unauthorized" }, 401);
 
   const { data: profiles, error } = await sb.from("profiles").select(PROFILE_COLS).eq("onboarding_completed", true).limit(1000);
   if (error) return json({ error: error.message }, 500);

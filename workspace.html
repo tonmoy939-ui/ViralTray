@@ -2773,6 +2773,15 @@ html[data-theme="light"] .vt-canvas-stage {
 body.vt-has-banner .vt-floating-left,
 body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
 </style>
+<style>
+.vt-day-filter{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.vt-day-filter button,.vt-day-filter input{box-sizing:border-box;height:32px;border-radius:999px;border:1px solid #232326;background:#141416;color:#A1A1AA;font:inherit;font-size:13px;padding:0 12px}
+.vt-day-filter input{min-width:0;max-width:100%;color-scheme:dark;flex:0 1 140px}
+.vt-day-filter button[aria-pressed="true"],.vt-day-filter input.active{background:#F59E0B;border-color:#F59E0B;color:#0A0A0B;font-weight:600}
+.vt-day-filter[hidden]{display:none!important}
+.vt-day-empty{padding:20px 4px;margin:0;color:var(--text-secondary,#A1A1AA);font-size:14px}
+@media(max-width:420px){.vt-day-filter button{padding:0 10px}}
+</style>
 </head>
 <body>
 <div id="vtDemoBanner" role="status" hidden style="position:sticky;top:0;z-index:130;display:flex;justify-content:center;align-items:center;gap:8px;padding:7px 14px;font:500 12.5px/1.4 var(--font-sans);background:var(--accent-soft);color:var(--text);border-bottom:1px solid var(--border);">
@@ -3082,6 +3091,14 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
             <path d="M21 3v6h-6"/>
           </svg>
         </button>
+      </div>
+
+      <!-- Day filter -->
+      <div class="vt-day-filter" id="vtDayFilter" role="group" aria-label="Choose a day">
+        <button type="button" data-day="today" aria-pressed="true">Today</button>
+        <button type="button" data-day="yesterday" aria-pressed="false">Yesterday</button>
+        <button type="button" data-day="all" aria-pressed="false">All</button>
+        <input type="date" id="vtDayDate" aria-label="Choose any date">
       </div>
 
       <!-- Subtle Horizontal Tab Bar -->
@@ -5663,6 +5680,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   function renderDraftsTab() {
     const query = (wsState.draftSearch || "").trim().toLowerCase();
     const filtered = POST_DRAFTS_DATA.filter(item => {
+      if (!matchesDayFilter(item, "post")) return false;
       if (wsState.starredOnly && !wsState.starredIds.includes(item.id)) return false;
       if (query) {
         const activeV = wsState.selectedVariants[item.id] || "V1";
@@ -5852,7 +5870,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
       </div>
 
       <div class="vt-ui-grid">
-        ${UI_SHOWCASES_DATA.map(slot => {
+        ${UI_SHOWCASES_DATA.filter(item => matchesDayFilter(item, "ui")).map(slot => {
           const slideIdx = Math.min(slot.slides.length - 1, Math.max(0, wsState.activeSlides[slot.id] || 0));
           const activeSlide = slot.slides[slideIdx];
           const infoOpen = Boolean(wsState.openInfoIds[slot.id]);
@@ -5968,11 +5986,12 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
      13. TAB 3 RENDERER — REPLY TARGETS (6 CARDS WITH RADAR BADGE & PROGRESS)
      ------------------------------------------------------------------------ */
   function renderRepliesTab() {
-    const completedCount = wsState.completedReplies.length;
-    const totalCount = REPLY_TARGETS_DATA.length;
+    const dayReplies = REPLY_TARGETS_DATA.filter(item => matchesDayFilter(item, "reply"));
+    const completedCount = dayReplies.filter(item => wsState.completedReplies.includes(item.id)).length;
+    const totalCount = dayReplies.length;
     const radarSet = new Set((profile.creators || []).map(h => h.toLowerCase()));
 
-    const visibleTargets = REPLY_TARGETS_DATA.filter(item => {
+    const visibleTargets = dayReplies.filter(item => {
       if (wsState.replyPendingOnly && wsState.completedReplies.includes(item.id)) return false;
       return true;
     });
@@ -6784,7 +6803,89 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   /* ------------------------------------------------------------------------
      16. MASTER RENDER ENTRYPOINT & CLOUD SYNC (PROFILES + PER-PROFILE DRAFTS)
      ------------------------------------------------------------------------ */
+  /* Day filter: view-only; never changes stored drafts or sync. */
+  const DAY_FILTER_KEY = "viraltray-day-filter";
+  let dayFilterTz = "";
+  const draftDays = { post: new Map(), ui: new Map(), reply: new Map() };
+  let dayFilterChoice = (() => {
+    try {
+      const v = localStorage.getItem(DAY_FILTER_KEY) || "today";
+      return (["today", "yesterday", "all"].includes(v) || /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : "today";
+    } catch (e) { return "today"; }
+  })();
+
+  function filterToday() {
+    const tz = dayFilterTz || BROWSER_TIMEZONE || "Asia/Dhaka";
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+      const get = t => parts.find(p => p.type === t).value;
+      return get("year") + "-" + get("month") + "-" + get("day");
+    } catch (e) {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+  }
+  function selectedFilterDate() {
+    if (dayFilterChoice === "all") return null;
+    const today = filterToday();
+    if (dayFilterChoice === "today") return today;
+    if (dayFilterChoice === "yesterday") {
+      const d = new Date(today + "T12:00:00Z");
+      d.setUTCDate(d.getUTCDate() - 1);
+      return d.toISOString().slice(0, 10);
+    }
+    return dayFilterChoice;
+  }
+  function matchesDayFilter(item, kind) {
+    const day = selectedFilterDate();
+    if (!day) return true;
+    const map = draftDays[kind];
+    if (map.has(item.id)) return map.get(item.id) === day;
+    // Demo / signed-out starter content has no database date.
+    return !cloudUser && day === filterToday();
+  }
+  function resetDayFilterData() {
+    Object.values(draftDays).forEach(m => m.clear());
+  }
+  function renderDayFilter() {
+    const bar = document.getElementById("vtDayFilter");
+    if (!bar) return null;
+    bar.hidden = wsState.activeTab === "canvas";
+    const custom = !["today", "yesterday", "all"].includes(dayFilterChoice);
+    bar.querySelectorAll("[data-day]").forEach(b => b.setAttribute("aria-pressed", String(b.getAttribute("data-day") === dayFilterChoice)));
+    const input = document.getElementById("vtDayDate");
+    input.value = custom ? dayFilterChoice : "";
+    input.classList.toggle("active", custom);
+
+    const posts = POST_DRAFTS_DATA.filter(i => matchesDayFilter(i, "post"));
+    const uis = UI_SHOWCASES_DATA.filter(i => matchesDayFilter(i, "ui"));
+    const replies = REPLY_TARGETS_DATA.filter(i => matchesDayFilter(i, "reply"));
+    [["tab-btn-drafts", posts], ["tab-btn-showcases", uis], ["tab-btn-replies", replies]].forEach(([id, list]) => {
+      const pill = document.querySelector("#" + id + " .vt-tab-pill-num");
+      if (pill) pill.textContent = String(list.length);
+    });
+    if (wsState.activeTab === "canvas") return null;
+    const current = wsState.activeTab === "showcases" ? uis : wsState.activeTab === "replies" ? replies : posts;
+    if (current.length) return null;
+    if (dayFilterChoice === "today") return "Your next tray is being packed. It drops at " + ((profile && profile.dropTime) || "06:00") + ".";
+    return "No drafts in this tab for the selected day.";
+  }
+  function setDayFilter(v) {
+    dayFilterChoice = v;
+    try { localStorage.setItem(DAY_FILTER_KEY, v); } catch (e) {}
+    renderWorkspace();
+  }
+
   function renderWorkspace() {
+    const empty = renderDayFilter();
+    if (empty) {
+      const p = document.createElement("p");
+      p.className = "vt-day-empty";
+      p.setAttribute("role", "status");
+      p.textContent = empty;
+      workspacePanel.replaceChildren(p);
+      return;
+    }
     if (wsState.activeTab === "showcases") {
       renderShowcasesTab();
     } else if (wsState.activeTab === "replies") {
@@ -6797,6 +6898,18 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   }
 
   let cloudUser = null;
+
+  (function bindDayFilter() {
+    const bar = document.getElementById("vtDayFilter");
+    if (!bar) return;
+    bar.addEventListener("click", e => {
+      const b = e.target.closest("[data-day]");
+      if (b) setDayFilter(b.getAttribute("data-day"));
+    });
+    document.getElementById("vtDayDate").addEventListener("change", e => {
+      setDayFilter(e.target.value.length === 10 ? e.target.value : "today");
+    });
+  })();
   const draftRowIds = {};
   const VT = window.ViralTrayDB || null;
   const sb = VT && VT.client ? VT.client : null;
@@ -6808,6 +6921,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
 
   function resetLocalDataTemplates() {
     Object.keys(draftRowIds).forEach(k => delete draftRowIds[k]);
+    resetDayFilterData();
     POST_DRAFTS_DATA.splice(0, POST_DRAFTS_DATA.length, ...cloneData(BASE_POST_DRAFTS));
     UI_SHOWCASES_DATA.splice(0, UI_SHOWCASES_DATA.length, ...cloneData(BASE_UI_SHOWCASES).map(hydrateStarterSlideFns));
     REPLY_TARGETS_DATA.splice(0, REPLY_TARGETS_DATA.length, ...cloneData(BASE_REPLY_TARGETS));
@@ -6890,6 +7004,8 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
         ["V1", "V2", "V3", "V4"].forEach(v => { delete wsState.editedDrafts[lid + ":" + v]; });
       }
       draftRowIds[lid] = r.id;
+      const dayKind = r.tab === "post_drafts" ? "post" : r.tab === "ui_ideas" ? "ui" : r.tab === "reply_drafts" ? "reply" : null;
+      if (dayKind && meta.item) draftDays[dayKind].set(meta.item.id, String(r.day_date || "").slice(0, 10));
       if (r.tab === "post_drafts" && meta.item) {
         posts.push({ order: meta.order !== undefined ? meta.order : idx, item: meta.item });
         if (r.starred) starred.push(lid);
@@ -7052,6 +7168,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     };
 
     profile.rawPlan = row.plan || (prevLocal && prevLocal.plan) || "";
+    dayFilterTz = row.timezone || BROWSER_TIMEZONE;
     profile.dropTime = isValidHHMM(row.drop_time) ? row.drop_time : "06:00";
     profile.timezone = row.timezone || BROWSER_TIMEZONE;
 

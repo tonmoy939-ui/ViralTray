@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing — ViralTray</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F59E0B'/%3E%3Crect x='5.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='5.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='5.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1' fill='%2309090B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#0A0A0B;color:#F4F4F5;font-family:"Inter",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+a{color:#F59E0B;text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid #F59E0B;outline-offset:2px}
+.vt-topbar{height:64px;padding:0 20px;display:flex;align-items:center;border-bottom:1px solid #232326}
+.vt-logo{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:#F4F4F5}
+.vt-logo:hover{text-decoration:none}
+.vt-logo-mark{width:24px;height:24px;border-radius:6px;background:#F59E0B;color:#09090B;display:inline-flex;align-items:center;justify-content:center}
+.vt-content{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+h1{margin:0;font-size:32px;font-weight:700;line-height:1.2;letter-spacing:-.02em}
+.vt-updated{margin:8px 0 0;font-size:14px;color:#A1A1AA}
+h2{margin:32px 0 8px;font-size:20px;font-weight:600;line-height:1.3}
+p{margin:0 0 12px;color:#A1A1AA}
+ul{margin:0 0 12px;padding-left:22px;color:#A1A1AA}
+li{margin:0 0 8px}
+li:last-child{margin-bottom:0}
+.vt-footer{border-top:1px solid #232326;padding:28px 20px 40px;text-align:center;font-size:13px;color:#A1A1AA}
+.vt-footer a{color:#A1A1AA}
+.vt-footer a:hover{color:#F4F4F5}
+</style>
+<style>.vt-pricing-main{max-width:880px}
+.zg-pricing-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.zg-price-card{min-width:0;background:#111114;border:1px solid #27272A;border-radius:16px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.zg-price-card.early-bird{border:1.5px solid #F59E0B}
+.zg-price-top{margin-bottom:14px}
+.zg-badge-early,.zg-badge-standard{display:inline-block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:600;line-height:1.2;padding:4px 10px;border-radius:999px}
+.zg-badge-early{color:#09090B;background:#F59E0B}
+.zg-badge-standard{color:#A1A1AA;background:#18181B;border:1px solid #27272A}
+.zg-price-name{margin:0;font-size:20px;font-weight:600}
+.zg-price-amount{margin-top:12px;font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.zg-price-period{font-size:16px;font-weight:500;letter-spacing:0;color:#A1A1AA}
+ul.zg-price-bullets{list-style:none;margin:20px 0 0;padding:20px 0 0;border-top:1px solid #27272A;display:flex;flex-direction:column;gap:12px}
+.zg-price-bullets li{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:14px;line-height:1.5;color:#A1A1AA}
+.zg-icon-check{color:#F59E0B}
+a.zg-price-btn{display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;font-weight:600;background:#18181B;border:1px solid #27272A;color:#FAFAFA}
+a.zg-price-btn.early-bird{background:#F59E0B;border-color:#F59E0B;color:#09090B}
+a.zg-price-btn:hover{text-decoration:none;filter:brightness(1.08)}
+.vt-pricing-note{margin:20px 0 0;text-align:center;font-size:14px}
+@media(min-width:768px){.zg-pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.zg-price-card{padding:28px}}</style>
+</head>
+<body>
+  <header class="vt-topbar">
+    <a href="index.html" class="vt-logo" aria-label="ViralTray Home">
+      <span class="vt-logo-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2"/>
+          <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2"/>
+          <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2"/>
+          <rect x="9" y="9" width="5.5" height="5.5" rx="1.2"/>
+        </svg>
+      </span>
+      <span>ViralTray</span>
+    </a>
+  </header>
+  <main class="vt-content vt-pricing-main"><h1 style="text-align:center">Pricing</h1><p style="text-align:center;margin:12px 0 32px">A fresh tray of content drafts every morning. Start with a 3-day free trial.</p><div class="zg-pricing-grid vt-pricing">
+          <article class="zg-price-card early-bird">
+            <div>
+              <div class="zg-price-top"><span class="zg-badge-early">EARLY BIRD</span></div>
+              <h3 class="zg-price-name">Early Bird</h3>
+              <div class="zg-price-amount">$5<span class="zg-price-period">/mo</span></div>
+              <ul class="zg-price-bullets"><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>1 profile</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Daily tray: 10 posts + 10 UI ideas + 15 reply angles</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Price locked forever</span></li></ul>
+            </div>
+            <a href="index.html#waitlist" class="zg-price-btn early-bird" data-pricing-waitlist>Join the waitlist</a>
+          </article>
+          <article class="zg-price-card">
+            <div>
+              <div class="zg-price-top"><span class="zg-badge-standard">CREATOR PRO</span></div>
+              <h3 class="zg-price-name">Creator Pro</h3>
+              <div class="zg-price-amount">$10<span class="zg-price-period">/mo</span></div>
+              <ul class="zg-price-bullets"><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Up to 3 profiles</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Everything in Early Bird</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Priority support</span></li></ul>
+            </div>
+            <a href="index.html#waitlist" class="zg-price-btn standard" data-pricing-waitlist>Join the waitlist</a>
+          </article>
+        </div>
+        <p class="vt-pricing-note">Payments open at launch.</p><p style="text-align:center;margin-top:8px;font-size:14px">Cancel anytime. 7-day money-back on your first payment. <a href="refund-policy.html">Read the Refund Policy</a>.</p></main>
+  <footer class="vt-footer">© 2026 ViralTray · <a href="pricing.html">Pricing</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund-policy.html">Refunds</a> · <a href="contact.html">Contact</a></footer>
+</body>
+</html>
