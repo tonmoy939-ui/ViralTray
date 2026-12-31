@@ -680,6 +680,18 @@ window.ViralTrayTranslations = {
   "t_c0ae8f6ea8": "Saved"
  },
  "bn": {
+  "Drafting your next post from 3 trending topics…": "৩টি ট্রেন্ডিং বিষয় থেকে আপনার পরবর্তী পোস্টের খসড়া তৈরি হচ্ছে…",
+  "Finding your next UI idea from 3 design trends…": "৩টি ডিজাইন ট্রেন্ড থেকে আপনার পরবর্তী UI আইডিয়া খোঁজা হচ্ছে…",
+  "Picking fresh inspiration from 3 trending creators…": "৩ জন ট্রেন্ডিং ক্রিয়েটরের কাছ থেকে নতুন অনুপ্রেরণা বেছে নেওয়া হচ্ছে…",
+  "AI agents": "এআই এজেন্ট",
+  "Build in public": "সবার সামনে তৈরি করা",
+  "UI trends": "UI ট্রেন্ড",
+  "Dashboards": "ড্যাশবোর্ড",
+  "Mobile apps": "মোবাইল অ্যাপ",
+  "Micro-interactions": "মাইক্রো-ইন্টারঅ্যাকশন",
+  "Glassmorphism": "গ্লাসমরফিজম",
+  "Bento grids": "বেন্টো গ্রিড",
+  "Motion": "মোশন",
   "t_869f5d5c83": "ViralTray — প্রতিদিন সকালে পান পোস্ট করার জন্য তৈরি ড্রাফট।",
   "t_fc338f87a0": "ফিচার",
   "t_4ca0a75c2b": "ওয়ার্কস্পেস",

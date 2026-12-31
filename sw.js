@@ -1,6 +1,6 @@
 /* ViralTray service worker — static shell only */
 var CACHE_PREFIX = "viraltray-shell-";
-var CACHE = CACHE_PREFIX + "2026-12-31-niches-v7";
+var CACHE = CACHE_PREFIX + "2026-12-31-preview-ai-bar-v8";
 var SCOPE = new URL(self.registration.scope);
 var ASSETS = [
   "auth-gate.js",

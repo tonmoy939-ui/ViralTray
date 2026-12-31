@@ -1646,6 +1646,39 @@ html[data-theme="light"] #showcase{--sc-sk-base:#ECECEE;--sc-sk-shine:#F7F1E8}
   #showcase .sc-va-body{padding:14px}
 }
 
+
+/* Homepage preview: AI writing bar */
+#workspace #showcase .sc-ai-bar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;min-width:0;box-sizing:border-box;padding:15px;border:1px solid var(--border,#27272A);border-radius:15px;background:var(--surface,#111114);color:var(--text,#FAFAFA);--ai-accent:#F59E0B;--ai-chip-bg:#27272A;--ai-chip-text:#D4D4D8;--ai-track:#3F3F46}
+html[data-theme="light"] #workspace #showcase .sc-ai-bar{background:var(--surface,#FFFFFF);color:var(--text,#09090B);border-color:var(--border,#E4E4E7);--ai-accent:#D97706;--ai-chip-bg:#F4F4F5;--ai-chip-text:#3F3F46;--ai-track:#E4E4E7}
+#workspace #showcase .sc-ai-label{display:flex;align-items:flex-start;gap:10px;min-width:0;font-size:13.5px;line-height:1.5}
+#workspace #showcase .sc-ai-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:20px;color:var(--ai-accent)}
+#workspace #showcase .sc-ai-icon svg{width:18px;height:18px;display:block}
+#workspace #showcase .sc-ai-text{min-width:0;overflow-wrap:anywhere}
+#workspace #showcase .sc-ai-cursor{display:inline-block;width:1.5px;height:1em;margin-left:2px;vertical-align:-2px;background:currentColor;animation:sc-ai-blink 1s steps(1,end) infinite}
+#workspace #showcase .sc-ai-meta{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-left:auto;min-width:0}
+#workspace #showcase .sc-ai-chips{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+#workspace #showcase .sc-ai-chip{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:var(--ai-chip-bg);color:var(--ai-chip-text);font-size:11.5px;font-weight:500;line-height:1.4;max-width:100%;box-sizing:border-box}
+#workspace #showcase .sc-ai-progress{display:block;flex:none;width:64px;height:5px;border-radius:999px;background:var(--ai-track);overflow:hidden}
+#workspace #showcase .sc-ai-progress>span{display:block;width:100%;height:100%;border-radius:inherit;background:var(--ai-accent);transform-origin:left center;animation:sc-ai-fill 4s ease-in-out infinite}
+@keyframes sc-ai-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes sc-ai-fill{0%{transform:scaleX(.08)}85%,100%{transform:scaleX(1)}}
+@media(min-width:1181px){
+ #workspace #showcase .sc-ai-bar{flex-wrap:nowrap;gap:12px}
+ #workspace #showcase .sc-ai-label{font-size:13px;gap:8px}
+ #workspace #showcase .sc-ai-meta{flex-wrap:nowrap;gap:8px}
+ #workspace #showcase .sc-ai-chips{flex-wrap:nowrap;gap:5px}
+ #workspace #showcase .sc-ai-chip{white-space:nowrap;padding:4px 8px}
+ #workspace #showcase .sc-ai-progress{width:56px}
+}
+@media(max-width:600px){
+ #workspace #showcase .sc-ai-bar{flex-direction:column;align-items:stretch;gap:10px;padding:15px}
+ #workspace #showcase .sc-ai-meta{width:100%;margin-left:0;justify-content:space-between;gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ #workspace #showcase .sc-ai-cursor{animation:none;opacity:1}
+ #workspace #showcase .sc-ai-progress>span{animation:none;transform:scaleX(.5)}
+}
+
 /* Homepage product showcase */
 #showcase{--sc-green:#4ADE80;--sc-green-bg:rgba(34,197,94,.12);--sc-green-border:rgba(74,222,128,.25);--sc-why-bg:rgba(245,158,11,.12);--sc-why-border:rgba(245,158,11,.28);--sc-why-text:#FDE68A;overflow:hidden;text-align:left}
 html[data-theme="light"] #showcase{--sc-green:#166534;--sc-green-bg:#DCFCE7;--sc-green-border:#BBF7D0;--sc-why-bg:#FFF4DC;--sc-why-border:#FDE2AD;--sc-why-text:#78350F}
@@ -1895,7 +1928,7 @@ html[data-theme="light"] #showcase{--sc-green:#166534;--sc-green-bg:#DCFCE7;--sc
               <div class="sc-progress" aria-hidden="true"><span id="showcaseProgress"></span></div>
 
               <div class="sc-panels">
-                <!-- Tab 1: Post Drafts (2 real cards + 2 skeletons) -->
+                <!-- Tab 1: Post Drafts (2 real cards + AI writing bar) -->
                 <div class="sc-panel" id="preview-drafts" role="tabpanel" aria-labelledby="tab-drafts">
                   <article class="sc-card">
                     <div class="sc-card-top">
@@ -1939,23 +1972,19 @@ Change my mind.</p>
                     </div>
                   </article>
                   
-                <div class="sc-skeletons" aria-hidden="true" inert>
-                  <div class="sc-skeleton" aria-hidden="true" inert>
-                    <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
-                    <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
-                    <span class="sc-sk-bar sc-sk-why"></span>
-                    <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+                <div class="sc-ai-bar">
+                  <div class="sc-ai-label">
+                    <span class="sc-ai-icon" data-hi="sparkle" data-hi-size="18" aria-hidden="true"></span>
+                    <span class="sc-ai-text"><span>Drafting your next post from 3 trending topics…</span><span class="sc-ai-cursor" aria-hidden="true" data-i18n-skip></span></span>
                   </div>
-                  <div class="sc-skeleton" aria-hidden="true" inert>
-                    <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
-                    <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
-                    <span class="sc-sk-bar sc-sk-why"></span>
-                    <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+                  <div class="sc-ai-meta">
+                    <div class="sc-ai-chips"><span class="sc-ai-chip">AI agents</span><span class="sc-ai-chip">Build in public</span><span class="sc-ai-chip">UI trends</span></div>
+                    <span class="sc-ai-progress" aria-hidden="true"><span></span></span>
                   </div>
                 </div>
                 </div>
 
-                <!-- Tab 2: UI Board (2 real cards + 2 skeletons) -->
+                <!-- Tab 2: UI Board (2 real cards + AI writing bar) -->
                 <div class="sc-panel" id="preview-uiboard" role="tabpanel" aria-labelledby="tab-uiboard" hidden>
                   <article class="sc-card">
                     <div class="sc-card-top">
@@ -1995,23 +2024,19 @@ Filter by day or category directly inside Canvas.</p>
                     </div>
                   </article>
                   
-                <div class="sc-skeletons" aria-hidden="true" inert>
-                  <div class="sc-skeleton" aria-hidden="true" inert>
-                    <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
-                    <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
-                    <span class="sc-sk-bar sc-sk-why"></span>
-                    <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+                <div class="sc-ai-bar">
+                  <div class="sc-ai-label">
+                    <span class="sc-ai-icon" data-hi="sparkle" data-hi-size="18" aria-hidden="true"></span>
+                    <span class="sc-ai-text"><span>Finding your next UI idea from 3 design trends…</span><span class="sc-ai-cursor" aria-hidden="true" data-i18n-skip></span></span>
                   </div>
-                  <div class="sc-skeleton" aria-hidden="true" inert>
-                    <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
-                    <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
-                    <span class="sc-sk-bar sc-sk-why"></span>
-                    <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+                  <div class="sc-ai-meta">
+                    <div class="sc-ai-chips"><span class="sc-ai-chip">Dashboards</span><span class="sc-ai-chip">Mobile apps</span><span class="sc-ai-chip">Micro-interactions</span></div>
+                    <span class="sc-ai-progress" aria-hidden="true"><span></span></span>
                   </div>
                 </div>
                 </div>
 
-                <!-- Tab 3: Inspirations (2 real cards + 2 skeletons) -->
+                <!-- Tab 3: Inspirations (2 real cards + AI writing bar) -->
                 <div class="sc-panel" id="preview-inspirations" role="tabpanel" aria-labelledby="tab-inspirations" hidden>
                   <article class="sc-card">
                     <div class="sc-card-top">
@@ -2052,18 +2077,14 @@ It's intentional.</p>
                     </div>
                   </article>
                   
-                <div class="sc-skeletons" aria-hidden="true" inert>
-                  <div class="sc-skeleton" aria-hidden="true" inert>
-                    <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
-                    <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
-                    <span class="sc-sk-bar sc-sk-why"></span>
-                    <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+                <div class="sc-ai-bar">
+                  <div class="sc-ai-label">
+                    <span class="sc-ai-icon" data-hi="sparkle" data-hi-size="18" aria-hidden="true"></span>
+                    <span class="sc-ai-text"><span>Picking fresh inspiration from 3 trending creators…</span><span class="sc-ai-cursor" aria-hidden="true" data-i18n-skip></span></span>
                   </div>
-                  <div class="sc-skeleton" aria-hidden="true" inert>
-                    <div class="sc-sk-top"><span class="sc-sk-bar sc-sk-chip"></span><span class="sc-sk-bar sc-sk-pill"></span></div>
-                    <div class="sc-sk-lines"><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span><span class="sc-sk-bar sc-sk-line"></span></div>
-                    <span class="sc-sk-bar sc-sk-why"></span>
-                    <div class="sc-sk-actions"><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span><span class="sc-sk-bar sc-sk-button"></span></div>
+                  <div class="sc-ai-meta">
+                    <div class="sc-ai-chips"><span class="sc-ai-chip">Glassmorphism</span><span class="sc-ai-chip">Bento grids</span><span class="sc-ai-chip">Motion</span></div>
+                    <span class="sc-ai-progress" aria-hidden="true"><span></span></span>
                   </div>
                 </div>
                 </div>
