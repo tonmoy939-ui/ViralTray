@@ -7158,6 +7158,23 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     window.addEventListener("resize", syncH);
   }
 
+  async function requestTrayIfMissingToday() {
+    try {
+      if (!cloudUser || !sb) return;
+      const tz = (profile && profile.timezone) || Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka";
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      const { count, error } = await sb.from("drafts").select("id", { count: "exact", head: true }).eq("user_id", cloudUser.id).eq("day_date", today);
+      if (error || count) return;
+      const session = await VT.getSession();
+      if (!session || !session.access_token) return;
+      await fetch("https://pxgnntwyxljkbicybdhc.supabase.co/functions/v1/generate-trays", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token, apikey: "sb_publishable_dWaU6C1gD-WtFnkro71OSA_K64uIFZz" },
+        body: JSON.stringify({ mode: "self" })
+      });
+    } catch (e) {}
+  }
+
   async function bootWorkspace() {
     const params = new URLSearchParams(window.location.search);
     const isDemo = params.get("demo") === "1" || localStorage.getItem("viraltray-demo-mode") === "1";
@@ -7198,6 +7215,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
         }
 
         hydrateProfileUI();
+        await requestTrayIfMissingToday();
         await loadCloudDrafts(activeProfileId);
         renderWorkspace();
         return;

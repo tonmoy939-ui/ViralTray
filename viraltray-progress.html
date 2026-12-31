@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script src="auth-gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViralTray · Build progress</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#0A0A0B;color:#F4F4F5;font-family:"Inter",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.5}
+body{overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #F59E0B;outline-offset:2px}
+.page{max-width:720px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600}
+.logo{width:20px;height:20px;border-radius:6px;background:#F59E0B}
+h1{margin:8px 0 0;font-size:26px;font-weight:700}
+.muted{color:#A1A1AA}
+.small{font-size:13px}
+.card{background:#141416;border:1px solid #232326;border-radius:14px;padding:16px}
+.pct{font-size:44px;font-weight:800;color:#F59E0B;line-height:1}
+.bar{height:10px;border-radius:999px;background:#232326;overflow:hidden;margin:12px 0 8px}
+.bar>i{display:block;height:100%;width:0;background:#F59E0B;transition:width 300ms}
+.next{border:1px solid #F59E0B;background:#1A1408}
+.next h2{margin:0 0 8px;font-size:13px;color:#F59E0B;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.next .title{font-size:17px;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto}
+.chip{height:32px;padding:0 14px;border-radius:999px;border:1px solid #232326;background:#141416;color:#A1A1AA;white-space:nowrap}
+.chip.on{background:#F59E0B;border-color:#F59E0B;color:#0A0A0B;font-weight:600}
+.phase{background:#141416;border:1px solid #232326;border-radius:14px;overflow:hidden}
+.phase-h{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;background:none;border:0;text-align:left}
+.phase-h .name{font-size:16px;font-weight:600}
+.chev{transition:transform 200ms;color:#A1A1AA}
+.phase.open .chev{transform:rotate(180deg)}
+.phase-b{padding:0 8px 12px}
+.row{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 8px;border-radius:10px}
+.row:hover{background:#1a1a1d}
+.check{width:22px;height:22px;border-radius:6px;border:2px solid #3F3F46;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+.row[aria-checked="true"] .check{background:#22C55E;border-color:#22C55E}
+.title{flex:1;min-width:0}
+.row[aria-checked="true"] .title{color:#A1A1AA;text-decoration:line-through}
+.pill{font-size:11px;font-weight:600;text-transform:uppercase;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.iconbtn{background:none;border:0;padding:4px;position:relative;color:#A1A1AA}
+.iconbtn .dot{position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:#F59E0B}
+.note{margin:0 8px 8px 40px;width:calc(100% - 48px);min-height:70px;background:#0A0A0B;border:1px solid #232326;border-radius:10px;padding:8px 10px;resize:vertical}
+.add{margin:8px;display:flex;flex-wrap:wrap;gap:8px}
+.add input,.add select{height:40px;border-radius:10px;border:1px solid #232326;background:#0A0A0B;padding:0 10px}
+.add input{flex:1 1 160px;min-width:0}
+.add .go{height:40px;padding:0 14px;border:0;border-radius:10px;background:#F59E0B;color:#0A0A0B;font-weight:600}
+.footer{display:flex;flex-wrap:wrap;gap:8px}
+.footer button{height:40px;padding:0 14px;border-radius:10px;border:1px solid #232326;background:#141416}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#F4F4F5;color:#0A0A0B;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.del{background:none;border:0;color:#A1A1AA;font-size:18px;padding:0 4px}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand"><span class="logo" aria-hidden="true"></span>ViralTray</div>
+    <h1>Build progress</h1>
+    <div class="muted small" id="updated">Last updated: —</div>
+  </header>
+  <section class="card">
+    <div><span class="pct" id="pct">0%</span> <span class="muted">complete</span></div>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <div class="muted small" id="counts"></div>
+  </section>
+  <section class="card next" id="next"></section>
+  <div class="chips" id="chips" role="tablist"></div>
+  <div id="phases"></div>
+  <div class="footer">
+    <button type="button" id="exportBtn">Export JSON</button>
+    <button type="button" id="importBtn">Import JSON</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <button type="button" id="resetBtn">Reset</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status">Saved</div>
+<script>
+(function () {
+  var KEY = "viraltray_progress_v1";
+  var WEIGHT = { critical: 5, high: 3, medium: 2, low: 1 };
+  var RANK = { critical: 0, high: 1, medium: 2, low: 3 };
+  var COLORS = { critical: "#EF4444", high: "#F59E0B", medium: "#3B82F6", low: "#71717A" };
+  var PHASES = ["1. Foundation", "2. App", "3. Data & Login", "4. Up next", "5. Launch"];
+  var DEFAULTS = [
+    ["f1","1. Foundation","Name + pricing decided","high",true,""],
+    ["f2","1. Foundation","GitHub repo + Pages live","high",true,""],
+    ["f3","1. Foundation","Preview password gate","medium",true,""],
+    ["f4","1. Foundation","Landing page + waitlist","high",true,""],
+    ["f5","1. Foundation","Supabase tables + security (RLS)","critical",true,""],
+    ["a1","2. App","Workspace tabs synced to Supabase","critical",true,""],
+    ["a2","2. App","UI tab rendering fix","medium",true,""],
+    ["a3","2. App","Login wizard one step per screen","high",true,""],
+    ["a4","2. App","Favourite creators + building screen","medium",true,""],
+    ["a5","2. App","Samsung blank-screen fix","high",true,""],
+    ["a6","2. App","\"First tray is ready\" screen","low",true,""],
+    ["a7","2. App","Drop time setting","medium",true,""],
+    ["a8","2. App","Multiple profiles for Creator Pro","medium",true,""],
+    ["a9","2. App","Drafts sync fix","high",true,""],
+    ["a10","2. App","Canvas page","medium",true,""],
+    ["d1","3. Data & Login","Imported 140 old drafts + 70 canvas items","medium",true,""],
+    ["d2","3. Data & Login","Google login","high",true,""],
+    ["d3","3. Data & Login","X login","high",true,""],
+    ["d4","3. Data & Login","Backup ZIP + progress + domain guide","medium",true,""],
+    ["u0","4. Up next","Remove password screen","high",false,""],
+    ["u1","4. Up next","Terms + Privacy pages","high",false,"Required for Google and X login."],
+    ["u2","4. Up next","Update Terms/Privacy links in X app","medium",false,""],
+    ["u9","4. Up next","Free trial + confirm email + admin dashboard","high",false,""],
+    ["u3","4. Up next","Daily Content Engine (Edge Function + cron + AI key)","critical",false,"This is the product, fresh trays every morning"],
+    ["u4","4. Up next","Test engine on own account 3 days","critical",false,""],
+    ["u5","4. Up next","Fix zoomed ready screen on Android","low",false,""],
+    ["u6","4. Up next","Pricing page","high",false,""],
+    ["u7","4. Up next","Payments (Lemon Squeezy or Paddle) + webhook sets plan","critical",false,"No payments = no revenue"],
+    ["l1","5. Launch","Buy domain + DNS + Pages custom domain","medium",false,""],
+    ["l2","5. Launch","Update Supabase/Google/X URLs to domain","high",false,""],
+    ["l3","5. Launch","Confirm email ON","high",false,""],
+    ["l5","5. Launch","Launch post on @zimgrids","high",false,""],
+    ["l6","5. Launch","Yearly plans","low",false,""]
+  ];
+  var PROGRESS = {};
+  var state = { checked: {}, notes: {}, custom: [], updatedAt: null };
+  var filter = "all";
+  var open = {};
+  PHASES.forEach(function (p) { open[p] = true; });
+  var noteOpen = {};
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (saved && typeof saved === "object") {
+        state.checked = saved.checked || {};
+        state.notes = saved.notes || {};
+        state.custom = Array.isArray(saved.custom) ? saved.custom : [];
+        state.updatedAt = saved.updatedAt || null;
+      }
+    } catch (e) {}
+  }
+  function save() {
+    state.updatedAt = new Date().toISOString();
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    toast();
+  }
+  var toastTimer = 0;
+  function toast() {
+    var el = document.getElementById("toast");
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 1200);
+  }
+  function tasks() {
+    var list = DEFAULTS.map(function (d, i) {
+      var checked = Object.prototype.hasOwnProperty.call(state.checked, d[0]) ? !!state.checked[d[0]] : d[4];
+      return { id: d[0], phase: d[1], title: d[2], priority: d[3], checked: checked, why: d[5], progress: !!PROGRESS[d[0]], custom: false, order: i, weight: WEIGHT[d[3]] || 1 };
+    });
+    state.custom.forEach(function (c, i) {
+      list.push({ id: c.id, phase: c.phase, title: c.title, priority: c.priority || "medium", checked: !!state.checked[c.id], why: "", progress: false, custom: true, order: 1000 + i, weight: c.weight || WEIGHT[c.priority] || 2 });
+    });
+    return list;
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function pill(priority) {
+    var c = COLORS[priority] || COLORS.low;
+    return '<span class="pill" style="background:' + c + '26;color:' + c + '">' + esc(priority) + '</span>';
+  }
+  function fmtDate(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d)) d = new Date();
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  function render() {
+    var all = tasks();
+    var totalW = 0, doneW = 0, done = 0, prog = 0;
+    all.forEach(function (t) {
+      totalW += t.weight;
+      if (t.checked) { doneW += t.weight; done++; }
+      else if (t.progress) prog++;
+    });
+    var pct = totalW ? Math.round(doneW / totalW * 100) : 0;
+    document.getElementById("pct").textContent = pct + "%";
+    document.getElementById("bar").style.width = pct + "%";
+    document.getElementById("counts").textContent = done + " of " + all.length + " tasks done · " + prog + " in progress";
+    document.getElementById("updated").textContent = "Last updated: " + fmtDate(state.updatedAt);
+
+    var next = all.filter(function (t) { return !t.checked; }).sort(function (a, b) {
+      var r = (RANK[a.priority] == null ? 9 : RANK[a.priority]) - (RANK[b.priority] == null ? 9 : RANK[b.priority]);
+      return r || a.order - b.order;
+    })[0];
+    var nextEl = document.getElementById("next");
+    if (!next) nextEl.innerHTML = "<h2>Next up</h2><div class=\"title\">All tasks are done.</div>";
+    else nextEl.innerHTML = "<h2>Next up</h2><div class=\"title\">" + esc(next.title) + "</div><div style=\"margin-top:8px\">" + pill(next.priority) + "</div>" + (next.why ? '<p class="muted" style="margin:8px 0 0">' + esc(next.why) + "</p>" : "");
+
+    document.getElementById("chips").innerHTML = [["all","All"],["todo","To do"],["done","Done"]].map(function (c) {
+      return '<button type="button" class="chip' + (filter === c[0] ? " on" : "") + '" data-filter="' + c[0] + '">' + c[1] + "</button>";
+    }).join("");
+
+    document.getElementById("phases").innerHTML = PHASES.map(function (phase) {
+      var items = all.filter(function (t) { return t.phase === phase; });
+      var shown = items.filter(function (t) {
+        if (filter === "todo") return !t.checked;
+        if (filter === "done") return t.checked;
+        return true;
+      });
+      var dcount = items.filter(function (t) { return t.checked; }).length;
+      var rows = shown.map(function (t) {
+        var note = state.notes[t.id] || "";
+        return '<div class="row" role="checkbox" tabindex="0" aria-checked="' + (t.checked ? "true" : "false") + '" data-id="' + esc(t.id) + '">' +
+          '<span class="check" aria-hidden="true">' + (t.checked ? "✓" : "") + "</span>" +
+          '<span class="title">' + esc(t.title) + "</span>" +
+          (t.progress && !t.checked ? '<span class="pill" style="background:#F59E0B26;color:#F59E0B">IN PROGRESS</span>' : "") +
+          pill(t.priority) +
+          '<button type="button" class="iconbtn" data-note="' + esc(t.id) + '" aria-label="Note">📝' + (note ? '<span class="dot"></span>' : "") + "</button>" +
+          (t.custom ? '<button type="button" class="del" data-del="' + esc(t.id) + '" aria-label="Delete task">×</button>' : "") +
+          "</div>" +
+          (noteOpen[t.id] ? '<textarea class="note" data-note-input="' + esc(t.id) + '" placeholder="Add a note">' + esc(note) + "</textarea>" : "");
+      }).join("");
+      return '<section class="phase' + (open[phase] ? " open" : "") + '">' +
+        '<button type="button" class="phase-h" data-phase="' + esc(phase) + '" aria-expanded="' + (open[phase] ? "true" : "false") + '"><span class="name">' + esc(phase) + '</span><span><span class="muted small">' + dcount + "/" + items.length + '</span> <span class="chev">▾</span></span></button>' +
+        (open[phase] ? '<div class="phase-b">' + rows +
+          '<form class="add" data-add="' + esc(phase) + '"><input name="title" placeholder="New task" aria-label="New task"><select name="priority" aria-label="Priority"><option value="critical">critical</option><option value="high">high</option><option value="medium" selected>medium</option><option value="low">low</option></select><button class="go" type="submit">Add</button></form></div>' : "") +
+        "</section>";
+    }).join("");
+  }
+
+  function toggle(id) {
+    var t = tasks().filter(function (x) { return x.id === id; })[0];
+    if (!t) return;
+    state.checked[id] = !t.checked;
+    save();
+    render();
+  }
+
+  document.addEventListener("click", function (e) {
+    var chip = e.target.closest("[data-filter]");
+    if (chip) { filter = chip.getAttribute("data-filter"); render(); return; }
+    var ph = e.target.closest("[data-phase]");
+    if (ph) { var p = ph.getAttribute("data-phase"); open[p] = !open[p]; render(); return; }
+    var nb = e.target.closest("[data-note]");
+    if (nb) { var nid = nb.getAttribute("data-note"); noteOpen[nid] = !noteOpen[nid]; render(); return; }
+    var del = e.target.closest("[data-del]");
+    if (del) {
+      var did = del.getAttribute("data-del");
+      state.custom = state.custom.filter(function (c) { return c.id !== did; });
+      delete state.checked[did];
+      delete state.notes[did];
+      save(); render(); return;
+    }
+    var row = e.target.closest(".row");
+    if (row && !e.target.closest("button")) toggle(row.getAttribute("data-id"));
+  });
+  document.addEventListener("keydown", function (e) {
+    var row = e.target.closest && e.target.closest(".row");
+    if (!row || e.target !== row) return;
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(row.getAttribute("data-id")); }
+  });
+  document.addEventListener("input", function (e) {
+    var ta = e.target.closest("[data-note-input]");
+    if (!ta) return;
+    state.notes[ta.getAttribute("data-note-input")] = ta.value;
+    state.updatedAt = new Date().toISOString();
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) {}
+  });
+  document.addEventListener("submit", function (e) {
+    var form = e.target.closest("[data-add]");
+    if (!form) return;
+    e.preventDefault();
+    var title = form.title.value.trim();
+    if (!title) return;
+    var priority = form.priority.value;
+    state.custom.push({ id: "c" + Date.now(), phase: form.getAttribute("data-add"), title: title, priority: priority, weight: WEIGHT[priority] || 2 });
+    save(); render();
+  });
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "viraltray-progress-backup.json";
+    a.click();
+  });
+  document.getElementById("importBtn").addEventListener("click", function () { document.getElementById("importFile").click(); });
+  document.getElementById("importFile").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var saved = JSON.parse(String(reader.result));
+        state.checked = saved.checked || {};
+        state.notes = saved.notes || {};
+        state.custom = Array.isArray(saved.custom) ? saved.custom : [];
+        state.updatedAt = saved.updatedAt || new Date().toISOString();
+        localStorage.setItem(KEY, JSON.stringify(state));
+        render(); toast();
+      } catch (err) { alert("Could not import that file."); }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    if (!confirm("Reset all progress?")) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    state = { checked: {}, notes: {}, custom: [], updatedAt: null };
+    render();
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
