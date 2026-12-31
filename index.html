@@ -1557,6 +1557,13 @@ a {
 .zg-waitlist-msg.err { color: #EF4444; }
 @media (max-width: 520px) { .zg-waitlist-row { flex-direction: column; } }
 </style>
+<style>
+.vt-pricing{grid-template-columns:minmax(0,1fr);gap:16px}
+.vt-pricing .zg-price-card{min-width:0;padding:22px;order:0}
+@media(min-width:768px){.vt-pricing{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.vt-pricing .zg-price-card{padding:28px}}
+.vt-pricing-note{margin:20px 0 0;text-align:center;font-size:14px;color:var(--text-secondary,#A1A1AA)}
+.zg-footer-links{flex-wrap:wrap;gap:10px 20px}
+</style>
 </head>
 <body>
 
@@ -1834,82 +1841,27 @@ a {
           <h2 class="zg-h2">Simple, transparent pricing.</h2>
           <p class="zg-sec-sub">Lock in our Early Bird rate forever or scale across multiple creator brands.</p>
         </div>
-
-        <div class="zg-pricing-grid">
-          <!-- CARD 1 — Early Bird -->
+        <div class="zg-pricing-grid vt-pricing">
           <article class="zg-price-card early-bird">
             <div>
-              <div class="zg-price-top">
-                <span class="zg-badge-early">EARLY BIRD · LIMITED SPOTS</span>
-              </div>
+              <div class="zg-price-top"><span class="zg-badge-early">EARLY BIRD</span></div>
               <h3 class="zg-price-name">Early Bird</h3>
-              <div class="zg-price-amount">$5<span class="zg-price-period">/month</span></div>
-              <p class="zg-price-sub">Locked in forever for the first 100 creators.</p>
-              <ul class="zg-price-bullets">
-                <li>
-                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  <span>Daily 6:00 AM board: 10 X post &amp; quote drafts</span>
-                </li>
-                <li>
-                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  <span>10 UI showcase slots with 3 short captions + comment prompts</span>
-                </li>
-                <li>
-                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  <span>Multi-platform support (X, LinkedIn, Threads, Instagram)</span>
-                </li>
-                <li>
-                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  <span>Niche-filtered creator inspiration radar</span>
-                </li>
-                <li>
-                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  <span>One-click copy &amp; bulk ZIP downloads</span>
-                </li>
-              </ul>
+              <div class="zg-price-amount">$5<span class="zg-price-period">/mo</span></div>
+              <ul class="zg-price-bullets"><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>1 profile</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Daily tray: 10 posts + 10 UI ideas + 15 reply angles</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Price locked forever</span></li></ul>
             </div>
-            <a href="login.html?plan=early-bird" class="zg-price-btn early-bird">
-              Claim $5 Early Bird →
-            </a>
+            <a href="#waitlist" class="zg-price-btn early-bird" data-pricing-waitlist>Join the waitlist</a>
           </article>
-
-          <!-- CARD 2 — Creator Pro -->
           <article class="zg-price-card">
             <div>
-              <div class="zg-price-top">
-                <span class="zg-badge-standard">STANDARD</span>
-              </div>
+              <div class="zg-price-top"><span class="zg-badge-standard">CREATOR PRO</span></div>
               <h3 class="zg-price-name">Creator Pro</h3>
-              <div class="zg-price-amount">$10<span class="zg-price-period">/month</span></div>
-              <p class="zg-price-sub">Standard pricing after Early Bird spots fill up.</p>
-              <ul class="zg-price-bullets">
-                <li>
-                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  <span>Everything in Early Bird</span>
-                </li>
-                <li>
-                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  <span>Up to 3 connected creator profiles / brands</span>
-                </li>
-                <li>
-                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  <span>Custom daily batch size &amp; delivery schedule</span>
-                </li>
-                <li>
-                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  <span>Priority trend &amp; quote-tweet refresh</span>
-                </li>
-                <li>
-                  <svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  <span>Full archive &amp; Canvas export</span>
-                </li>
-              </ul>
+              <div class="zg-price-amount">$10<span class="zg-price-period">/mo</span></div>
+              <ul class="zg-price-bullets"><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Up to 3 profiles</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Everything in Early Bird</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Priority support</span></li></ul>
             </div>
-            <a href="login.html?plan=pro" class="zg-price-btn standard">
-              Start with Creator Pro
-            </a>
+            <a href="#waitlist" class="zg-price-btn standard" data-pricing-waitlist>Join the waitlist</a>
           </article>
         </div>
+        <p class="vt-pricing-note">Payments open at launch.</p>
       </div>
     </section>
 
@@ -2008,11 +1960,13 @@ a {
       <div class="zg-footer-links">
         <a href="#features">Features</a>
         <a href="#workspace">Workspace</a>
-        <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
         <a href="login.html?mode=login">Log in</a>
+        <a href="pricing.html">Pricing</a>
         <a href="terms.html">Terms</a>
         <a href="privacy.html">Privacy</a>
+        <a href="refund-policy.html">Refunds</a>
+        <a href="contact.html">Contact</a>
       </div>
     </div>
   </footer>
@@ -2689,6 +2643,19 @@ function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, ch => ({
     });
   }
 })();
+</script>
+<script>
+document.querySelectorAll("[data-pricing-waitlist]").forEach(function(link){
+  link.addEventListener("click",function(e){
+    var section=document.getElementById("waitlist");
+    if(!section) return;
+    e.preventDefault();
+    var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+    var input=document.getElementById("waitlistEmail");
+    if(input) input.focus({preventScroll:true});
+  });
+});
 </script>
 </body>
 </html>

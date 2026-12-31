@@ -1,10 +1,10 @@
 -- ViralTray: run generate-trays every 15 minutes.
--- DO NOT run this until GEMINI_API_KEY and CRON_SECRET are set in
+-- DO NOT run this until GEMINI_API_KEY is set in
 -- Supabase Dashboard > Edge Functions > Secrets.
 --
--- Before running, store the cron secret in Vault (same value as CRON_SECRET).
--- Run this once in the SQL Editor, replacing the placeholder:
---   select vault.create_secret('PASTE_THE_CRON_SECRET_HERE', 'viraltray_cron_secret');
+-- No other manual setup: the cron secret is already stored in Supabase Vault as
+-- 'viraltray_cron_secret', and generate-trays verifies it through
+-- public.verify_viraltray_cron_secret (supabase/cron-secret-verify.sql).
 --
 -- Safe to run twice: the job is replaced if it already exists.
 

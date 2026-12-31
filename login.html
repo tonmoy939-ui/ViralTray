@@ -219,6 +219,25 @@ body{min-height:100dvh}
 #s-ready .vt-title{font-size:28px;font-weight:700}
 #s-ready .vt-subtitle{font-size:15px}
 #s-ready .vt-btn{height:48px;width:100%}
+/* Mobile overflow: long topics, creator handles and filter pills must fit the screen */
+html,body{overflow-x:hidden;max-width:100%}
+.vt-col,.vt-card,.vt-screen{width:100%;max-width:420px;min-width:0}
+.vt-screen{max-width:100%;overflow-wrap:anywhere}
+.vt-col *{max-width:100%}
+.vt-col form,.vt-list,.vt-chips,.vt-sugg,#suggestions,.vt-drafts{min-width:0}
+.vt-niche-chip,.vt-chip{white-space:normal;overflow-wrap:anywhere;height:auto;min-height:34px}
+.vt-pills{width:100%;min-width:0;flex-wrap:wrap;overflow-x:hidden}
+.vt-pill{flex:0 1 auto;height:auto;min-height:32px;white-space:normal;overflow-wrap:anywhere}
+.vt-label2{flex-wrap:wrap}
+.vt-label2 span:last-child{white-space:normal}
+.vt-opt>span,.vt-summary-row>*{min-width:0;overflow-wrap:anywhere}
+.vt-tag{white-space:normal}
+.vt-check li{grid-template-columns:20px minmax(0,1fr) auto}
+.vt-radio,.vt-dot,.spin{flex-shrink:0}
+a,#foot{overflow-wrap:anywhere}
+/* Avoid shifting the whole screen sideways during step transitions */
+@keyframes inR{from{opacity:0;transform:none}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:none}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -391,7 +410,7 @@ body{min-height:100dvh}
     </div>
   </section>
 
-  <p class="vt-foot" id="foot">© 2026 ViralTray. Built for creators who care about taste. · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
+  <p class="vt-foot" id="foot">© 2026 ViralTray. Built for creators who care about taste. · <a href="pricing.html">Pricing</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund-policy.html">Refunds</a> · <a href="contact.html">Contact</a></p>
 </main>
 </div>
 
