@@ -69,13 +69,18 @@ type Target = {
   label: string;
 };
 
-async function hasEngineTray(sb: SupabaseClient, t: Target) {
+async function hasEngineTray(sb: SupabaseClient, t: Target, tab?: string): Promise<boolean> {
   let q = sb.from("drafts").select("id", { count: "exact", head: true })
     .eq("user_id", t.userId).eq("day_date", t.date).eq("metadata->>source", "engine");
   q = t.creatorProfileId ? q.eq("creator_profile_id", t.creatorProfileId) : q.is("creator_profile_id", null);
-  const { count, error } = await q;
-  if (error) throw new Error("check existing: " + error.message);
-  return (count ?? 0) > 0;
+  if (tab) {
+    q = q.eq("tab", tab);
+    const { count, error } = await q;
+    if (error) throw new Error("check existing: " + error.message);
+    return (count ?? 0) > 0;
+  }
+  const found = await Promise.all(["post_drafts", "ui_ideas", "reply_drafts"].map((name) => hasEngineTray(sb, t, name)));
+  return found.every(Boolean);
 }
 
 async function targetsForUser(sb: SupabaseClient, p: Profile): Promise<Target[]> {
@@ -111,61 +116,129 @@ async function targetsForUser(sb: SupabaseClient, p: Profile): Promise<Target[]>
   return list;
 }
 
-function buildPrompt(t: Target) {
+type PartKey = "posts" | "ui_ideas" | "replies";
+
+const S = { type: "string" };
+const obj = (properties: Record<string, unknown>) => ({ type: "object", properties, required: Object.keys(properties) });
+const arr = (items: unknown, minItems: number, maxItems = minItems) => ({ type: "array", items, minItems, maxItems });
+
+const PARTS: { key: PartKey; tab: string; instructions: string; schema: unknown }[] = [
+  {
+    key: "posts", tab: "post_drafts",
+    instructions: "Create exactly 10 posts. Each post needs a format and exactly 4 variants: different angles of the same idea. Each variant has text, a short angle name, and a score out of 10 (one decimal). Vary formats: original post, contrarian take, saveable list, short opinion, build in public, open question, before / after, relatable truth.",
+    schema: obj({ posts: arr(obj({
+      format: S,
+      variants: arr(obj({ text: S, angle: S, score: { type: "number" } }), 4),
+    }), 10) }),
+  },
+  {
+    key: "ui_ideas", tab: "ui_ideas",
+    instructions: "Create exactly 10 UI ideas. Each needs a title, a one-or-two-sentence description, a category (e.g. Dashboard, Landing page, Mobile app), a detailed design prompt (layout, colors, components), and 3 short captions.",
+    schema: obj({ ui_ideas: arr(obj({
+      title: S, description: S, category: S, prompt: S, captions: arr(S, 3),
+    }), 10) }),
+  },
+  {
+    key: "replies", tab: "reply_drafts",
+    instructions: "Create exactly 15 reply angles for typical posts from the favourite creators, or typical creators in the niche. Live posts are not available, so use realistic typical topics and do not claim these are real posts. Each needs creator (name), handle (@handle), typical_post, a sharp valuable reply, and a curious question reply.",
+    schema: obj({ replies: arr(obj({
+      creator: S, handle: S, typical_post: S, sharp: S, question: S,
+    }), 15) }),
+  },
+];
+
+function buildPrompt(t: Target, instructions: string) {
   const handle = t.handle ? (t.handle.startsWith("@") ? t.handle : "@" + t.handle) : "(no handle yet)";
   const creators = t.creators.length ? t.creators.join(", ") : "(none chosen)";
-  return `You are the ghostwriter for an X (Twitter) creator. Write today's content tray.
+  return [
+    "You are the ghostwriter for an X (Twitter) creator. Write part of today's content tray.",
+    "",
+    "Creator: " + handle,
+    "Niche(s): " + (t.niche || "general tech, design and AI"),
+    "Voice / tone: " + t.voice,
+    "Favourite creators they learn from: " + creators,
+    "Date: " + t.label,
+    "",
+    "Rules:",
+    "- Sound like a sharp human creator, not a marketing bot. No hashtags spam, no emojis overload, no \"In today's fast-paced world\".",
+    "- Specific, useful, opinionated. Short lines, line breaks like real X posts. Most posts under 280 characters unless it is a list or thread opener.",
+    "- Never invent fake statistics presented as facts about real people.",
+    "",
+    instructions,
+    "Return only JSON matching the provided schema.",
+  ].join("\n");
+}
 
-Creator: ${handle}
-Niche(s): ${t.niche || "general tech, design and AI"}
-Voice / tone: ${t.voice}
-Favourite creators they learn from: ${creators}
-Date: ${t.label}
+function parseModelJson(text: string): any {
+  let s = text.replace(/^\uFEFF/, "").trim();
+  try { return JSON.parse(s); } catch { /* try tolerant cleanup below */ }
+  s = s.replace(/```(?:json)?/gi, "").trim();
+  const start = s.indexOf("{");
+  const end = s.lastIndexOf("}");
+  if (start >= 0 && end > start) s = s.slice(start, end + 1);
 
-Rules:
-- Sound like a sharp human creator, not a marketing bot. No hashtags spam, no emojis overload, no "In today's fast-paced world".
-- Specific, useful, opinionated. Short lines, line breaks like real X posts. Most posts under 280 characters unless it is a list or thread opener.
-- Mix formats: original post, contrarian take, saveable list, short opinion, build in public, open question, before / after, relatable truth.
-- Never invent fake statistics presented as facts about real people.
-
-Return ONLY valid JSON (no markdown fences) with this exact shape:
-{
-  "posts": [ // exactly 10
-    {
-      "format": "Original Post",
-      "variants": [ // exactly 4, different angles of the same idea
-        { "text": "...", "angle": "short angle name", "score": 9.1 }
-      ]
+  // Remove trailing commas and escape raw control characters inside strings,
+  // without changing other content inside string literals.
+  let out = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '"') {
+      out += c;
+      for (i++; i < s.length; i++) {
+        const d = s[i];
+        if (d === "\\") {
+          out += d;
+          if (i + 1 < s.length) out += s[++i];
+        } else if (d === '"') {
+          out += d;
+          break;
+        } else if (d === "\n") out += "\\n";
+        else if (d === "\r") out += "\\r";
+        else if (d === "\t") out += "\\t";
+        else out += d;
+      }
+      continue;
     }
-  ],
-  "ui_ideas": [ // exactly 10
-    { "title": "...", "description": "one or two sentences", "category": "e.g. Dashboard, Landing page, Mobile app", "prompt": "a detailed prompt to design this UI (layout, colors, components)", "captions": ["caption 1", "caption 2", "caption 3"] }
-  ],
-  "replies": [ // exactly 15
-    { "creator": "name of a favourite creator or a typical creator in the niche", "handle": "@handle", "typical_post": "a typical post this creator would write", "sharp": "a sharp, valuable reply", "question": "a curious question reply" }
-  ]
-}
-Scores are out of 10 (one decimal). Replies are reply angles for typical posts, since live posts are not available.`;
+    if (c === ",") {
+      let j = i + 1;
+      while (j < s.length && /\s/.test(s[j])) j++;
+      if (s[j] === "}" || s[j] === "]") continue;
+    }
+    out += c;
+  }
+  return JSON.parse(out);
 }
 
-async function callGemini(prompt: string) {
+async function callGemini(prompt: string, schema: unknown) {
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) throw new Error("GEMINI_API_KEY is not set");
   const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.9, responseMimeType: "application/json" },
+      generationConfig: {
+        temperature: 0.9,
+        responseMimeType: "application/json",
+        responseJsonSchema: schema,
+        maxOutputTokens: 32768,
+      },
     }),
+    signal: AbortSignal.timeout(90000),
   });
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) throw new Error("Gemini " + res.status + ": " + (await res.text()).slice(0, 300));
   const data = await res.json();
-  const text = (data?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("");
-  const clean = text.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
-  return JSON.parse(clean);
+  const candidate = data?.candidates?.[0];
+  const text = (candidate?.content?.parts ?? [])
+    .filter((p: { thought?: boolean }) => !p.thought)
+    .map((p: { text?: string }) => p.text ?? "").join("");
+  try {
+    return parseModelJson(text);
+  } catch (e) {
+    throw new Error("Invalid Gemini JSON (finish reason: " + (candidate?.finishReason ?? "none") + "): " + String((e as Error).message ?? e));
+  }
 }
 
 const str = (v: unknown, fallback = "") => (typeof v === "string" && v.trim() ? v.trim() : fallback);
@@ -250,16 +323,45 @@ function buildRows(t: Target, out: any) {
 }
 
 async function generateFor(sb: SupabaseClient, t: Target) {
-  if (await hasEngineTray(sb, t)) return { status: "skipped", reason: "already generated today" };
-  const out = await callGemini(buildPrompt(t));
-  const rows = buildRows(t, out);
-  const posts = rows.filter((r) => r.tab === "post_drafts").length;
-  if (posts === 0) throw new Error("model returned no usable posts");
-  // Re-check right before insert to reduce double generation from overlapping runs.
-  if (await hasEngineTray(sb, t)) return { status: "skipped", reason: "already generated today" };
-  const { error } = await sb.from("drafts").insert(rows);
-  if (error) throw new Error("insert: " + error.message);
-  return { status: "generated", rows: rows.length };
+  // Each part is generated and inserted independently, and skipped if it already exists today.
+  const results = await Promise.all(PARTS.map(async (part) => {
+    try {
+      if (await hasEngineTray(sb, t, part.tab)) {
+        return { tab: part.tab, status: "skipped", rows: 0 };
+      }
+      let rows: Record<string, unknown>[] = [];
+      let lastError: unknown = null;
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const out = await callGemini(buildPrompt(t, part.instructions), part.schema);
+          rows = buildRows(t, out).filter((r) => r.tab === part.tab);
+          if (!rows.length) throw new Error("model returned no usable " + part.key);
+          lastError = null;
+          break;
+        } catch (e) {
+          lastError = e;
+          if (!(e instanceof Error) || !/Invalid Gemini JSON|no usable|Gemini (429|5\d\d)/.test(e.message)) break;
+        }
+      }
+      if (lastError) throw lastError;
+      // Re-check right before insert to reduce double generation from overlapping runs.
+      if (await hasEngineTray(sb, t, part.tab)) {
+        return { tab: part.tab, status: "skipped", rows: 0 };
+      }
+      const { error } = await sb.from("drafts").insert(rows);
+      if (error) throw new Error("insert: " + error.message);
+      return { tab: part.tab, status: "generated", rows: rows.length };
+    } catch (e) {
+      const error = String((e as Error).message ?? e);
+      console.error("generate-trays " + part.tab + " failed:", error);
+      return { tab: part.tab, status: "error", rows: 0, error };
+    }
+  }));
+  const errors = results.filter((r) => r.status === "error").length;
+  const generated = results.filter((r) => r.status === "generated").length;
+  const status = errors ? (generated || results.some((r) => r.status === "skipped") ? "partial" : "error")
+    : generated ? "generated" : "skipped";
+  return { status, rows: results.reduce((n, r) => n + r.rows, 0), parts: results };
 }
 
 const PROFILE_COLS = "id, x_handle, niche, favorite_creators, voice_tone, plan, drop_time, timezone, trial_ends_at, onboarding_completed";
