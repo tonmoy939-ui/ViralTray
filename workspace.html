@@ -2795,6 +2795,9 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
 <meta name="theme-color" content="#0A0A0B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ViralTray">
+<link rel="stylesheet" href="./workspace-variant-a.css">
+<script src="./hugeicons-inline.js"></script>
+<script src="./workspace-variant-a.js" defer></script>
 <script src="./pwa.js" defer></script>
 <script src="./i18n-dict.js" defer></script>
 <script src="./i18n.js" defer></script>
@@ -4186,10 +4189,10 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
 
   // Preview rule until billing exists: Pro if profiles.plan === "creator_pro" OR localStorage viraltray-profile.plan === "pro"
   function isCreatorPro() {
-    if (profile.rawPlan === "creator_pro" || profile.rawPlan === "pro") return true;
+    if (profile.isAdmin === true || profile.rawPlan === "creator_pro" || profile.rawPlan === "pro") return true;
     try {
       const stored = JSON.parse(localStorage.getItem("viraltray-profile") || "null");
-      if (stored && (stored.plan === "pro" || stored.plan === "creator_pro")) return true;
+      if (stored && (stored.is_admin === true || stored.plan === "pro" || stored.plan === "creator_pro")) return true;
     } catch (e) {}
     return false;
   }
@@ -7283,6 +7286,7 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
     };
 
     profile.rawPlan = row.plan || (prevLocal && prevLocal.plan) || "";
+    profile.isAdmin = row.is_admin === true;
     dayFilterTz = row.timezone || BROWSER_TIMEZONE;
     profile.dropTime = isValidHHMM(row.drop_time) ? row.drop_time : "06:00";
     profile.timezone = row.timezone || BROWSER_TIMEZONE;
@@ -7497,6 +7501,61 @@ body.vt-has-banner .vt-floating-right { margin-top: var(--vt-banner-h, 0px); }
   });
   renderWorkspace();
   bootWorkspace();
+
+  /* ---------------- VARIANT A BRIDGE ---------------- */
+  function initOrRefreshVariantA() {
+    if (!window.VTVariantA) return;
+    if (!window.VTVariantA.initialized) {
+      window.VTVariantA.init({
+        isProOrAdmin: () => isCreatorPro(),
+        getSb: () => sb,
+        getUser: () => cloudUser,
+        getDraftRowId: (lid) => draftRowIds[lid] || null,
+        getState: () => wsState,
+        saveState: () => saveWorkspaceState(),
+        getAllPosts: () => POST_DRAFTS_DATA,
+        getFilteredPosts: () => POST_DRAFTS_DATA.filter(item => matchesDayFilter(item, "post")),
+        applyTheme: (t, persist) => applyTheme(t, persist),
+        fbActive: (tab, id, vote) => fbActive(tab, id, vote),
+        toggleFbMark: (tab, id, vote) => {
+          const k = fbKey(tab, id, vote);
+          const opp = fbKey(tab, id, vote === "like" ? "dislike" : "like");
+          fbMarks[k] = !fbMarks[k];
+          if (fbMarks[k]) delete fbMarks[opp];
+          saveFbMarks();
+        },
+        selectLegacyTab: (tabKey) => {
+          wsState.activeTab = tabKey;
+          renderWorkspace();
+        }
+      });
+    } else {
+      window.VTVariantA.applySavedProThemeAndBrightness();
+      window.VTVariantA.syncProfileChip();
+      window.VTVariantA.renderMain();
+      window.VTVariantA.syncForLaterFromCloud();
+    }
+  }
+  const __origRenderWorkspace = renderWorkspace;
+  renderWorkspace = function () {
+    __origRenderWorkspace();
+    if (window.VTVariantA && window.VTVariantA.initialized && window.VTVariantA.nav === "tray" && window.VTVariantA.subtab === "drafts") {
+      window.VTVariantA.renderMain();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(initOrRefreshVariantA, 0));
+  } else {
+    setTimeout(initOrRefreshVariantA, 0);
+  }
+  // Also refresh once cloud profile + drafts finish loading
+  const __origLoadCloudProfile = loadCloudProfile;
+  loadCloudProfile = async function () {
+    const r = await __origLoadCloudProfile();
+    initOrRefreshVariantA();
+    return r;
+  };
+
 })();
 </script>
 </body>
