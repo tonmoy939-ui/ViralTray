@@ -2794,9 +2794,9 @@ html[data-theme="light"] .vt-canvas-stage {
 <meta name="theme-color" content="#0A0A0B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ViralTray">
-<link rel="stylesheet" href="./workspace-variant-a.css?v=20270101-logo">
+<link rel="stylesheet" href="./workspace-variant-a.css?v=20270101-clean">
 <script src="./hugeicons-inline.js"></script>
-<script src="./workspace-variant-a.js?v=20270101-logo" defer></script>
+<script src="./workspace-variant-a.js?v=20270101-clean" defer></script>
 <script src="./pwa.js" defer></script>
 <script src="./i18n-dict.js" defer></script>
 <script src="./i18n.js" defer></script>
@@ -2902,9 +2902,9 @@ html[data-theme="light"] .vt-canvas-stage {
       <div>
         <div class="vt-drawer-sec-title">Dates</div>
         <div class="vt-date-grid" id="drawerDateGrid">
-          <button type="button" class="vt-date-btn active" data-date="Today (Dec 28)">Today (Dec 28)</button>
-          <button type="button" class="vt-date-btn" data-date="Dec 27">Dec 27</button>
-          <button type="button" class="vt-date-btn" data-date="Dec 26">Dec 26</button>
+          <button type="button" class="vt-date-btn active" data-date="">Today</button>
+          <button type="button" class="vt-date-btn" data-date="">Yesterday</button>
+          <button type="button" class="vt-date-btn" data-date="">2 days ago</button>
           <button type="button" class="vt-date-btn" data-date="All Dates">All Dates</button>
         </div>
       </div>
@@ -3063,77 +3063,8 @@ html[data-theme="light"] .vt-canvas-stage {
 
   <!-- ==================== CENTERED WORKSPACE CONTAINER ==================== -->
   <main class="vt-workspace-wrap">
-    <header class="vt-header">
-      <div class="vt-title-row">
-        <svg class="vt-logo-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="22" viewBox="0 0 146 96" fill="#F5A524" aria-hidden="true" focusable="false"><path d="M 26 4 C 30 0 43 -1 49 5 C 55 11 55 19 51 30 L 41 57 C 40 60 42 61 45 57 L 53 39 C 54 37 56 37 58 37 L 88 37 L 115 15 C 126 6 136 6 141 14 C 146 23 141 34 132 42 L 119 53 C 117 55 115 54 115 52 C 115 51 116 50 118 49 C 126 41 132 32 129 26 C 127 20 120 22 113 27 L 48 77 C 35 87 23 93 13 91 C 3 90 -1 80 1 70 C 2 65 5 57 8 49 L 19 17 C 21 11 23 7 26 4 Z"/><path d="M 132 44 L 142 72 C 146 83 142 94 130 96 L 36 96 L 53 84 C 55 83 57 82 60 82 L 119 82 C 125 82 126 78 123 71 L 117 56 Z"/></svg>
-        <h1 class="vt-brand-title" aria-label="viraltray"><svg class="vt-logo-word" xmlns="http://www.w3.org/2000/svg" width="77.0" height="20" viewBox="0 0 369.54 96" role="img" aria-label="viraltray" translate="no"><g transform="scale(0.09329)"><path fill="#FFFFFF" class="vt-wm" d="M278 668 434 219H555L345 770H209L0 219H122Z"/><path fill="#F5A524" class="vt-wm-i" d="M730 219V770H616V219Z M 616.00 0.00 H 730.00 V 114.00 H 616.00 Z"/><path fill="#FFFFFF" class="vt-wm" d="M1134 210V328H1105Q1038 328 1003.5 362Q969 396 969 480V770H855V219H969V299Q994 257 1035.5 233.5Q1077 210 1134 210Z"/><path fill="#FFFFFF" class="vt-wm" d="M1436 210Q1501 210 1549.5 235.5Q1598 261 1627 299V219H1742V770H1627V688Q1598 727 1548 753Q1498 779 1434 779Q1363 779 1304 742.5Q1245 706 1210.5 640.5Q1176 575 1176 492Q1176 409 1210.5 345Q1245 281 1304.5 245.5Q1364 210 1436 210ZM1460 309Q1416 309 1378 330.5Q1340 352 1316.5 393.5Q1293 435 1293 492Q1293 549 1316.5 592Q1340 635 1378.5 657.5Q1417 680 1460 680Q1504 680 1542 658Q1580 636 1603.5 593.5Q1627 551 1627 494Q1627 437 1603.5 395Q1580 353 1542 331Q1504 309 1460 309Z"/><path fill="#FFFFFF" class="vt-wm" d="M1981 30V770H1867V30Z"/><path fill="#FFFFFF" class="vt-wm" d="M2239 312V617Q2239 648 2253.5 661.5Q2268 675 2303 675H2373V770H2283Q2206 770 2165 734Q2124 698 2124 617V312H2059V219H2124V82H2239V219H2373V312Z"/><path fill="#FFFFFF" class="vt-wm" d="M2732 210V328H2703Q2636 328 2601.5 362Q2567 396 2567 480V770H2453V219H2567V299Q2592 257 2633.5 233.5Q2675 210 2732 210Z"/><path fill="#FFFFFF" class="vt-wm" d="M3034 210Q3099 210 3147.5 235.5Q3196 261 3225 299V219H3340V770H3225V688Q3196 727 3146 753Q3096 779 3032 779Q2961 779 2902 742.5Q2843 706 2808.5 640.5Q2774 575 2774 492Q2774 409 2808.5 345Q2843 281 2902.5 245.5Q2962 210 3034 210ZM3058 309Q3014 309 2976 330.5Q2938 352 2914.5 393.5Q2891 435 2891 492Q2891 549 2914.5 592Q2938 635 2976.5 657.5Q3015 680 3058 680Q3102 680 3140 658Q3178 636 3201.5 593.5Q3225 551 3225 494Q3225 437 3201.5 395Q3178 353 3140 331Q3102 309 3058 309Z"/><path fill="#FFFFFF" class="vt-wm" d="M3961 219 3623 1029H3505L3617 761L3400 219H3527L3682 639L3843 219Z"/></g></svg></h1>
-        <span class="vt-batch-badge" id="activeDateBadge">Today (Dec 28)</span>
-      </div>
-
-      <!-- Inline Next Tray Drop Strip -->
-      <div class="vt-next-drop" id="nextDropStrip">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"/>
-          <path d="M12 7v5l3 2"/>
-        </svg>
-        <span>Next tray drops <b id="nextDropWhen">tomorrow at 6:00 AM</b></span>
-        <button type="button" id="changeDropBtn">Change time</button>
-      </div>
-
-      <!-- Single-line Tip of the Day Bar -->
-      <div class="vt-tip-bar" role="region" aria-label="Tip of the day">
-        <div class="vt-tip-content">
-          <span class="vt-tip-dot" aria-hidden="true"></span>
-          <p class="vt-tip-text" id="tipOfDayText">
-            <strong>Tip of the day:</strong> Space 3–5 high-signal posts across the day and spend 15 minutes replying early to creators in your radar.
-          </p>
-        </div>
-        <button
-          type="button"
-          class="vt-tip-refresh"
-          id="refreshTipBtn"
-          aria-label="Show next growth tip"
-          title="Next growth tip"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
-            <path d="M21 3v6h-6"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Day filter -->
-      <div class="vt-day-filter" id="vtDayFilter" role="group" aria-label="Choose a day">
-        <button type="button" data-day="today" aria-pressed="true">Today</button>
-        <button type="button" data-day="yesterday" aria-pressed="false">Yesterday</button>
-        <button type="button" data-day="all" aria-pressed="false">All</button>
-        <input type="date" id="vtDayDate" aria-label="Choose any date">
-      </div>
-
-      <!-- Subtle Horizontal Tab Bar -->
-      <div class="vt-tab-bar-wrap">
-        <div class="vt-tab-bar" role="tablist" aria-label="Workspace sections">
-          <button type="button" role="tab" id="tab-btn-drafts" class="vt-tab-btn" data-tab="drafts" aria-selected="true" aria-controls="workspacePanel">
-            <span>Post Drafts</span>
-            <span class="vt-tab-pill-num">6</span>
-          </button>
-          <button type="button" role="tab" id="tab-btn-showcases" class="vt-tab-btn" data-tab="showcases" aria-selected="false" aria-controls="workspacePanel">
-            <span>UI Showcases</span>
-            <span class="vt-tab-pill-num">6</span>
-          </button>
-          <button type="button" role="tab" id="tab-btn-replies" class="vt-tab-btn" data-tab="replies" aria-selected="false" aria-controls="workspacePanel">
-            <span>Reply Targets</span>
-            <span class="vt-tab-pill-num">6</span>
-          </button>
-          <button type="button" role="tab" id="tab-btn-canvas" class="vt-tab-btn" data-tab="canvas" aria-selected="false" aria-controls="workspacePanel">
-            <span>Canvas</span>
-          </button>
-        </div>
-      </div>
-    </header>
-
     <!-- Main Dynamic Tab Panel -->
-    <section id="workspacePanel" role="tabpanel" aria-labelledby="tab-btn-drafts">
+    <section id="workspacePanel" role="tabpanel" aria-label="Workspace content">
       <!-- Rendered dynamically by JS -->
     </section>
   </main>
@@ -4187,10 +4118,29 @@ html[data-theme="light"] .vt-canvas-stage {
     return false;
   }
 
+  var workspaceDateReady = false;
+  function dateLabel(daysAgo = 0) {
+    const tz = profile.timezone || BROWSER_TIMEZONE || "Asia/Dhaka";
+    let options = { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" };
+    let parts;
+    try {
+      parts = new Intl.DateTimeFormat("en-US", options).formatToParts(new Date());
+    } catch (e) {
+      options.timeZone = "UTC";
+      parts = new Intl.DateTimeFormat("en-US", options).formatToParts(new Date());
+    }
+    const get = t => parts.find(p => p.type === t).value;
+    const d = new Date(get("year") + "-" + get("month") + "-" + get("day") + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() - daysAgo);
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const label = months[d.getUTCMonth()] + " " + d.getUTCDate();
+    return daysAgo === 0 ? "Today (" + label + ")" : label;
+  }
+
   function defaultWsState() {
     return {
       activeTab: "drafts",
-      activeDate: "Today (Dec 28)",
+      activeDate: dateLabel(),
       tipIndex: 0,
       brightness: 100,
       uiZoom: 210,
@@ -4240,7 +4190,7 @@ html[data-theme="light"] .vt-canvas-stage {
             ...base,
             ...parsedWs,
             activeTab: parsedWs.activeTab || keepTab,
-            activeDate: parsedWs.activeDate || keepDate,
+            activeDate: dateLabel(),
             tipIndex: typeof parsedWs.tipIndex === "number" ? parsedWs.tipIndex : keepTip,
             brightness: typeof parsedWs.brightness === "number" ? parsedWs.brightness : keepBrightness,
             selectedVariants: { ...base.selectedVariants, ...(parsedWs.selectedVariants || {}) },
@@ -4470,11 +4420,10 @@ html[data-theme="light"] .vt-canvas-stage {
     const timeStr = isValidHHMM(profile.dropTime) ? profile.dropTime : "06:00";
     const tzStr = profile.timezone || BROWSER_TIMEZONE;
 
-    const whenEl = document.getElementById("nextDropWhen");
     const drawerValEl = document.getElementById("drawerDropTimeValue");
     const tzLabelEl = document.getElementById("dropTimezoneLabel");
 
-    if (whenEl) whenEl.textContent = getNextDropPhrase(timeStr, tzStr);
+    if (typeof renderDayFilter === "function" && workspaceDateReady) refreshDateLabels();
     if (drawerValEl) drawerValEl.textContent = formatDropTime12h(timeStr);
     if (tzLabelEl) tzLabelEl.textContent = tzStr;
   }
@@ -4504,8 +4453,12 @@ html[data-theme="light"] .vt-canvas-stage {
       dropPopover.style.top = "";
       return;
     }
-    const anchor = document.getElementById("nextDropStrip");
-    if (!anchor) return;
+    const anchor = dropReturnFocusEl;
+    if (!anchor) {
+      dropPopover.style.left = Math.max(12, Math.round((window.innerWidth - 300) / 2)) + "px";
+      dropPopover.style.top = Math.max(12, Math.round((window.innerHeight - 310) / 2)) + "px";
+      return;
+    }
     const rect = anchor.getBoundingClientRect();
     const popW = 300;
     const left = Math.min(
@@ -4521,7 +4474,7 @@ html[data-theme="light"] .vt-canvas-stage {
     if (drawerEl.classList.contains("open")) {
       setDrawerOpen(false, true);
     }
-    dropReturnFocusEl = triggerEl || document.getElementById("changeDropBtn");
+    dropReturnFocusEl = triggerEl || null;
     const currentVal = isValidHHMM(profile.dropTime) ? profile.dropTime : "06:00";
     dropTimeInput.value = currentVal;
     syncDropQuickChips(currentVal);
@@ -4542,12 +4495,8 @@ html[data-theme="light"] .vt-canvas-stage {
     }
   }
 
-  document.getElementById("changeDropBtn").addEventListener("click", e => {
-    openDropPopover(e.currentTarget);
-  });
-
   document.getElementById("drawerChangeDropBtn").addEventListener("click", () => {
-    openDropPopover(document.getElementById("changeDropBtn"));
+    openDropPopover(document.getElementById("drawerChangeDropBtn"));
   });
 
   dropQuickChips.forEach(chip => {
@@ -5583,52 +5532,35 @@ html[data-theme="light"] .vt-canvas-stage {
     }
   });
 
-  const dateButtons = Array.from(document.querySelectorAll("[data-date]"));
-  const activeDateBadge = document.getElementById("activeDateBadge");
-
-  function applyDateSelection(dateStr, persist) {
-    wsState.activeDate = dateStr || "Today (Dec 28)";
-    if (activeDateBadge) activeDateBadge.textContent = wsState.activeDate;
-    dateButtons.forEach(btn => {
-      btn.classList.toggle("active", btn.getAttribute("data-date") === wsState.activeDate);
+  function refreshDateLabels() {
+    wsState.activeDate = dateLabel();
+    document.querySelectorAll("#drawerDateGrid [data-date]").forEach((btn, i) => {
+      const label = i === 3 ? "All Dates" : dateLabel(i);
+      btn.setAttribute("data-date", label);
+      btn.textContent = label;
+      let active = dayFilterChoice === "all" && i === 3;
+      if (i < 3) {
+        const d = new Date(filterToday() + "T12:00:00Z");
+        d.setUTCDate(d.getUTCDate() - i);
+        active = selectedFilterDate() === d.toISOString().slice(0, 10);
+      }
+      btn.classList.toggle("active", active);
     });
-    if (persist) {
-      saveWorkspaceState();
-      renderWorkspace();
-    }
   }
 
-  applyDateSelection(wsState.activeDate, false);
-  dateButtons.forEach(btn => {
+  document.querySelectorAll("#drawerDateGrid [data-date]").forEach((btn, i) => {
     btn.addEventListener("click", () => {
-      applyDateSelection(btn.getAttribute("data-date"), true);
-      showToast(`Viewing batch: ${wsState.activeDate}`);
+      let choice = i === 0 ? "today" : i === 1 ? "yesterday" : "all";
+      if (i === 2) {
+        const d = new Date(filterToday() + "T12:00:00Z");
+        d.setUTCDate(d.getUTCDate() - 2);
+        choice = d.toISOString().slice(0, 10);
+      }
+      setDayFilter(choice);
+      if (window.VTVariantA && window.VTVariantA.initialized) window.VTVariantA.renderMain();
     });
   });
 
-  /* ------------------------------------------------------------------------
-     9. TIP OF THE DAY ROTATOR
-     ------------------------------------------------------------------------ */
-  const tipTextEl = document.getElementById("tipOfDayText");
-  const refreshTipBtn = document.getElementById("refreshTipBtn");
-
-  function renderTip() {
-    const idx = ((wsState.tipIndex % GROWTH_TIPS.length) + GROWTH_TIPS.length) % GROWTH_TIPS.length;
-    if (tipTextEl) {
-      tipTextEl.innerHTML = `<strong>Tip of the day:</strong> ${escapeHtml(GROWTH_TIPS[idx])}`;
-    }
-  }
-  renderTip();
-
-  refreshTipBtn.addEventListener("click", () => {
-    wsState.tipIndex = (wsState.tipIndex + 1) % GROWTH_TIPS.length;
-    saveWorkspaceState();
-    renderTip();
-  });
-
-  /* ------------------------------------------------------------------------
-     10. TAB NAVIGATION SYNC (TOP HORIZONTAL BAR + LEFT DRAWER)
-     ------------------------------------------------------------------------ */
   const workspaceMainWrap = document.querySelector(".vt-workspace-wrap");
   const workspacePanel = document.getElementById("workspacePanel");
   const topTabButtons = Array.from(document.querySelectorAll(".vt-tab-btn"));
@@ -5656,7 +5588,7 @@ html[data-theme="light"] .vt-canvas-stage {
       btn.classList.toggle("active", btn.getAttribute("data-drawer-tab") === tabKey);
     });
 
-    workspacePanel.setAttribute("aria-labelledby", "tab-btn-" + tabKey);
+    workspacePanel.setAttribute("aria-label", tabKey === "showcases" ? "UI Ideas" : tabKey === "replies" ? "Replies" : "Posts");
     renderWorkspace();
   }
 
@@ -5859,26 +5791,6 @@ html[data-theme="light"] .vt-canvas-stage {
     const zoomVal = Math.min(280, Math.max(150, Number(wsState.uiZoom) || 210));
 
     workspacePanel.innerHTML = `
-      <div class="vt-toolbar">
-        <span style="font-size:13.5px;color:var(--text-secondary);">
-          Click any mockup card to export a crisp <strong style="color:var(--text);font-family:var(--font-mono);font-size:12px;">1200×900 PNG</strong>.
-        </span>
-        <div class="vt-zoom-control">
-          <label for="uiZoomSlider">Zoom</label>
-          <input
-            type="range"
-            id="uiZoomSlider"
-            class="vt-range"
-            style="width:110px;"
-            min="150"
-            max="280"
-            step="5"
-            value="${zoomVal}"
-          >
-          <span id="uiZoomLabel" style="font-family:var(--font-mono);color:var(--text);">${zoomVal}px</span>
-        </div>
-      </div>
-
       <div class="vt-ui-grid">
         ${UI_SHOWCASES_DATA.filter(item => matchesDayFilter(item, "ui")).map(slot => {
           const slideIdx = Math.min(slot.slides.length - 1, Math.max(0, wsState.activeSlides[slot.id] || 0));
@@ -5982,19 +5894,6 @@ html[data-theme="light"] .vt-canvas-stage {
       </div>
     `;
 
-    const zoomSlider = document.getElementById("uiZoomSlider");
-    const zoomLabel = document.getElementById("uiZoomLabel");
-    if (zoomSlider) {
-      zoomSlider.addEventListener("input", e => {
-        const val = Number(e.target.value) || 210;
-        wsState.uiZoom = val;
-        if (zoomLabel) zoomLabel.textContent = `${val}px`;
-        document.querySelectorAll(".vt-mockup-stage").forEach(stage => {
-          stage.style.height = `${val}px`;
-        });
-        saveWorkspaceState();
-      });
-    }
   }
 
   /* ------------------------------------------------------------------------
@@ -6869,7 +6768,7 @@ html[data-theme="light"] .vt-canvas-stage {
   let dayFilterChoice = (() => {
     try {
       const v = localStorage.getItem(DAY_FILTER_KEY) || "today";
-      return (["today", "yesterday", "all"].includes(v) || /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : "today";
+      return ["today", "yesterday", "all"].includes(v) ? v : "today";
     } catch (e) { return "today"; }
   })();
 
@@ -6907,22 +6806,15 @@ html[data-theme="light"] .vt-canvas-stage {
     Object.values(draftDays).forEach(m => m.clear());
   }
   function renderDayFilter() {
-    const bar = document.getElementById("vtDayFilter");
-    if (!bar) return null;
-    bar.hidden = wsState.activeTab === "canvas";
-    const custom = !["today", "yesterday", "all"].includes(dayFilterChoice);
-    bar.querySelectorAll("[data-day]").forEach(b => b.setAttribute("aria-pressed", String(b.getAttribute("data-day") === dayFilterChoice)));
-    const input = document.getElementById("vtDayDate");
-    input.value = custom ? dayFilterChoice : "";
-    input.classList.toggle("active", custom);
+    workspaceDateReady = true;
+    refreshDateLabels();
+    document.querySelectorAll("#vaDayPills [data-va-day]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-va-day") === dayFilterChoice));
+    });
 
     const posts = POST_DRAFTS_DATA.filter(i => matchesDayFilter(i, "post"));
     const uis = UI_SHOWCASES_DATA.filter(i => matchesDayFilter(i, "ui"));
     const replies = REPLY_TARGETS_DATA.filter(i => matchesDayFilter(i, "reply"));
-    [["tab-btn-drafts", posts], ["tab-btn-showcases", uis], ["tab-btn-replies", replies]].forEach(([id, list]) => {
-      const pill = document.querySelector("#" + id + " .vt-tab-pill-num");
-      if (pill) pill.textContent = String(list.length);
-    });
     if (wsState.activeTab === "canvas") return null;
     const current = wsState.activeTab === "showcases" ? uis : wsState.activeTab === "replies" ? replies : posts;
     if (current.length) return null;
@@ -6958,17 +6850,6 @@ html[data-theme="light"] .vt-canvas-stage {
 
   let cloudUser = null;
 
-  (function bindDayFilter() {
-    const bar = document.getElementById("vtDayFilter");
-    if (!bar) return;
-    bar.addEventListener("click", e => {
-      const b = e.target.closest("[data-day]");
-      if (b) setDayFilter(b.getAttribute("data-day"));
-    });
-    document.getElementById("vtDayDate").addEventListener("change", e => {
-      setDayFilter(e.target.value.length === 10 ? e.target.value : "today");
-    });
-  })();
   const draftRowIds = {};
   const VT = window.ViralTrayDB || null;
   const sb = VT && VT.client ? VT.client : null;
@@ -7504,6 +7385,11 @@ html[data-theme="light"] .vt-canvas-stage {
           if (fbMarks[k]) delete fbMarks[opp];
           saveFbMarks();
         },
+        getDayFilter: () => dayFilterChoice,
+        setDayFilter: (choice) => {
+          if (["today", "yesterday", "all"].includes(choice)) setDayFilter(choice);
+        },
+        openDropTime: (trigger) => openDropPopover(trigger),
         selectLegacyTab: (tabKey) => {
           wsState.activeTab = tabKey;
           renderWorkspace();

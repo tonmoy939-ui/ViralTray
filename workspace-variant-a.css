@@ -1271,3 +1271,11 @@ html[data-pro-theme="green"] .vt-va-subtab.active {
     grid-template-columns: 1fr;
   }
 }
+
+/* The redesigned header already provides spacing above the embedded cards. */
+body.vt-va-body #vaLegacyHost > .vt-workspace-wrap {
+  padding-top: 0 !important;
+}
+body.vt-va-body #vaLegacyHost > .vt-workspace-wrap > #workspacePanel {
+  margin-top: 0;
+}

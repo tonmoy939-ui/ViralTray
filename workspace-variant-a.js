@@ -454,8 +454,7 @@
       const dayPills = document.getElementById("vaDayPills");
       if (dayPills) {
         dayPills.querySelectorAll("[data-va-day]").forEach(b => {
-          const legacy = document.querySelector('#vtDayFilter [data-day="' + b.getAttribute("data-va-day") + '"]');
-          if (legacy) b.setAttribute("aria-pressed", legacy.getAttribute("aria-pressed") || "false");
+          if (this.api && this.api.getDayFilter) b.setAttribute("aria-pressed", String(this.api.getDayFilter() === b.getAttribute("data-va-day")));
         });
       }
       const subtabs = document.getElementById("vaSubtabs");
@@ -670,8 +669,7 @@
         if (dayBtn) {
           const d = dayBtn.getAttribute("data-va-day");
           document.querySelectorAll("[data-va-day]").forEach(b => b.setAttribute("aria-pressed", String(b.getAttribute("data-va-day") === d)));
-          const legacyBtn = document.querySelector('#vtDayFilter [data-day="' + d + '"]');
-          if (legacyBtn) legacyBtn.click();
+          if (this.api && this.api.setDayFilter) this.api.setDayFilter(d);
           this.renderMain();
           return;
         }
@@ -684,7 +682,7 @@
           return;
         }
         if (t.closest("#vaProfileChip") || t.closest("#vaOpenProfilesBtn")) { const b = document.getElementById("drawerOpenBtn"); if (b) b.click(); return; }
-        if (t.closest("#vaOpenDropTimeBtn")) { const b = document.getElementById("changeDropBtn"); if (b) b.click(); return; }
+        if (t.closest("#vaOpenDropTimeBtn")) { if (this.api && this.api.openDropTime) this.api.openDropTime(t.closest("#vaOpenDropTimeBtn")); return; }
         if (t.closest("#vaTipPrev")) { this.tipIdx = (this.tipIdx - 1 + TIPS.length) % TIPS.length; this.renderTipBar(); return; }
         if (t.closest("#vaTipNext")) { this.tipIdx = (this.tipIdx + 1) % TIPS.length; this.renderTipBar(); return; }
         if (t.closest("#vaTipToggle")) { this.tipsOpen = !this.tipsOpen; this.renderTipBar(); return; }
