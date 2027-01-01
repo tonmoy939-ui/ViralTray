@@ -1,0 +1,19 @@
+/* Shared ViralTray logo */
+.vt-logo-icon{display:block;width:32px;height:22px;flex:none;background:transparent;border-radius:0}
+.vt-logo-word{display:block;width:5.1966em;height:1.35em;flex:none;max-width:none;vertical-align:middle}
+.vt-logo-word .vt-wm{fill:#FFFFFF}
+.vt-logo-word .vt-wm-i{fill:#F5A524}
+html.vt-themed-logo[data-theme="light"] .vt-logo-word .vt-wm,
+body.vt-onboarding-finished[data-theme="light"] .vt-logo-word .vt-wm{fill:#0D0D0E}
+svg.vt-logo-word[data-logo-tone="dark"] path.vt-wm{fill:#0D0D0E!important}
+svg.vt-logo-word[data-logo-tone="light"] path.vt-wm{fill:#FFFFFF!important}
+:is(.zg-logo-mark,.vt-logo-mark,.logo-mark,.brand-mark,.vt-va-brand-mark,#showcase .sc-va-mark,html .brand > .logo){
+ width:32px!important;height:24px!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;
+ display:inline-flex;align-items:center;justify-content:center;flex:none;color:#F5A524
+}
+:is(.zg-logo,.vt-logo,.logo,.brand,.vt-brand-lockup,.vt-va-brand,#showcase .sc-va-brand,.tb-title) .vt-logo-icon{width:32px;height:21.04px}
+.vt-va-brand-mark{width:40px!important;height:34px!important}
+.vt-va-brand-mark .vt-logo-icon{width:40px;height:26.3px}
+.vt-brand-title{display:flex;align-items:center;line-height:1}
+.vt-suffix{white-space:nowrap}
+@media(max-width:900px){.tb-title .vt-logo-word,.tb-title .vt-suffix-wrap{display:none}}

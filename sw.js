@@ -1,6 +1,6 @@
 /* ViralTray service worker — static shell only */
 var CACHE_PREFIX = "viraltray-shell-";
-var CACHE = CACHE_PREFIX + "2027-01-01-require-login-v9";
+var CACHE = CACHE_PREFIX + "2027-01-01-new-logo-v10";
 var SCOPE = new URL(self.registration.scope);
 var ASSETS = [
   "auth-gate.js",
@@ -19,7 +19,15 @@ var ASSETS = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",
-  "icons/apple-touch-icon.png"
+  "icons/apple-touch-icon.png",
+  "icons/favicon-32.png",
+  "favicon.ico",
+  "assets/logo/favicon.svg",
+  "assets/logo/icon.svg",
+  "assets/logo/wordmark.svg",
+  "assets/logo/lockup.svg",
+  "assets/logo/logo.css",
+  "assets/logo/logo.js"
 ];
 var PAGES = [
   "index.html", "login.html", "workspace.html", "canvas.html", "dashboard.html",
