@@ -263,6 +263,12 @@ a,#foot{overflow-wrap:anywhere}
 <script src="./pwa.js" defer></script>
 <script src="./i18n-dict.js" defer></script>
 <script src="./i18n.js" defer></script>
+<link rel="stylesheet" href="./completion.css">
+<style>
+#s-ready .vt-done-form{width:100%}
+body:has(#s-ready:not([hidden])) #foot{display:none}
+#s-ready{padding-bottom:0}
+</style>
 </head>
 <body>
 <div class="vt-col">
@@ -305,7 +311,6 @@ a,#foot{overflow-wrap:anywhere}
       <div class="vt-or">OR</div>
       <button type="button" class="vt-btn vt-btn-amber" id="createBtn">Create my workspace</button>
       <button type="button" class="vt-btn vt-btn-secondary" id="haveBtn">I already have an account</button>
-      <button type="button" class="vt-link vt-center" id="demoModeBtn">Try the demo first →</button>
     </div>
   </section>
 
@@ -438,17 +443,24 @@ a,#foot{overflow-wrap:anywhere}
     <div class="vt-drafts" id="drafts"></div>
   </section>
 
-  <section class="vt-screen" id="s-ready" hidden>
-    <form novalidate>
-      <h1 class="vt-title" id="readyTitle" tabindex="-1"></h1>
-      <p class="vt-subtitle">Your first tray is ready. Open it now and start posting.</p>
-      <div class="vt-error" id="syncError" role="alert" style="margin:0 0 14px"></div>
-      <div class="vt-summary-box" id="summaryBox"></div>
+  <section class="vt-screen vt-done" id="s-ready" hidden>
+    <form novalidate class="vt-done-form">
+    <div class="vt-done-content">
+      <svg class="vt-done-check" width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="28" cy="28" r="27"></circle><path d="M17.5 28.5 24.5 35.5 38.5 21"></path></svg>
+      <h1 class="vt-done-title" id="readyTitle" tabindex="-1">You're all set</h1>
+      <p class="vt-done-profile"><span data-done="handle" translate="no"></span><span data-done="separator"> · </span><span data-done="plan"></span></p>
+      <div class="vt-done-deck">
+      <div class="vt-done-card vt-done-card--2" aria-hidden="true"><span class="vt-done-tag" data-done="tag-2" hidden></span></div>
+      <div class="vt-done-card vt-done-card--1" aria-hidden="true"><span class="vt-done-tag" data-done="tag-1" hidden></span></div>
+      <div class="vt-done-card vt-done-card--0"><span class="vt-done-tag" data-done="tag-0" hidden></span><p class="vt-done-text is-empty" data-done="text">Your first tray is being prepared…</p></div>
+      </div>
+      <div class="vt-error" id="syncError" role="alert"></div>
+    </div>
     </form>
-    <div class="vt-actions">
-      <a href="workspace.html" class="vt-btn vt-btn-amber" id="openWorkspace">Open my workspace →</a>
-      <button type="button" class="vt-btn vt-btn-secondary" id="editProfileBtn">Edit profile</button>
-      <button type="button" class="vt-link vt-center" id="signOutBtn">Sign out</button>
+    <div class="vt-actions vt-done-actions">
+      <a href="workspace.html" class="vt-done-open" id="openWorkspace">Open my workspace</a>
+      <button type="button" class="vt-done-link vt-done-edit" id="editProfileBtn">Edit profile</button>
+      <button type="button" class="vt-done-link vt-done-signout" id="signOutBtn">Sign out</button>
     </div>
   </section>
 
@@ -461,6 +473,7 @@ a,#foot{overflow-wrap:anywhere}
   <script src="supabase-client.js"></script>
 <script src="./onboarding-route.js"></script>
 <script src="confirm-email.js"></script>
+<script src="./completion.js"></script>
 <script>
 window.addEventListener("error", () => { try { const l=document.getElementById("loading"); if (l) l.hidden = true; const w=document.getElementById("s-welcome"); if (w && !document.querySelector(".vt-screen:not([hidden])")) w.hidden = false; } catch (e) {} });
 /* ==========================================================================
@@ -501,6 +514,45 @@ window.addEventListener("error", () => { try { const l=document.getElementById("
 
   // State & Query Parameter Hydration
   const params = new URLSearchParams(window.location.search);
+  // Only return to relative destinations inside this ViralTray site.
+  function safeLoginNext(value) {
+    if (typeof value !== "string" || !value) return null;
+    if (/[\u0000-\u0020\u007f\\]/.test(value) || value.startsWith("//")) return null;
+    const pathOnly = value.split(/[?#]/, 1)[0];
+    if (!pathOnly) return null;
+    let decoded = pathOnly;
+    try {
+      for (let i = 0; i < 4; i++) {
+        const nextDecoded = decodeURIComponent(decoded);
+        if (nextDecoded === decoded) break;
+        decoded = nextDecoded;
+        if (i === 3) return null;
+      }
+    } catch (e) { return null; }
+    if (/[\u0000-\u0020\u007f\\]/.test(decoded) || decoded.startsWith("//")) return null;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(decoded)) return null;
+    let relative = value.startsWith("./") ? value.slice(2) : value;
+    const parts = decoded.replace(/^\.\//, "").split("/");
+    if (parts.some(p => p === "." || p === "..")) return null;
+    if (relative.startsWith("/") && !relative.startsWith("/ViralTray/")) return null;
+    try {
+      const base = new URL("/ViralTray/", location.origin);
+      const url = new URL(relative, base);
+      if (url.origin !== location.origin || !url.pathname.startsWith("/ViralTray/")) return null;
+      let finalPath = decodeURIComponent(url.pathname);
+      if (!finalPath.startsWith("/ViralTray/") || finalPath.includes("\\")) return null;
+      if (finalPath.split("/").some(p => p === "." || p === "..")) return null;
+      if (finalPath === "/ViralTray/login.html" || finalPath === "/ViralTray/login") return null;
+      return url.pathname + url.search + url.hash;
+    } catch (e) { return null; }
+  }
+  const requestedNext = safeLoginNext(params.get("next"));
+  function goToRequestedNext() {
+    if (!requestedNext) return false;
+    location.replace(requestedNext);
+    return true;
+  }
+
   const queryPlan = params.get("plan");
   const queryMode = params.get("mode");
   const BUILTIN = (window.ViralTrayNiches ? window.ViralTrayNiches.list.map(n => n.name) : []).concat(["AI Tools", "UI/UX Design", "SaaS & Startups", "Marketing & Growth", "Indie Hacking", "Frontend Craft"]);
@@ -608,6 +660,7 @@ const CREATOR_SUGGESTIONS = [
   let authBusy = false;
 
   function show(id, dir) {
+    if (window.ViralTrayCompletion) window.ViralTrayCompletion.stop($("s-ready"));
     clearTimeout(autoTimer);
     clearTimeout(focusTimer);
     $("loading").hidden = true;
@@ -762,6 +815,7 @@ const CREATOR_SUGGESTIONS = [
   }
 
   function afterLogin(row) {
+    if (goToRequestedNext()) return;
     if (profileReady(row)) reset("s-ready");
     else go("s-plan");
   }
@@ -824,6 +878,7 @@ const CREATOR_SUGGESTIONS = [
       if (await onboardingRedirectNeeded(returningUser)) { location.assign("./onboarding.html"); return; }
       if (returningUser) {
         const returningProfile = await window.ViralTrayDB.loadProfile(returningUser.id);
+        if (goToRequestedNext()) return;
         if (profileReady(returningProfile)) { reset("s-ready"); return; }
       }
       go("s-plan");
@@ -843,7 +898,7 @@ const CREATOR_SUGGESTIONS = [
 
     const db = window.ViralTrayDB;
     if (!db || !db.client) {
-      showStep1Error("Sign-in service could not load. Check your connection, or try the demo from the first screen.");
+      showStep1Error("Sign-in service could not load. Check your connection and try again.");
       return;
     }
 
@@ -902,11 +957,6 @@ const CREATOR_SUGGESTIONS = [
       step1SubmitBtn.textContent = originalLabel;
       if (next) next();
     }
-  });
-
-  $("demoModeBtn").addEventListener("click", () => {
-    try { localStorage.setItem("viraltray-demo-mode", "1"); } catch (e) {}
-    window.location.href = "workspace.html?demo=1";
   });
 
   /* ---------- Plan, platform, handle ---------- */
@@ -1167,8 +1217,7 @@ const CREATOR_SUGGESTIONS = [
       localStorage.setItem("viraltray-profile", JSON.stringify(profilePayload));
     } catch (err) {}
 
-    const isDemo = (() => { try { return localStorage.getItem("viraltray-demo-mode") === "1"; } catch (e) { return false; } })();
-    if (!isDemo && window.ViralTrayDB && window.ViralTrayDB.client) {
+    if (window.ViralTrayDB && window.ViralTrayDB.client) {
       try {
         const user = await window.ViralTrayDB.getUser();
         if (user) {
@@ -1292,10 +1341,9 @@ const CREATOR_SUGGESTIONS = [
   /* ---------- Ready ---------- */
   document.querySelector("#s-ready form").addEventListener("submit", e => { e.preventDefault(); $("openWorkspace").click(); });
   function renderSummary() {
-    const planText = state.plan === "pro" ? "Creator Pro ($20/mo)" : "Early Bird ($15/mo)";
-    $("readyTitle").textContent = `You're all set, ${state.handle} 🎉`;
-    $("summaryBox").innerHTML = [["Plan", planText], ["Platform", state.platform], ["Handle", state.handle], ["Niches", state.niches.join(", ")]]
-      .map(r => `<div class="vt-summary-row"><span>${r[0]}</span><strong>${escapeHtml(r[1])}</strong></div>`).join("");
+    window.ViralTrayCompletion.show($("s-ready"), {
+      fallback: { x_handle: state.handle, plan: state.plan, niche: state.niches.join(",") }
+    });
   }
   $("editProfileBtn").addEventListener("click", () => go("s-plan"));
 
@@ -1338,7 +1386,8 @@ const CREATOR_SUGGESTIONS = [
         showOAuthErr(/provider is not enabled|Unsupported provider/i.test(d)
           ? "That sign-in option isn't switched on yet. Use email for now."
           : "Sign-in didn't finish: " + d);
-        window.history.replaceState(null, "", location.pathname);
+        const keptNext = new URLSearchParams(location.search).get("next");
+          window.history.replaceState(null, "", location.pathname + (keptNext ? "?next=" + encodeURIComponent(keptNext) : ""));
       }
     } catch (e) {}
     document.querySelectorAll(".vt-oauth").forEach(btn => {
@@ -1354,7 +1403,7 @@ const CREATOR_SUGGESTIONS = [
         try {
           const { error } = await db.client.auth.signInWithOAuth({
             provider: provider,
-            options: { redirectTo: location.origin + location.pathname }
+            options: { redirectTo: location.origin + location.pathname + (requestedNext ? "?next=" + encodeURIComponent(requestedNext) : "") }
           });
           if (error) {
             btn.disabled = false; label.textContent = orig;
@@ -1426,6 +1475,7 @@ const CREATOR_SUGGESTIONS = [
         return;
       }
       if (!row) row = await db.loadProfile(session.user.id);
+      if (!(p && p.get("type") === "recovery") && goToRequestedNext()) return;
       reset(profileReady(row) ? "s-ready" : "s-plan");
     } catch (e) {
       startSignedOut();

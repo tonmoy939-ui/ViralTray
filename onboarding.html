@@ -1,6 +1,10 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html data-vt-auth="pending" lang="en" data-theme="dark">
 <head>
+<style>html[data-vt-auth="pending"] { background: #0A0A0B; }
+html[data-vt-auth="pending"] body, html[data-vt-auth="pending"] body * { visibility: hidden !important; pointer-events: none !important; }</style>
+<script src="./require-login.js"></script>
+<noscript><meta http-equiv="refresh" content="0;url=./login.html"></noscript>
 <script src="auth-gate.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -81,6 +85,30 @@ input:focus{border-color:#F59E0B}
 <script src="./pwa.js" defer></script>
 <script src="./i18n-dict.js" defer></script>
 <script src="./i18n.js" defer></script>
+<link rel="stylesheet" href="./completion.css">
+<style>
+body.vt-onboarding-finished {
+ --bg:#09090B; --surface:#111114; --elevated:#18181B; --border:#27272A; --border-hover:#3F3F46;
+ --text:#FAFAFA; --text-secondary:#A1A1AA;
+ color:var(--text);
+}
+body.vt-onboarding-finished[data-theme="light"] {
+ --bg:#FAFAFA; --surface:#FFFFFF; --elevated:#FFFFFF; --border:#E4E4E7; --border-hover:#D4D4D8;
+ --text:#09090B; --text-secondary:#52525B; color-scheme:light;
+}
+body.vt-onboarding-finished .topbar{border-color:var(--border)}
+body.vt-onboarding-finished .topbar .logo{color:var(--text)}
+body.vt-onboarding-finished .vt-onboarding-actions{justify-content:flex-end}
+body.vt-onboarding-finished #signOut{display:none!important}
+body.vt-onboarding-finished .wrap{display:flex;flex-direction:column;max-width:452px;min-height:calc(100dvh - 60px);padding:0 16px 24px}
+body.vt-onboarding-finished #finish{width:100%;padding-top:8px}
+#finishTheme{display:none;width:36px;height:36px;border:1px solid var(--border);border-radius:50%;background:var(--elevated);color:var(--text);align-items:center;justify-content:center;padding:0}
+body.vt-onboarding-finished #finishTheme{display:inline-flex}
+body.vt-onboarding-finished[data-theme="light"] .vt-lang-switch{background:#FFFFFF;color:#52525B}
+body.vt-onboarding-finished[data-theme="light"] .vt-lang-switch button{color:#52525B}
+body.vt-onboarding-finished[data-theme="light"] .vt-lang-switch button[aria-pressed="true"]{background:#F59E0B;color:#09090B}
+#finish .vt-done-message{color:var(--text-secondary);font-size:13px;margin:12px 0 0}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -137,20 +165,30 @@ input:focus{border-color:#F59E0B}
       </div>
     </form>
   </section>
-  <section class="card" id="finish" hidden aria-live="polite">
-    <img class="finish-icon" src="./icons/icon-192.png" alt="">
-    <h1 id="finishTitle" tabindex="-1">Your first tray is being prepared</h1>
-    <p class="sub" id="finishText" style="margin-top:10px">Your preferences are saved. ViralTray is writing your first posts, ideas and replies.</p>
-    <div class="progress" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span style="width:100%"></span></div>
-    <div class="summary" id="summary" style="margin-top:0"></div>
-    <div class="actions"><a href="./workspace.html" class="primary full" id="openWorkspace">Open my workspace →</a></div>
-    <p class="hint" style="margin-top:14px">You can change your topics, creators and tone anytime in your <a href="./dashboard.html">dashboard</a>.</p>
+  <section class="vt-done" id="finish" hidden aria-live="polite">
+    <div class="vt-done-content">
+      <svg class="vt-done-check" width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="28" cy="28" r="27"></circle><path d="M17.5 28.5 24.5 35.5 38.5 21"></path></svg>
+      <h1 class="vt-done-title" id="finishTitle" tabindex="-1">You're all set</h1>
+      <p class="vt-done-profile"><span data-done="handle" translate="no"></span><span data-done="separator"> · </span><span data-done="plan"></span></p>
+      <div class="vt-done-deck">
+      <div class="vt-done-card vt-done-card--2" aria-hidden="true"><span class="vt-done-tag" data-done="tag-2" hidden></span></div>
+      <div class="vt-done-card vt-done-card--1" aria-hidden="true"><span class="vt-done-tag" data-done="tag-1" hidden></span></div>
+      <div class="vt-done-card vt-done-card--0"><span class="vt-done-tag" data-done="tag-0" hidden></span><p class="vt-done-text is-empty" data-done="text">Your first tray is being prepared…</p></div>
+      </div>
+      <p class="vt-done-message" id="finishText" hidden></p>
+    </div>
+    <div class="vt-done-actions">
+      <a href="./workspace.html" class="vt-done-open" id="openWorkspace">Open my workspace</a>
+      <a href="./dashboard.html" class="vt-done-link vt-done-edit" id="editProfileBtn">Edit profile</a>
+      <button type="button" class="vt-done-link vt-done-signout" id="finishSignOut">Sign out</button>
+    </div>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="supabase-client.js"></script>
 <script src="onboarding-route.js"></script>
 <script src="niches.js"></script>
+<script src="./completion.js"></script>
 <script src="onboarding.js"></script>
 </body>
 </html>

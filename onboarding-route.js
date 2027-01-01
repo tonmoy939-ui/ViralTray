@@ -56,7 +56,6 @@
   var auto = page === "dashboard.html" || page === "canvas.html" ||
     ((page === "index.html" || page === "") && callback);
   if (!auto || recovery()) return;
-  if (page === "canvas.html" && new URLSearchParams(location.search).get("demo") === "1") return;
 
   VT.getSession().then(function (session) {
     if (session && session.user) return redirectIfNeeded(session.user);

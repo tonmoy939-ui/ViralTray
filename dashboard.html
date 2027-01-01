@@ -1,6 +1,10 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html data-vt-auth="pending" lang="en" data-theme="dark">
 <head>
+<style>html[data-vt-auth="pending"] { background: #0A0A0B; }
+html[data-vt-auth="pending"] body, html[data-vt-auth="pending"] body * { visibility: hidden !important; pointer-events: none !important; }</style>
+<script src="./require-login.js"></script>
+<noscript><meta http-equiv="refresh" content="0;url=./login.html"></noscript>
 <script src="auth-gate.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -219,7 +223,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#F59E0B}
 
       document.getElementById("signOutBtn").addEventListener("click", async function () {
         await VT.signOut();
-        location.href = "login.html";
+        window.ViralTrayRequireLogin.redirect();
       });
 
       var [prof, tasteRes, fbRes, showRef] = await Promise.all([

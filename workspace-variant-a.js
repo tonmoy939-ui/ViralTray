@@ -193,11 +193,7 @@
           if (Array.isArray(parsed)) { this.forLater = parsed; return; }
         }
       } catch (e) {}
-      this.forLater = [
-        { id: "fl-demo-1", local_id: "demo-1", title: "Thread about building in public", draft_text: "Shipped a small feature in 2 hours that users immediately loved. Sometimes speed > perfection.\n\nBuilding in public pays off.", post_date: "2027-01-02", sort_order: 0 },
-        { id: "fl-demo-2", local_id: "demo-2", title: "Hot take on AI tools", draft_text: "Most AI tools are just wrappers with better marketing.\n\nThe real moat is taste + distribution.\nChange my mind.", post_date: "2027-01-02", sort_order: 1 },
-        { id: "fl-demo-3", local_id: "demo-3", title: "Why simplicity wins", draft_text: "Deleting half my dashboard made our product 10x clearer.\n\nSimplicity isn't less.\nIt's intentional.", post_date: "2027-01-01", sort_order: 2 }
-      ];
+      this.forLater = [];
     },
 
     saveForLaterLocal() {
@@ -456,6 +452,12 @@
     renderMain() {
       const titleEl = document.getElementById("vaPageTitle");
       const dayPills = document.getElementById("vaDayPills");
+      if (dayPills) {
+        dayPills.querySelectorAll("[data-va-day]").forEach(b => {
+          const legacy = document.querySelector('#vtDayFilter [data-day="' + b.getAttribute("data-va-day") + '"]');
+          if (legacy) b.setAttribute("aria-pressed", legacy.getAttribute("aria-pressed") || "false");
+        });
+      }
       const subtabs = document.getElementById("vaSubtabs");
       const content = document.getElementById("vaContent");
       const legacyHost = document.getElementById("vaLegacyHost");

@@ -1,9 +1,12 @@
 /* ViralTray service worker — static shell only */
 var CACHE_PREFIX = "viraltray-shell-";
-var CACHE = CACHE_PREFIX + "2026-12-31-preview-ai-bar-v8";
+var CACHE = CACHE_PREFIX + "2027-01-01-require-login-v9";
 var SCOPE = new URL(self.registration.scope);
 var ASSETS = [
   "auth-gate.js",
+  "require-login.js",
+  "completion.css",
+  "completion.js",
   "supabase-client.js",
   "confirm-email.js",
   "onboarding-route.js",

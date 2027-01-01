@@ -4,7 +4,6 @@
   var $ = function (id) { return document.getElementById(id); };
   var VT = window.ViralTrayDB;
   var params = new URLSearchParams(location.search);
-  var demo = params.get("demo") === "1";
   var NI = ["AI Tools", "UI/UX Design", "SaaS & Startups", "Marketing & Growth", "Indie Hacking", "Frontend Craft"];
   var TONES = [
     ["sharp-casual", "Sharp & casual", "Clear opinions, relaxed wording."],
@@ -244,10 +243,6 @@
 
   async function generate() {
     var route = window.ViralTrayOnboarding;
-    if (demo) {
-      $("finishText").textContent = "This is a preview. No preferences were saved and no tray was generated.";
-      return;
-    }
     route.setGeneration(user.id, "running");
     try {
       var session = await VT.getSession();
@@ -270,9 +265,13 @@
       if (!made) throw new Error("No tray generated");
       route.setGeneration(user.id, "done");
       $("finishText").textContent = "Your preferences are saved and your first drafts are ready to open.";
+      $("finishText").hidden = true;
+      window.ViralTrayCompletion.refresh($("finish"));
     } catch (e) {
       route.setGeneration(user.id, "failed");
       $("finishText").textContent = "Your preferences are saved. We couldn’t prepare your tray right now, so ViralTray will try again automatically at your daily tray time.";
+      $("finishText").hidden = false;
+      window.ViralTrayCompletion.refresh($("finish"));
     }
   }
 
@@ -289,51 +288,42 @@
         onboarding_completed: true,
         onboarding_completed_at: new Date().toISOString()
       };
-      if (!demo) {
-        var session = await VT.getSession();
-        if (!session || !session.user || session.user.id !== user.id) {
-          location.replace("./login.html?mode=login");
-          return;
-        }
-        var current = await VT.client.from("profiles").select("*").eq("id", user.id).maybeSingle();
-        if (current.error) throw current.error;
-        profile = current.data;
-        if (profile && profile.suspended) throw new Error("This account is suspended.");
-        if (profile && !window.ViralTrayOnboarding.needs(profile)) {
-          location.replace("./workspace.html");
-          return;
-        }
-        await saveGoal(state.goal);
-        if (!profile || !profile.timezone) {
-          try { fields.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka"; }
-          catch (e) { fields.timezone = "Asia/Dhaka"; }
-        }
-        if (!profile || !profile.email) fields.email = user.email || "";
-        if (!profile || !profile.x_handle) {
-          var provider = user.app_metadata && user.app_metadata.provider;
-          var meta = user.user_metadata || {};
-          var own = (provider === "twitter" || provider === "x") ? normalizeHandle(meta.user_name || meta.preferred_username || meta.screen_name || "") : null;
-          if (own) fields.x_handle = own;
-        }
-        var saved = await VT.saveProfile(user.id, fields);
-        if (!saved || saved.error) throw (saved && saved.error) || new Error("Save failed");
-        var verified = await VT.client.from("profiles").select("*").eq("id", user.id).maybeSingle();
-        if (verified.error || !verified.data || !verified.data.onboarding_completed_at) throw new Error("Save not confirmed");
-        saveLocal(verified.data);
+      var session = await VT.getSession();
+      if (!session || !session.user || session.user.id !== user.id) {
+        location.replace("./login.html?mode=login");
+        return;
       }
+      var current = await VT.client.from("profiles").select("*").eq("id", user.id).maybeSingle();
+      if (current.error) throw current.error;
+      profile = current.data;
+      if (profile && profile.suspended) throw new Error("This account is suspended.");
+      if (profile && !window.ViralTrayOnboarding.needs(profile)) {
+        location.replace("./workspace.html");
+        return;
+      }
+      await saveGoal(state.goal);
+      if (!profile || !profile.timezone) {
+        try { fields.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka"; }
+        catch (e) { fields.timezone = "Asia/Dhaka"; }
+      }
+      if (!profile || !profile.email) fields.email = user.email || "";
+      if (!profile || !profile.x_handle) {
+        var provider = user.app_metadata && user.app_metadata.provider;
+        var meta = user.user_metadata || {};
+        var own = (provider === "twitter" || provider === "x") ? normalizeHandle(meta.user_name || meta.preferred_username || meta.screen_name || "") : null;
+        if (own) fields.x_handle = own;
+      }
+      var saved = await VT.saveProfile(user.id, fields);
+      if (!saved || saved.error) throw (saved && saved.error) || new Error("Save failed");
+      var verified = await VT.client.from("profiles").select("*").eq("id", user.id).maybeSingle();
+      if (verified.error || !verified.data || !verified.data.onboarding_completed_at) throw new Error("Save not confirmed");
+      saveLocal(verified.data);
       $("setup").hidden = true;
       $("finish").hidden = false;
-      var tone = TONES.filter(function (t) { return t[0] === state.tone; })[0];
-      var summary = $("summary"); summary.textContent = "";
-      [
-        "Topics: " + state.niches.join(", "),
-        "Creators: " + state.creators.join(", "),
-        "Tone: " + (tone ? tone[1] : state.tone),
-        state.goal ? "Goal: " + state.goal : ""
-      ].filter(Boolean).forEach(function (line) {
-        var d = document.createElement("div"); d.textContent = line; summary.appendChild(d);
-      });
-      if (demo) $("openWorkspace").href = "./workspace.html?demo=1";
+      document.body.classList.add("vt-onboarding-finished");
+      setupFinishTheme();
+      $("finishText").hidden = true;
+      window.ViralTrayCompletion.show($("finish"), { fallback: verified.data });
       $("finishTitle").focus({ preventScroll: true });
       window.scrollTo(0, 0);
       generate();
@@ -399,9 +389,35 @@
       }
     });
   });
+  function setupFinishTheme() {
+    if ($("finishTheme")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "finishTheme";
+    btn.setAttribute("aria-label", "Toggle color theme");
+    btn.title = "Toggle Light / Dark theme";
+    function apply(theme) {
+      document.body.setAttribute("data-theme", theme);
+      btn.innerHTML = theme === "light"
+        ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+        : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    }
+    var initial = "dark";
+    try { if (localStorage.getItem("viraltray-theme") === "light") initial = "light"; } catch (e) {}
+    apply(initial);
+    btn.addEventListener("click", function () {
+      var next = document.body.getAttribute("data-theme") === "light" ? "dark" : "light";
+      apply(next);
+      try { localStorage.setItem("viraltray-theme", next); } catch (e) {}
+    });
+    var host = document.querySelector(".vt-onboarding-actions") || document.querySelector(".topbar");
+    host.appendChild(btn);
+  }
+  $("finishSignOut").addEventListener("click", function () { $("signOut").click(); });
+
   $("signOut").addEventListener("click", async function () {
     await VT.signOut();
-    location.replace("./login.html?mode=login");
+    window.ViralTrayRequireLogin.redirect();
   });
 
   function showStatus(text, retry) {
@@ -414,26 +430,24 @@
   async function init() {
     showStatus("Loading your profile…", false);
     try {
-      if (!demo) {
-        if (!VT || !VT.client || !window.ViralTrayOnboarding) throw new Error("Unavailable");
-        var session = await VT.getSession();
-        if (!session || !session.user) { location.replace("./login.html?mode=login"); return; }
-        user = session.user;
-        $("signOut").hidden = false;
-        var res = await VT.client.from("profiles").select("*").eq("id", user.id).maybeSingle();
-        if (res.error) throw res.error;
-        profile = res.data;
-        if (profile && profile.suspended) { location.replace("./workspace.html"); return; }
-        if (profile && !window.ViralTrayOnboarding.needs(profile)) { location.replace("./workspace.html"); return; }
-        if (profile) {
-          state.niches = (curated ? curated.split(profile.niche) : String(profile.niche || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean)).slice(0, 5);
-          (profile.favorite_creators || []).forEach(function (raw) {
-            var h = normalizeHandle(raw);
-            if (h && !has(state.creators, h) && state.creators.length < 5) state.creators.push(h);
-          });
-          var maintenance = await VT.applyMaintenanceAndBanner(profile);
-          if (maintenance && maintenance.blocked) return;
-        }
+      if (!VT || !VT.client || !window.ViralTrayOnboarding) throw new Error("Unavailable");
+      var session = await VT.getSession();
+      if (!session || !session.user) { location.replace("./login.html?mode=login"); return; }
+      user = session.user;
+      $("signOut").hidden = false;
+      var res = await VT.client.from("profiles").select("*").eq("id", user.id).maybeSingle();
+      if (res.error) throw res.error;
+      profile = res.data;
+      if (profile && profile.suspended) { location.replace("./workspace.html"); return; }
+      if (profile && !window.ViralTrayOnboarding.needs(profile)) { location.replace("./workspace.html"); return; }
+      if (profile) {
+        state.niches = (curated ? curated.split(profile.niche) : String(profile.niche || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean)).slice(0, 5);
+        (profile.favorite_creators || []).forEach(function (raw) {
+          var h = normalizeHandle(raw);
+          if (h && !has(state.creators, h) && state.creators.length < 5) state.creators.push(h);
+        });
+        var maintenance = await VT.applyMaintenanceAndBanner(profile);
+        if (maintenance && maintenance.blocked) return;
       }
       $("statusCard").hidden = true;
       $("setup").hidden = false;

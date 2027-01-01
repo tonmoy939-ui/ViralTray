@@ -1,6 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html data-vt-auth="pending" lang="en">
 <head>
+<style>html[data-vt-auth="pending"] { background: #0A0A0B; }
+html[data-vt-auth="pending"] body, html[data-vt-auth="pending"] body * { visibility: hidden !important; pointer-events: none !important; }</style>
+<script src="./require-login.js"></script>
+<noscript><meta http-equiv="refresh" content="0;url=./login.html"></noscript>
 <script>try {
   var _t = localStorage.getItem("viraltray-theme");
   var _pt = localStorage.getItem("viraltray-pro-theme");
@@ -403,9 +407,15 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
 
   function loadAll() {
     var db = window.ViralTrayDB;
-    if (!db || !db.getSession) return Promise.resolve(starterItems());
+    if (!db || !db.getSession) {
+      window.ViralTrayRequireLogin.redirect();
+      return Promise.resolve({ items: [], dates: [] });
+    }
     return db.getSession().then(function (session) {
-      if (!session) return starterItems();
+      if (!session) {
+        window.ViralTrayRequireLogin.redirect();
+        return { items: [], dates: [] };
+      }
       db.recordActivity(session.user.id);
       return db.client.from("canvas_items").select("*").eq("user_id", session.user.id).order("day_date", { ascending: false }).order("sort_order", { ascending: true }).then(function (res) {
         if (res.error || !res.data || !res.data.length) return starterItems();

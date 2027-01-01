@@ -19,7 +19,7 @@
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
   } else {
-    console.warn("[ViralTray] supabase-js failed to load; running in local/demo mode.");
+    console.warn("[ViralTray] supabase-js failed to load.");
   }
 
   // Capture ?ref=CODE into localStorage without affecting existing login flow
@@ -116,8 +116,12 @@
 
   async function signOut() {
     try { localStorage.removeItem("viraltray-demo-mode"); } catch (e) {}
-    if (!client) return;
-    try { await client.auth.signOut(); } catch (e) {}
+    var guard = window.ViralTrayRequireLogin;
+    if (guard) guard.hide();
+    try {
+      if (client) await client.auth.signOut();
+    } catch (e) {}
+    if (guard) guard.signedOut();
   }
 
   async function loadProfile(userId) {
@@ -280,12 +284,7 @@
     getAppSettings: getAppSettings,
     recordActivity: recordActivity,
     applyMaintenanceAndBanner: applyMaintenanceAndBanner,
-    isDemoMode: function () {
-      try {
-        if (new URLSearchParams(location.search).get("demo") === "1") return true;
-        return localStorage.getItem("viraltray-demo-mode") === "1";
-      } catch (e) { return false; }
-    },
     todayISO: todayISO
   };
+  if (window.ViralTrayRequireLogin) window.ViralTrayRequireLogin.start();
 })();
