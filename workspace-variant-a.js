@@ -368,6 +368,98 @@
   };
   window.VTBulbHelper = VTBulbHelper;
 
+
+  window.VTInfoPanel = {
+    sanitizeUrl(raw) {
+      if (!raw || typeof raw !== "string") return null;
+      const t = raw.trim();
+      if (!t || t.toLowerCase() === "none" || t.toLowerCase() === "null") return null;
+      try {
+        const u = new URL(t);
+        if (u.protocol === "https:" || u.protocol === "http:") return u.href;
+      } catch (e) {}
+      return null;
+    },
+    typeLabel(t) {
+      const map = {
+        social_post: "Social post",
+        blog: "Blog",
+        book_excerpt: "Book excerpt",
+        code_snippet: "Code snippet",
+        news: "News",
+        design_showcase: "Design showcase",
+        none: "Original angle"
+      };
+      return map[t] || (t ? String(t).replace(/_/g, " ") : "Source");
+    },
+    renderPopover(opts) {
+      const id = opts.id || "";
+      const tab = opts.tab || "post_drafts";
+      const safeUrl = this.sanitizeUrl(opts.sourceUrl);
+      const handle = opts.sourceHandle || "";
+      const platform = opts.sourcePlatform || (safeUrl ? "Web" : "");
+      const sourceType = opts.sourceType || (safeUrl ? "social_post" : "none");
+      const thumb = this.sanitizeUrl(opts.sourceThumbnail);
+      const rating = opts.rating || "";
+      const captions = Array.isArray(opts.captions) ? opts.captions.filter(Boolean) : [];
+      const baCaption = opts.beforeAfterCaption || "";
+      const whyText = opts.whyText || "";
+      const liked = !!opts.liked;
+      const disliked = !!opts.disliked;
+      const tr = (k, fb) => bulbTr(k, fb);
+
+      let html = '<div class="vt-why-popover vt-source-popover" role="dialog" aria-label="Source and credit info" id="vt-info-' + esc(id) + '" hidden>';
+      html += '<div class="vt-source-head">' +
+        '<span class="vt-source-title">' + hi("info", 14) + '<span>' + esc(tr("info_panel_source", "Original source")) + '</span></span>' +
+        (rating ? '<span class="vt-source-rating">' + esc(tr("info_panel_rating", "Rating")) + ': ' + esc(rating) + '</span>' : '') +
+      '</div>';
+
+      html += '<div class="vt-source-box">';
+      if (thumb) html += '<img class="vt-source-thumb" src="' + esc(thumb) + '" alt="Source thumbnail" loading="lazy">';
+      html += '<div class="vt-source-meta">';
+      html += '<div class="vt-source-badges">';
+      if (platform) html += '<span class="vt-source-pill">' + esc(platform) + '</span>';
+      html += '<span class="vt-source-pill is-type">' + esc(this.typeLabel(sourceType)) + '</span>';
+      if (handle) html += '<span class="vt-source-handle">' + esc(handle) + '</span>';
+      html += '</div>';
+      if (safeUrl) {
+        html += '<a class="vt-source-link" href="' + esc(safeUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(tr("info_panel_open_source", "Open source")) + ' ↗</a>';
+      } else {
+        html += '<span class="vt-source-none">' + esc(tr("info_panel_no_source", "Original angle (no external link)")) + '</span>';
+      }
+      html += '</div></div>';
+
+      if (whyText) {
+        html += '<div class="vt-source-sec"><div class="vt-source-sec-lbl">' + esc(tr("info_panel_why", "Why this draft")) + '</div><div class="vt-why-txt">' + esc(whyText) + '</div></div>';
+      }
+
+      if (captions.length) {
+        html += '<div class="vt-source-sec"><div class="vt-source-sec-lbl">' + esc(tr("info_panel_credit_captions", "Credit captions")) + '</div><div class="vt-credit-list">';
+        captions.slice(0, 3).forEach((cap, idx) => {
+          html += '<div class="vt-credit-row"><span class="vt-credit-txt">' + esc(cap) + '</span><button type="button" class="vt-credit-copy" data-info-copy="' + esc(cap) + '" data-info-id="' + esc(id) + '" data-info-tab="' + esc(tab) + '">' + esc(tr("info_panel_copy", "Copy")) + '</button></div>';
+        });
+        html += '</div></div>';
+      }
+
+      if (baCaption) {
+        html += '<div class="vt-source-sec"><div class="vt-source-sec-lbl">' + esc(tr("info_panel_before_after", "Before / after caption")) + '</div>' +
+          '<div class="vt-credit-row is-ba"><span class="vt-credit-txt">' + esc(baCaption) + '</span><button type="button" class="vt-credit-copy" data-info-copy="' + esc(baCaption) + '" data-info-id="' + esc(id) + '" data-info-tab="' + esc(tab) + '">' + esc(tr("info_panel_copy", "Copy")) + '</button></div>' +
+        '</div>';
+      }
+
+      html += '<div class="vt-source-fb">' +
+        '<span class="vt-source-fb-lbl">' + esc(tr("info_panel_feedback", "Help AI learn")) + '</span>' +
+        '<div class="vt-source-fb-btns">' +
+          '<button type="button" class="vt-info-vote-btn ' + (liked ? 'is-like' : '') + '" data-info-vote="like" data-info-tab="' + esc(tab) + '" data-info-id="' + esc(id) + '" aria-pressed="' + liked + '">' + hi("thumbsUp", 14) + '<span>' + esc(tr("info_panel_like", "Like")) + '</span></button>' +
+          '<button type="button" class="vt-info-vote-btn ' + (disliked ? 'is-dislike' : '') + '" data-info-vote="dislike" data-info-tab="' + esc(tab) + '" data-info-id="' + esc(id) + '" aria-pressed="' + disliked + '">' + hi("thumbsDown", 14) + '<span>' + esc(tr("info_panel_dislike", "Dislike")) + '</span></button>' +
+        '</div>' +
+      '</div>';
+
+      html += '</div>';
+      return html;
+    }
+  };
+
   window.VTVariantA = {
     initialized: false,
     api: null,
@@ -1218,13 +1310,24 @@
           '<div class="vt-va-card-top">' +
             (viralLabel(vObj.score) ? '<span class="vt-viral-pill' + (viralLabel(vObj.score) === "Viral score: Low" ? ' is-low' : viralLabel(vObj.score) === "Viral score: Medium" ? ' is-medium' : '') + '"><span>' + esc(viralLabel(vObj.score)) + '</span></span>' : "") +
             '<div class="vt-va-card-tools">' +
-              (whyText ? '<div class="vt-info-wrap">' +
-                '<button type="button" class="vt-info-btn" data-va-info="' + esc(item.id) + '" aria-label="Why this draft" title="Why this draft" aria-expanded="false" aria-controls="vt-why-' + esc(item.id) + '">' + hi("info", 17) + '</button>' +
-                '<div class="vt-why-popover" role="note" id="vt-why-' + esc(item.id) + '" hidden>' +
-                  '<div class="vt-why-popover-title"><span class="vt-why-popover-ico">' + hi("bulb", 15) + '</span><span>Why this draft</span></div>' +
-                  '<div class="vt-why-txt">' + esc(whyText) + '</div>' +
-                '</div>' +
-              '</div>' : "") +
+              ('<div class="vt-info-wrap">' +
+                '<button type="button" class="vt-info-btn" data-va-info="' + esc(item.id) + '" aria-label="Source, rating and credit info" title="Source & credit info" aria-expanded="false" aria-controls="vt-info-' + esc(item.id) + '">' + hi("info", 17) + '</button>' +
+                window.VTInfoPanel.renderPopover({
+                  id: item.id,
+                  tab: "post_drafts",
+                  sourceUrl: item.source_url || (item.quoteSource && item.quoteSource.url) || "",
+                  sourceHandle: item.source_handle || (item.quoteSource && item.quoteSource.handle) || "",
+                  sourcePlatform: item.source_platform || (item.quoteSource ? "X" : ""),
+                  sourceType: item.source_type || (item.source_url ? "social_post" : "none"),
+                  sourceThumbnail: item.source_thumbnail || "",
+                  rating: item.source_rating || vObj.score || "",
+                  captions: item.credit_captions || item.captions || (item.source_handle ? ["Inspired by " + item.source_handle + " — adapted for your niche."] : []),
+                  beforeAfterCaption: item.before_after_caption || "",
+                  whyText: whyText,
+                  liked: liked,
+                  disliked: disliked
+                }) +
+              '</div>') +
               '<div class="vt-more-wrap">' +
                 '<button type="button" class="vt-more-btn" data-va-menu-btn="' + esc(item.id) + '" aria-label="More options" title="More options" aria-expanded="' + isMenuOpen + '">' + hi("more", 18) + '</button>' +
                 '<div class="vt-more-menu"' + (isMenuOpen ? "" : " hidden") + '>' +

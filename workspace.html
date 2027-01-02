@@ -5857,15 +5857,31 @@ html[data-theme="light"] .vt-canvas-stage {
                     data-action="copy-ui-prompt"
                     data-ui-id="${slot.id}"
                   >Copy Prompt</button>
-                  <button
-                    type="button"
-                    class="vt-info-btn"
-                    data-action="toggle-ui-info"
-                    data-ui-id="${slot.id}"
-                    aria-expanded="${infoOpen}"
-                    aria-label="Toggle captions and prompt details for ${escapeHtml(slot.title)}"
-                    title="Captions & Design Prompt"
-                  >i</button>
+                  <div class="vt-info-wrap" style="position:relative;display:inline-flex;">
+                    <button
+                      type="button"
+                      class="vt-info-btn"
+                      data-va-legacy-info="${slot.id}"
+                      aria-expanded="false"
+                      aria-label="Source, rating and credit info for ${escapeHtml(slot.title)}"
+                      title="Source & credit info"
+                    >i</button>
+                    ${window.VTInfoPanel ? window.VTInfoPanel.renderPopover({
+                      id: slot.id,
+                      tab: "ui_ideas",
+                      sourceUrl: slot.source_url || "",
+                      sourceHandle: slot.source_handle || "",
+                      sourcePlatform: slot.source_platform || (slot.source_url ? "X" : ""),
+                      sourceType: slot.source_type || "design_showcase",
+                      sourceThumbnail: slot.source_thumbnail || "",
+                      rating: slot.source_rating || "",
+                      captions: slot.credit_captions || slot.captions || [],
+                      beforeAfterCaption: slot.before_after_caption || "",
+                      whyText: slot.prompt ? ("Design prompt: " + slot.prompt.slice(0, 140)) : "",
+                      liked: fbActive("ui_ideas", slot.id, "like"),
+                      disliked: fbActive("ui_ideas", slot.id, "dislike")
+                    }) : ""}
+                  </div>
                 </div>
               </div>
               <div class="vt-fb-bar">
@@ -5959,7 +5975,34 @@ html[data-theme="light"] .vt-canvas-stage {
                     <span style="font-size:12px;color:var(--text-muted);">· ${escapeHtml(item.time)}</span>
                     ${inRadar ? `<span class="vt-radar-badge">★ In Your Radar</span>` : ""}
                   </div>
-                  <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);">${escapeHtml(item.metrics)}</span>
+                  <div style="display:inline-flex;align-items:center;gap:8px;">
+                    <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);">${escapeHtml(item.metrics)}</span>
+                    <div class="vt-info-wrap" style="position:relative;display:inline-flex;">
+                      <button
+                        type="button"
+                        class="vt-info-btn"
+                        data-va-legacy-info="${item.id}"
+                        aria-expanded="false"
+                        aria-label="Source, rating and credit info for ${escapeHtml(item.name)}"
+                        title="Source & credit info"
+                      >i</button>
+                      ${window.VTInfoPanel ? window.VTInfoPanel.renderPopover({
+                        id: item.id,
+                        tab: "reply_drafts",
+                        sourceUrl: item.source_url || "",
+                        sourceHandle: item.source_handle || item.handle || "",
+                        sourcePlatform: item.source_platform || "X",
+                        sourceType: item.source_type || "social_post",
+                        sourceThumbnail: item.source_thumbnail || "",
+                        rating: item.source_rating || "",
+                        captions: item.credit_captions || (item.handle ? ["Replying to " + item.handle + " — " + (item.name || "creator") + "."] : []),
+                        beforeAfterCaption: "",
+                        whyText: item.postText ? ("Original post: " + item.postText.slice(0, 140)) : "",
+                        liked: fbActive("reply_drafts", item.id, "like"),
+                        disliked: fbActive("reply_drafts", item.id, "dislike")
+                      }) : ""}
+                    </div>
+                  </div>
                 </div>
 
                 <div class="vt-target-post">“${escapeHtml(item.postText)}”</div>
@@ -7181,21 +7224,32 @@ html[data-theme="light"] .vt-canvas-stage {
       draftRowMeta[lid] = Object.assign({}, meta);
       const dayKind = r.tab === "post_drafts" ? "post" : r.tab === "ui_ideas" ? "ui" : r.tab === "reply_drafts" ? "reply" : null;
       if (dayKind && meta.item) draftDays[dayKind].set(meta.item.id, String(r.day_date || "").slice(0, 10));
+      const srcPatch = {
+        source_url: r.source_url || meta.source_url || (meta.item && meta.item.source_url) || "",
+        source_handle: r.source_handle || r.source_author || meta.source_handle || (meta.item && meta.item.source_handle) || "",
+        source_platform: r.source_platform || meta.source_platform || (meta.item && meta.item.source_platform) || "",
+        source_type: r.source_type || meta.source_type || (meta.item && meta.item.source_type) || "",
+        source_thumbnail: r.source_thumbnail || meta.source_thumbnail || (meta.item && meta.item.source_thumbnail) || "",
+        source_rating: r.source_rating || meta.rating || (meta.item && meta.item.source_rating) || "",
+        credit_captions: Array.isArray(r.captions) && r.captions.length ? r.captions : (Array.isArray(meta.captions) ? meta.captions : (meta.item && meta.item.captions) || []),
+        before_after_caption: r.before_after_caption || meta.before_after_caption || (meta.item && meta.item.before_after_caption) || "",
+        inspiration_mode: r.inspiration_mode || meta.mode || (meta.item && meta.item.mode) || ""
+      };
       if (r.tab === "post_drafts" && meta.item) {
-        posts.push({ order: meta.order !== undefined ? meta.order : idx, item: meta.item });
+        posts.push({ order: meta.order !== undefined ? meta.order : idx, item: Object.assign({}, meta.item, srcPatch) });
         if (r.starred) starred.push(lid);
         if (meta.selected_variant) wsState.selectedVariants[lid] = meta.selected_variant;
         if (meta.edited && typeof meta.edited === "object") {
           Object.keys(meta.edited).forEach(v => { wsState.editedDrafts[lid + ":" + v] = meta.edited[v]; });
         }
       } else if (r.tab === "ui_ideas" && meta.item) {
-        const slot = hydrateStarterSlideFns(Object.assign({}, meta.item, {
+        const slot = hydrateStarterSlideFns(Object.assign({}, meta.item, srcPatch, {
           captions: Array.isArray(r.captions) && r.captions.length ? r.captions : meta.item.captions,
           prompt: r.comment_prompt || meta.item.prompt
         }));
         uis.push({ order: meta.order !== undefined ? meta.order : idx, item: slot });
       } else if (r.tab === "reply_drafts" && meta.item) {
-        replies.push({ order: meta.order !== undefined ? meta.order : idx, item: meta.item });
+        replies.push({ order: meta.order !== undefined ? meta.order : idx, item: Object.assign({}, meta.item, srcPatch) });
         if (r.status === "posted") completed.push(lid);
       }
     });

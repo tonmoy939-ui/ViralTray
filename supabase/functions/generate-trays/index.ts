@@ -20,6 +20,9 @@ const DEFAULT_SETTINGS: Record<string, string> = {
     "- Sound like a sharp human creator, not a marketing bot. No hashtags spam, no emojis overload, no 'In today\'s fast-paced world'.",
     "- Specific, useful, opinionated. Short lines, line breaks like real X posts. Most posts under 280 characters unless it is a list or thread opener.",
     "- Never invent fake statistics presented as facts about real people.",
+    "- Research beyond social media: draw from design/tech blogs, books, current news, code snippets, and social posts.",
+    "- Every slot must declare source_url, source_handle, source_platform, source_type (social_post|blog|book_excerpt|code_snippet|news|design_showcase|none), rating (1-10), and short credit captions.",
+    "- NEVER fabricate or guess URLs. Only include a real verifiable https:// source_url if provided in context; otherwise set source_url to 'none' and source_type to 'none'.",
   ].join("\n"),
   posts_instructions: "Create exactly 10 posts. Each post needs a format and exactly 4 variants: different angles of the same idea. Each variant has text, a short angle name, a viral_score (integer from 1 to 10), and a one-line why (max 90 chars explaining why this draft fits the creator and why it can perform well). Vary formats: original post, contrarian take, saveable list, short opinion, build in public, open question, before / after, relatable truth.",
   ui_ideas_instructions: "Create exactly 10 UI ideas. Each needs a title, a one-or-two-sentence description, a category (e.g. Dashboard, Landing page, Mobile app), a detailed design prompt (layout, colors, components), and 3 short captions.",
@@ -127,11 +130,11 @@ const arr = (items: unknown, minItems: number, maxItems = minItems) => ({ type: 
 const PARTS: { key: PartKey; tab: string; settingKey: string; schema: unknown }[] = [
   {
     key: "posts", tab: "post_drafts", settingKey: "posts_instructions",
-    schema: obj({ posts: arr(obj({ format: S, why: S, variants: arr(obj({ text: S, angle: S, why: S, viral_score: { type: "integer", minimum: 1, maximum: 10 } }), 4) }), 10) }),
+    schema: obj({ posts: arr(obj({ format: S, why: S, source_url: S, source_handle: S, source_platform: S, source_type: S, rating: S, captions: arr(S, 2), variants: arr(obj({ text: S, angle: S, why: S, viral_score: { type: "integer", minimum: 1, maximum: 10 } }), 4) }), 10) }),
   },
   {
     key: "ui_ideas", tab: "ui_ideas", settingKey: "ui_ideas_instructions",
-    schema: obj({ ui_ideas: arr(obj({ title: S, description: S, category: S, prompt: S, captions: arr(S, 3) }), 10) }),
+    schema: obj({ ui_ideas: arr(obj({ title: S, description: S, category: S, prompt: S, source_url: S, source_handle: S, source_platform: S, source_type: S, rating: S, before_after_caption: S, captions: arr(S, 3) }), 10) }),
   },
   {
     key: "replies", tab: "reply_drafts", settingKey: "replies_instructions",
@@ -213,7 +216,7 @@ async function targetsForUser(sb: SupabaseClient, p: Profile): Promise<Target[]>
     label: lp.label,
     counts: trayCounts(p),
   }];
-  if (p.plan === "creator_pro") {
+  if (p.plan === "creator_pro" || p.plan === "pro") {
     const { data, error } = await sb.from("creator_profiles")
       .select("id, handle, niches, favorite_creators").eq("user_id", p.id).order("created_at", { ascending: true });
     if (error) throw new Error("creator_profiles: " + error.message);
@@ -398,6 +401,10 @@ async function loadAndRefreshTaste(sb: SupabaseClient, userId: string, learnEnab
     skipped: -1,
     removed_from_later: -2,
     dislike: -4,
+    disliked: -4,
+    liked: 3,
+    opened_in_x: 3,
+    skipped: -1,
   };
 
   const [newFbRes, styleRes, newSigRes, sigStyleRes] = await Promise.all([
@@ -489,6 +496,25 @@ function scoreText(v: unknown) {
   return String(Math.round(n)) + "/10";
 }
 
+
+function cleanSourceUrl(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const t = raw.trim();
+  if (!t || t.toLowerCase() === "none" || t.toLowerCase() === "null") return null;
+  try {
+    const u = new URL(t);
+    if (u.protocol === "https:") return u.href;
+  } catch {}
+  return null;
+}
+
+function slotOneInspirationMode(dateStr: string): "inspired" | "redesign" {
+  // Deterministic daily alternation between "inspired" and "redesign" based on UTC day number
+  const ms = Date.parse(dateStr + "T00:00:00Z");
+  const dayNum = Number.isFinite(ms) ? Math.floor(ms / 86400000) : Math.floor(Date.now() / 86400000);
+  return dayNum % 2 === 0 ? "inspired" : "redesign";
+}
+
 function buildRows(t: Target, out: any, expMeta: Record<string, string>) {
   const rows: Record<string, unknown>[] = [];
   const tag = t.date.replace(/-/g, "");
@@ -515,10 +541,17 @@ function buildRows(t: Target, out: any, expMeta: Record<string, string>) {
     });
     if (!variants.V1.text) return;
     const item = { id, slot, format, ...(postWhy ? { why: postWhy } : {}), dateTag: t.label, variants, quoteSource: null };
+    const pUrl = cleanSourceUrl(p?.source_url);
+    const pHandle = str(p?.source_handle, "");
+    const pPlatform = str(p?.source_platform, pUrl ? "Web" : "");
+    const pType = pUrl ? str(p?.source_type, "social_post") : "none";
+    const pRating = scoreText(p?.rating) || variants.V1.score || "";
+    const pCaptions = Array.isArray(p?.captions) ? p.captions.map((c: unknown) => str(c)).filter(Boolean) : [];
     rows.push({
-      ...base, tab: "post_drafts", title: `${t.date} · ${slot} · ${format}`, body: variants.V1.text, captions: [],
-      source_author: null, category: format,
-      metadata: { local_id: id, order: i, kind: "post", item, selected_variant: "V1", edited: {}, source: "engine", ...expMeta },
+      ...base, tab: "post_drafts", title: `${t.date} · ${slot} · ${format}`, body: variants.V1.text, captions: pCaptions,
+      source_url: pUrl, source_author: pHandle || null, source_handle: pHandle || null, source_platform: pPlatform || null,
+      source_type: pType, source_rating: pRating || null, category: format,
+      metadata: { local_id: id, order: i, kind: "post", item, selected_variant: "V1", edited: {}, source: "engine", source_url: pUrl, source_handle: pHandle, source_platform: pPlatform, source_type: pType, rating: pRating, captions: pCaptions, ...expMeta },
     });
   });
 
@@ -535,9 +568,18 @@ function buildRows(t: Target, out: any, expMeta: Record<string, string>) {
       id, title, prompt, dateTag: t.label, captions, slotLabel,
       slides: [{ id: `${id}-s1`, label: "Slide 1", subtitle: title, html: slideHtml(title, desc, category) }],
     };
+    const uUrl = cleanSourceUrl(u?.source_url);
+    const uHandle = str(u?.source_handle, "");
+    const uPlatform = str(u?.source_platform, uUrl ? "Web" : "");
+    const uType = uUrl ? str(u?.source_type, "design_showcase") : "none";
+    const uRating = scoreText(u?.rating) || "";
+    const uMode = i === 0 ? slotOneInspirationMode(t.date) : "inspired";
+    const uBaCap = uMode === "redesign" ? str(u?.before_after_caption, "Before vs After redesign — cleaner hierarchy and sharper visual focus.") : "";
     rows.push({
       ...base, tab: "ui_ideas", title, body: desc, captions, comment_prompt: prompt, category: slotLabel,
-      metadata: { local_id: id, order: i, kind: "ui", item, source: "engine", ...expMeta },
+      source_url: uUrl, source_author: uHandle || null, source_handle: uHandle || null, source_platform: uPlatform || null,
+      source_type: uType, source_rating: uRating || null, before_after_caption: uBaCap || null, inspiration_mode: uMode,
+      metadata: { local_id: id, order: i, kind: "ui", item, source: "engine", source_url: uUrl, source_handle: uHandle, source_platform: uPlatform, source_type: uType, rating: uRating, captions, before_after_caption: uBaCap, mode: uMode, ...expMeta },
     });
   });
 
