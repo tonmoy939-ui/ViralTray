@@ -124,6 +124,18 @@
               cycle_count: r.cycle_count || 0
             }));
           }
+          if (sb.storage) {
+            await Promise.all(this.items.map(async (it) => {
+              if (!it.image_paths || !it.image_paths.length) return;
+              const signed = await Promise.all(it.image_paths.map(async (pth) => {
+                try {
+                  const res = await sb.storage.from("scheduler-media").createSignedUrl(pth, 3600);
+                  return res && res.data && res.data.signedUrl ? res.data.signedUrl : null;
+                } catch (e) { return null; }
+              }));
+              it.image_urls = signed.filter(Boolean);
+            }));
+          }
           this.saveLocal();
           this.refreshUI();
         }
@@ -344,6 +356,12 @@
       it.paused = !it.paused;
       this.saveLocal();
       this.refreshUI();
+      const api = this.getApi();
+      const sb = api && api.getSb ? api.getSb() : null;
+      const user = api && api.getUser ? api.getUser() : null;
+      if (sb && user && it.id && !String(it.id).startsWith("sch-")) {
+        sb.from("scheduler_items").update({ paused: it.paused, updated_at: new Date().toISOString() }).eq("id", it.id).eq("user_id", user.id).then(() => {}).catch(() => {});
+      }
     },
 
     removeItem(idx) {
@@ -535,6 +553,8 @@
     },
 
     bindViewEvents(container) {
+      if (container.__vtSchedBound) return;
+      container.__vtSchedBound = true;
       container.addEventListener("click", (e) => {
         const modeBtn = e.target.closest("[data-sched-mode]");
         if (modeBtn) {
