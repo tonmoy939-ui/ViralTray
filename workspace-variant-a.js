@@ -66,6 +66,15 @@
     return "Viral score: Low";
   }
 
+  function closeWhyPopovers(except) {
+    document.querySelectorAll('[data-va-info][aria-expanded="true"]').forEach(btn => {
+      if (btn === except) return;
+      btn.setAttribute("aria-expanded", "false");
+      const pop = btn.nextElementSibling;
+      if (pop) pop.hidden = true;
+    });
+  }
+
   function shortTitle(text) {
     const clean = String(text || "").replace(/\s+/g, " ").trim();
     if (!clean) return "Saved draft";
@@ -713,26 +722,37 @@
         const liked = this.api.fbActive("post_drafts", item.id, "like");
         const disliked = this.api.fbActive("post_drafts", item.id, "dislike");
         const vBtns = ["V1", "V2", "V3", "V4"].map(v => '<button type="button" class="vt-more-vbtn ' + (activeV === v ? "active" : "") + '" data-va-variant="' + v + '" data-id="' + esc(item.id) + '">' + v + '</button>').join("");
-        return '<article class="vt-va-card" data-va-card-id="' + esc(item.id) + '">' +
+        let reviewHtml = window.VTExpertReview ? window.VTExpertReview.buttonHtml(item.id, "post_drafts") : "";
+        if (reviewHtml) reviewHtml = reviewHtml.replace(/(<button[^>]*>)/, (m) => m + hi("users", 15));
+        const saveLabel = isSaved ? "Saved" : "Save for later";
+        return '<article class="vt-va-card vt-va-compact" data-va-card-id="' + esc(item.id) + '">' +
           '<div class="vt-va-card-top">' +
-            (viralLabel(vObj.score) ? '<span class="vt-viral-pill' + (viralLabel(vObj.score) === "Viral score: Low" ? ' is-low' : viralLabel(vObj.score) === "Viral score: Medium" ? ' is-medium' : '') + '">' + hi("trend-up", 14) + '<span>' + esc(viralLabel(vObj.score)) + '</span></span>' : "") +
-            '<div class="vt-more-wrap">' +
-              '<button type="button" class="vt-more-btn" data-va-menu-btn="' + esc(item.id) + '" aria-label="More options" aria-expanded="' + isMenuOpen + '">' + hi("more", 18) + '</button>' +
-              '<div class="vt-more-menu"' + (isMenuOpen ? "" : " hidden") + '>' +
-                '<button type="button" class="vt-more-item ' + (liked ? "active" : "") + '" data-va-vote="like" data-id="' + esc(item.id) + '">' + hi("thumbs-up", 15) + '<span>Like</span></button>' +
-                '<button type="button" class="vt-more-item ' + (disliked ? "active" : "") + '" data-va-vote="dislike" data-id="' + esc(item.id) + '">' + hi("thumbs-down", 15) + '<span>Dislike</span></button>' +
-                '<button type="button" class="vt-more-item" data-va-edit="' + esc(item.id) + '">' + hi("edit", 15) + '<span>' + (isEditing ? "Done editing" : "Edit draft") + '</span></button>' +
-                '<div class="vt-more-variants" aria-label="Variants">' + vBtns + '</div>' +
+            (viralLabel(vObj.score) ? '<span class="vt-viral-pill' + (viralLabel(vObj.score) === "Viral score: Low" ? ' is-low' : viralLabel(vObj.score) === "Viral score: Medium" ? ' is-medium' : '') + '"><span>' + esc(viralLabel(vObj.score)) + '</span></span>' : "") +
+            '<div class="vt-va-card-tools">' +
+              (whyText ? '<div class="vt-info-wrap">' +
+                '<button type="button" class="vt-info-btn" data-va-info="' + esc(item.id) + '" aria-label="Why this draft" title="Why this draft" aria-expanded="false" aria-controls="vt-why-' + esc(item.id) + '">' + hi("info", 17) + '</button>' +
+                '<div class="vt-why-popover" role="note" id="vt-why-' + esc(item.id) + '" hidden>' +
+                  '<div class="vt-why-popover-title"><span class="vt-why-popover-ico">' + hi("bulb", 15) + '</span><span>Why this draft</span></div>' +
+                  '<div class="vt-why-txt">' + esc(whyText) + '</div>' +
+                '</div>' +
+              '</div>' : "") +
+              '<div class="vt-more-wrap">' +
+                '<button type="button" class="vt-more-btn" data-va-menu-btn="' + esc(item.id) + '" aria-label="More options" title="More options" aria-expanded="' + isMenuOpen + '">' + hi("more", 18) + '</button>' +
+                '<div class="vt-more-menu"' + (isMenuOpen ? "" : " hidden") + '>' +
+                  '<button type="button" class="vt-more-item ' + (liked ? "active" : "") + '" data-va-vote="like" data-id="' + esc(item.id) + '">' + hi("thumbs-up", 15) + '<span>Like</span></button>' +
+                  '<button type="button" class="vt-more-item ' + (disliked ? "active" : "") + '" data-va-vote="dislike" data-id="' + esc(item.id) + '">' + hi("thumbs-down", 15) + '<span>Dislike</span></button>' +
+                  '<button type="button" class="vt-more-item" data-va-edit="' + esc(item.id) + '">' + hi("edit", 15) + '<span>' + (isEditing ? "Done editing" : "Edit draft") + '</span></button>' +
+                  reviewHtml +
+                  '<div class="vt-more-variants" aria-label="Variants">' + vBtns + '</div>' +
+                '</div>' +
               '</div>' +
             '</div>' +
           '</div>' +
           (isEditing ? '<textarea class="vt-va-edit-area" data-va-textarea="' + esc(item.id) + '">' + esc(text) + '</textarea>' : '<div class="vt-va-body-text">' + esc(text) + '</div>') +
-          (whyText ? '<div class="vt-why-box"><span class="vt-why-ico">' + hi("bulb", 16) + '</span><div><div class="vt-why-lbl">Why this draft</div><div class="vt-why-txt">' + esc(whyText) + '</div></div></div>' : "") +
           '<div class="vt-va-actions">' +
-            '<button type="button" class="vt-act-btn is-save ' + (isSaved ? "saved" : "") + '" data-va-save="' + esc(item.id) + '">' + hi("bookmark", 15) + '<span>' + (isSaved ? "Saved" : "Save for later") + '</span></button>' +
-            '<a class="vt-act-btn is-post-x" href="https://x.com/intent/post?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener noreferrer" data-va-postx="' + esc(item.id) + '"><span class="vt-x-ico">' + hi("x-twitter", 14) + '</span><span>Post on X</span></a>' +
-            '<button type="button" class="vt-act-btn" data-va-copy="' + esc(item.id) + '">' + hi("copy", 15) + '<span>Copy</span></button>' +
-            (window.VTExpertReview ? window.VTExpertReview.buttonHtml(item.id, "post_drafts") : "") +
+            '<button type="button" class="vt-act-btn is-save ' + (isSaved ? "saved" : "") + '" data-va-save="' + esc(item.id) + '" aria-label="' + saveLabel + '" title="' + saveLabel + '" aria-pressed="' + isSaved + '">' + hi("bookmark", 17) + '</button>' +
+            '<button type="button" class="vt-act-btn" data-va-copy="' + esc(item.id) + '" aria-label="Copy draft" title="Copy draft">' + hi("copy", 17) + '</button>' +
+            '<a class="vt-act-btn is-post-x" href="https://x.com/intent/post?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener noreferrer" data-va-postx="' + esc(item.id) + '"><span class="vt-x-ico">' + hi("x-twitter", 13) + '</span><span>Post on X</span></a>' +
           '</div>' +
           (window.VTExpertReview ? window.VTExpertReview.statusHtml(item.id) + window.VTExpertReview.panelHtml(item.id) : "") +
         '</article>';
@@ -863,7 +883,50 @@
         if (sbEl) sbEl.classList.toggle("open", open);
         if (bdEl) bdEl.classList.toggle("open", open);
       };
+      document.addEventListener("click", (e) => {
+        const t = e.target;
+        if (!(t instanceof Element)) return;
+        const info = t.closest("[data-va-info]");
+        if (info) {
+          const open = info.getAttribute("aria-expanded") !== "true";
+          closeWhyPopovers(info);
+          info.setAttribute("aria-expanded", String(open));
+          info.nextElementSibling.hidden = !open;
+          if (open && this.openMenuId) {
+            document.querySelectorAll('.vt-va-compact .vt-more-menu:not([hidden])').forEach(menu => {
+              menu.hidden = true;
+              const btn = menu.parentElement.querySelector("[data-va-menu-btn]");
+              if (btn) btn.setAttribute("aria-expanded", "false");
+            });
+            this.openMenuId = null;
+          }
+          return;
+        }
+        const wrap = t.closest(".vt-info-wrap");
+        closeWhyPopovers(wrap ? wrap.querySelector("[data-va-info]") : null);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        const info = document.querySelector('[data-va-info][aria-expanded="true"]');
+        if (info) {
+          closeWhyPopovers();
+          info.focus({ preventScroll: true });
+          return;
+        }
+        const menu = document.querySelector('.vt-va-compact .vt-more-menu:not([hidden])');
+        if (menu) {
+          menu.hidden = true;
+          this.openMenuId = null;
+          const btn = menu.parentElement.querySelector("[data-va-menu-btn]");
+          if (btn) { btn.setAttribute("aria-expanded", "false"); btn.focus({ preventScroll: true }); }
+        }
+      });
+      shell.addEventListener("focusin", (e) => {
+        const wrap = e.target instanceof Element ? e.target.closest(".vt-info-wrap") : null;
+        closeWhyPopovers(wrap ? wrap.querySelector("[data-va-info]") : null);
+      });
       shell.addEventListener("click", (e) => {
+        if (e.target instanceof Element && e.target.closest(".vt-info-wrap")) return;
         const t = e.target;
         if (t.closest("#vaMobileMenuBtn")) return setMobileSidebar(true);
         if (t.closest("#vaSidebarClose") || t.closest("#vaBackdrop")) return setMobileSidebar(false);
@@ -913,6 +976,13 @@
         if (postX) { const id = postX.getAttribute("data-va-postx"); const item = this.findPostById(id); if (item) { this.interactedIds.add(id); this.logSignal("posted", item, { variant: this.api.getState().selectedVariants[id] || "V1", text: this.getPostText(item) }); } return; }
         const reviewBtn = t.closest("[data-review-request]");
         if (reviewBtn) {
+          const menu = reviewBtn.closest(".vt-more-menu");
+          if (menu) {
+            menu.hidden = true;
+            this.openMenuId = null;
+            const btn = menu.parentElement.querySelector("[data-va-menu-btn]");
+            if (btn) { btn.setAttribute("aria-expanded", "false"); btn.focus({ preventScroll: true }); }
+          }
           const rid = reviewBtn.getAttribute("data-review-request");
           const ritem = this.findPostById(rid);
           if (ritem && window.VTExpertReview) window.VTExpertReview.click(rid, "post_drafts", this.getPostText(ritem));
@@ -921,7 +991,7 @@
         const copyBtn = t.closest("[data-va-copy]");
         if (copyBtn) {
           const id = copyBtn.getAttribute("data-va-copy"); const item = this.findPostById(id);
-          if (item) { this.interactedIds.add(id); const text = this.getPostText(item); if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {}); this.logSignal("copied", item, { variant: this.api.getState().selectedVariants[id] || "V1", text }); copyBtn.innerHTML = hi("check", 15) + "<span>Copied</span>"; setTimeout(() => { copyBtn.innerHTML = hi("copy", 15) + "<span>Copy</span>"; }, 1400); }
+          if (item) { this.interactedIds.add(id); const text = this.getPostText(item); if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {}); this.logSignal("copied", item, { variant: this.api.getState().selectedVariants[id] || "V1", text }); copyBtn.innerHTML = hi("check", 17); copyBtn.setAttribute("aria-label", "Copied"); copyBtn.setAttribute("title", "Copied"); setTimeout(() => { copyBtn.innerHTML = hi("copy", 17); copyBtn.setAttribute("aria-label", "Copy draft"); copyBtn.setAttribute("title", "Copy draft"); }, 1400); }
           return;
         }
         const flRm = t.closest("[data-fl-rm-idx]");
