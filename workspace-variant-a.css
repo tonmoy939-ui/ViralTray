@@ -1,6 +1,6 @@
 /* ==========================================================================
    ViralTray — Workspace Variant A Redesign
-   Includes: Sidebar shell, 2-col tray, For later box, Original Tip Bar,
+   Includes: Sidebar shell, 2-col tray, For later box, Bottom Tip Snackbar,
    4 Creator Pro themes (White, Green, Metallic, Silver), Working Brightness
    ========================================================================== */
 
@@ -569,215 +569,6 @@ html[data-pro-theme="green"] .vt-va-subtab.active {
   cursor: pointer;
 }
 
-/* ==================== ORIGINAL TIP BAR (Note 7, exact port of attachments 2 & 3) ==================== */
-.vt-hg-tipwrap {
-  margin-bottom: 18px;
-}
-.vt-hg-tipbar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 10px 7px 14px;
-  border-radius: 16px;
-  background: var(--va-surface);
-  border: 1px solid var(--va-border);
-  box-shadow: var(--va-card-shadow);
-  backdrop-filter: var(--va-glass-blur);
-  -webkit-backdrop-filter: var(--va-glass-blur);
-  min-height: 46px;
-}
-.vt-hg-tipbar-main {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  overflow: hidden;
-}
-.vt-hg-tipbar-ico {
-  color: #F59E0B;
-  flex-shrink: 0;
-  display: inline-flex;
-}
-.vt-hg-tipbar-label {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--va-text-2);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.vt-hg-tipbar-text {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--va-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-}
-.vt-hg-tipbar-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  flex-shrink: 0;
-}
-.vt-hg-tipbtn {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--va-text-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.vt-hg-tipbtn:hover {
-  background: var(--va-surface-hover);
-  color: var(--va-text);
-  border-color: var(--va-border);
-}
-.vt-hg-tipmore {
-  height: 32px;
-  padding: 0 11px;
-  border-radius: 10px;
-  border: 1px solid var(--va-border);
-  background: var(--va-surface-hover);
-  color: var(--va-text);
-  font-size: 12.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.vt-hg-tipmore:hover {
-  border-color: var(--va-border-strong);
-}
-
-/* Expanded Today's Tips Panel (Attachment 3) */
-.vt-hg-tips-panel {
-  margin-top: 10px;
-  border-radius: 18px;
-  background: var(--va-surface);
-  border: 1px solid var(--va-border);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
-  backdrop-filter: var(--va-glass-blur);
-  -webkit-backdrop-filter: var(--va-glass-blur);
-  overflow: hidden;
-}
-.vt-hg-tips-panel[hidden] {
-  display: none !important;
-}
-.vt-hg-tp-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--va-border);
-}
-.vt-hg-tp-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--va-text);
-}
-.vt-hg-tp-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12.5px;
-  color: var(--va-text-2);
-}
-.vt-hg-tp-body {
-  padding: 14px 16px;
-  max-height: 440px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.vt-hg-tp-featured {
-  border-radius: 13px;
-  padding: 12px 14px;
-  background: var(--va-why-bg);
-  border: 1px solid var(--va-why-border);
-}
-.vt-hg-tp-sec-lbl {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--va-text-2);
-  margin: 0 0 6px;
-}
-.vt-hg-tips-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.vt-hg-tip-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 6px 8px;
-  border-radius: 9px;
-  font-size: 13.5px;
-  line-height: 1.48;
-  color: var(--va-text);
-  cursor: pointer;
-}
-.vt-hg-tip-item:hover {
-  background: var(--va-surface-hover);
-}
-.vt-hg-tip-num {
-  flex: 0 0 22px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--va-text-2);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  padding-top: 1px;
-}
-.vt-hg-tp-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px;
-  border-top: 1px solid var(--va-border);
-  font-size: 12.5px;
-  color: var(--va-text-2);
-}
-.vt-hg-tp-pagebtn {
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--va-border);
-  background: var(--va-surface-hover);
-  color: var(--va-text);
-  font-size: 12.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-}
-.vt-hg-tp-pagebtn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
 /* ==================== 2-COLUMN DRAFT CARDS (Variant A Mockup) ==================== */
 .vt-va-grid {
   display: grid;
@@ -1257,16 +1048,6 @@ html[data-pro-theme="green"] .vt-va-subtab.active {
     grid-column: span 2;
     order: -1;
   }
-  .vt-hg-tipbar {
-    flex-wrap: wrap;
-    padding: 8px 10px;
-  }
-  .vt-hg-tipbar-main {
-    width: 100%;
-  }
-  .vt-hg-tipbar-nav {
-    margin-left: auto;
-  }
   .vt-pro-themes-grid {
     grid-template-columns: 1fr;
   }
@@ -1279,3 +1060,240 @@ body.vt-va-body #vaLegacyHost > .vt-workspace-wrap {
 body.vt-va-body #vaLegacyHost > .vt-workspace-wrap > #workspacePanel {
   margin-top: 0;
 }
+
+/* ==================== BOTTOM TIP SNACKBAR ==================== */
+.vt-tip-snackbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  margin: 0 auto;
+  width: calc(100% - 32px);
+  max-width: 480px;
+  min-height: 48px;
+  padding: 6px 8px 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #111113;
+  color: #F5F5F2;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  z-index: 120;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  font-family: Inter, system-ui, sans-serif;
+}
+.vt-tip-snackbar.has-bottom-nav {
+  bottom: calc(16px + var(--vt-tip-nav-offset, 0px));
+}
+.vt-tip-snackbar.is-visible {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  animation: vt-tip-enter 450ms cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.vt-tip-snackbar.is-leaving {
+  visibility: visible;
+  pointer-events: none;
+  animation: vt-tip-exit 250ms ease-in both;
+}
+@keyframes vt-tip-enter {
+  from { opacity: 0; transform: translateY(24px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes vt-tip-exit {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(24px); }
+}
+@keyframes vt-tip-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes vt-tip-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.vt-tip-snackbar-icon {
+  display: inline-flex;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  color: #F5A524;
+}
+.vt-tip-snackbar-icon svg { width: 18px; height: 18px; }
+.vt-tip-snackbar-text {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.vt-tip-snackbar .vt-tip-snackbar-next,
+.vt-tip-snackbar .vt-tip-snackbar-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 8px;
+  cursor: pointer;
+  height: 32px;
+  padding: 0;
+}
+.vt-tip-snackbar .vt-tip-snackbar-next {
+  padding: 0 4px;
+  color: #F5A524;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.vt-tip-snackbar .vt-tip-snackbar-close {
+  width: 32px;
+  flex-basis: 32px;
+  margin-left: -6px;
+  color: inherit;
+  font-size: 22px;
+  line-height: 1;
+}
+.vt-tip-snackbar button:hover { background: rgba(127, 127, 127, .16); }
+.vt-tip-snackbar button:focus-visible,
+#vaTipHeaderBtn:focus-visible {
+  outline: 2px solid #F5A524;
+  outline-offset: 2px;
+}
+html:not([data-theme="light"]) .vt-tip-snackbar {
+  background: #F5F5F2;
+  color: #111113;
+  border-color: rgba(17, 17, 19, .12);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+}
+html[data-pro-theme="white"] .vt-tip-snackbar,
+html[data-pro-theme="metallic"] .vt-tip-snackbar,
+html[data-pro-theme="silver"] .vt-tip-snackbar {
+  background: #111113;
+  color: #F5F5F2;
+  border-color: rgba(255, 255, 255, .12);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .16);
+}
+html[data-pro-theme="green"] .vt-tip-snackbar {
+  background: #F5F5F2;
+  color: #111113;
+  border-color: rgba(17, 17, 19, .12);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+}
+html:not([data-theme="light"]) .vt-tip-snackbar .vt-tip-snackbar-next,
+html[data-pro-theme="green"] .vt-tip-snackbar .vt-tip-snackbar-next {
+  color: #925500;
+}
+html[data-pro-theme="white"] .vt-tip-snackbar .vt-tip-snackbar-next,
+html[data-pro-theme="metallic"] .vt-tip-snackbar .vt-tip-snackbar-next,
+html[data-pro-theme="silver"] .vt-tip-snackbar .vt-tip-snackbar-next {
+  color: #F5A524;
+}
+html[lang="bn"] .vt-tip-snackbar .vt-tip-snackbar-text,
+html[lang="bn"] .vt-tip-snackbar .vt-tip-snackbar-next {
+  font-family: Inter, "Hind Siliguri", system-ui, sans-serif;
+}
+#vaTipHeaderBtn { flex: 0 0 auto; color: #F5A524; }
+body.vt-va-body.vt-tip-snackbar-visible .vt-va-main {
+  padding-bottom: calc(64px + var(--vt-tip-space, 84px) + env(safe-area-inset-bottom, 0px));
+}
+body.vt-tip-snackbar-visible #vt-install,
+body.vt-tip-snackbar-visible .vt-toast {
+  bottom: var(--vt-tip-floating-bottom, 100px) !important;
+}
+@media (max-width: 1023px) {
+  body.vt-va-body.vt-tip-snackbar-visible .vt-va-main {
+    padding-bottom: calc(48px + var(--vt-tip-space, 84px) + env(safe-area-inset-bottom, 0px));
+  }
+  body:has(.vt-va-backdrop.open) .vt-tip-snackbar {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+@media (max-width: 780px) {
+  #vaTopbar { position: relative; }
+  #vaTopbar .vt-va-page-title { max-width: calc(100% - 94px); }
+  #vaTopbar #vaTipHeaderBtn {
+    position: absolute;
+    top: 3px;
+    right: 0;
+    width: 32px;
+    height: 32px;
+  }
+  .vt-tip-snackbar { gap: 8px; padding-left: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-tip-snackbar.is-visible {
+    animation: vt-tip-fade-in 150ms ease both;
+    transform: none;
+  }
+  .vt-tip-snackbar.is-leaving {
+    animation: vt-tip-fade-out 150ms ease both;
+    transform: none;
+  }
+}
+
+/* ==================== EXPERT REVIEW REQUESTS ==================== */
+.vt-review-btn {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--va-border);
+  background: transparent;
+  color: var(--va-text);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vt-footer-actions .vt-review-btn {
+  height: 34px;
+  border-radius: 9px;
+}
+.vt-review-btn:hover:not(:disabled) { border-color: #F5A524; }
+.vt-review-btn:disabled { opacity: .6; cursor: default; }
+.vt-review-status {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--va-text-2, inherit);
+}
+.vt-review-panel {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--va-border);
+  background: var(--va-surface);
+  font-size: 13px;
+}
+.vt-review-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vt-review-badge { font-size: 12px; opacity: .8; }
+.vt-review-best { color: #F5A524; font-weight: 600; }
+.vt-review-text { margin-top: 8px; white-space: pre-wrap; }
+.vt-review-note { margin-top: 8px; }
+.vt-review-note-lbl { display: block; font-weight: 600; margin-bottom: 2px; }
+
+/* Admin panel link: hidden until the server confirms admin access */
+a.vt-va-admin-link { text-decoration: none; box-sizing: border-box; }
+a.vt-va-admin-link[hidden] { display: none !important; }

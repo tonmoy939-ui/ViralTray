@@ -4,6 +4,8 @@
 <style>html[data-vt-auth="pending"] { background: #0A0A0B; }
 html[data-vt-auth="pending"] body, html[data-vt-auth="pending"] body * { visibility: hidden !important; pointer-events: none !important; }</style>
 <script src="./require-login.js"></script>
+<script src="./loading-screen.js?v=20270101-loading"></script>
+<link rel="stylesheet" href="./loading-screen.css?v=20270101-loading">
 <noscript><meta http-equiv="refresh" content="0;url=./login.html"></noscript>
 <script src="auth-gate.js"></script>
 <meta charset="utf-8">
@@ -130,6 +132,13 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
 
 /* SVG Charts */
 .chart-svg{width:100%;height:120px;display:block}
+.ai-pipeline{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:4px 0}
+.ai-pipe-step{flex:1 1 0;min-width:120px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px}
+.ai-pipe-num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#F59E0B;color:#09090B;font-size:11px;font-weight:700;margin-bottom:6px}
+.ai-pipe-title{font-size:13px;font-weight:700;color:var(--text)}
+.ai-pipe-desc{font-size:12.5px;color:var(--muted);margin-top:4px}
+.ai-pipe-line{flex:0 0 14px;align-self:center;height:0;border-top:1px solid var(--border2)}
+@media(max-width:760px){.ai-pipeline{flex-direction:column}.ai-pipe-step{min-width:0}.ai-pipe-line{flex:0 0 14px;align-self:center;width:0;height:14px;border-top:0;border-left:1px solid var(--border2)}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0A0A0B">
@@ -144,6 +153,15 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
 <script defer src="./assets/logo/logo.js?v=20270101-logo"></script>
 </head>
 <body>
+<div id="vt-loading-screen" role="status" aria-live="polite" aria-label="Loading ViralTray">
+  <div class="vt-load-center">
+    <div class="vt-load-logo">
+      <svg class="vt-load-wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 369.54 96" role="img" aria-label="ViralTray"><title>ViralTray</title><g transform="scale(0.09329)"><path fill="#FFFFFF" class="vt-wm" d="M278 668 434 219H555L345 770H209L0 219H122Z"/><path fill="#F5A524" class="vt-wm-i" d="M730 219V770H616V219Z M 616.00 0.00 H 730.00 V 114.00 H 616.00 Z"/><path fill="#FFFFFF" class="vt-wm" d="M1134 210V328H1105Q1038 328 1003.5 362Q969 396 969 480V770H855V219H969V299Q994 257 1035.5 233.5Q1077 210 1134 210Z"/><path fill="#FFFFFF" class="vt-wm" d="M1436 210Q1501 210 1549.5 235.5Q1598 261 1627 299V219H1742V770H1627V688Q1598 727 1548 753Q1498 779 1434 779Q1363 779 1304 742.5Q1245 706 1210.5 640.5Q1176 575 1176 492Q1176 409 1210.5 345Q1245 281 1304.5 245.5Q1364 210 1436 210ZM1460 309Q1416 309 1378 330.5Q1340 352 1316.5 393.5Q1293 435 1293 492Q1293 549 1316.5 592Q1340 635 1378.5 657.5Q1417 680 1460 680Q1504 680 1542 658Q1580 636 1603.5 593.5Q1627 551 1627 494Q1627 437 1603.5 395Q1580 353 1542 331Q1504 309 1460 309Z"/><path fill="#FFFFFF" class="vt-wm" d="M1981 30V770H1867V30Z"/><path fill="#FFFFFF" class="vt-wm" d="M2239 312V617Q2239 648 2253.5 661.5Q2268 675 2303 675H2373V770H2283Q2206 770 2165 734Q2124 698 2124 617V312H2059V219H2124V82H2239V219H2373V312Z"/><path fill="#FFFFFF" class="vt-wm" d="M2732 210V328H2703Q2636 328 2601.5 362Q2567 396 2567 480V770H2453V219H2567V299Q2592 257 2633.5 233.5Q2675 210 2732 210Z"/><path fill="#FFFFFF" class="vt-wm" d="M3034 210Q3099 210 3147.5 235.5Q3196 261 3225 299V219H3340V770H3225V688Q3196 727 3146 753Q3096 779 3032 779Q2961 779 2902 742.5Q2843 706 2808.5 640.5Q2774 575 2774 492Q2774 409 2808.5 345Q2843 281 2902.5 245.5Q2962 210 3034 210ZM3058 309Q3014 309 2976 330.5Q2938 352 2914.5 393.5Q2891 435 2891 492Q2891 549 2914.5 592Q2938 635 2976.5 657.5Q3015 680 3058 680Q3102 680 3140 658Q3178 636 3201.5 593.5Q3225 551 3225 494Q3225 437 3201.5 395Q3178 353 3140 331Q3102 309 3058 309Z"/><path fill="#FFFFFF" class="vt-wm" d="M3961 219 3623 1029H3505L3617 761L3400 219H3527L3682 639L3843 219Z"/></g></svg>
+      <span class="vt-load-shine" aria-hidden="true"></span>
+    </div>
+    <div class="vt-load-track" aria-hidden="true"><span class="vt-load-bar"></span></div>
+  </div>
+</div>
 
 <!-- ==================== LOCK SCREEN ==================== -->
 <div id="lockScreen" class="lock-wrap">
@@ -245,9 +263,11 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
     { id: "users", label: "Users" },
     { id: "payments", label: "Payments" },
     { id: "engine", label: "Engine & A/B" },
+    { id: "ai-engine", label: "AI engine" },
     { id: "knowledge", label: "Knowledge" },
     { id: "quality", label: "Quality Check" },
     { id: "feedback", label: "Feedback" },
+    { id: "reviews", label: "Review requests" },
     { id: "email", label: "Email & Waitlist" },
     { id: "support", label: "Support" },
     { id: "referrals", label: "Referrals" },
@@ -506,9 +526,11 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
       else if (id === "users") await renderUsers(root);
       else if (id === "payments") await renderPayments(root);
       else if (id === "engine") await renderEngine(root);
+      else if (id === "ai-engine") await renderAiEngine(root);
       else if (id === "knowledge") await renderKnowledge(root);
       else if (id === "quality") await renderQuality(root);
       else if (id === "feedback") await renderFeedback(root);
+      else if (id === "reviews") await renderReviews(root);
       else if (id === "email") await renderEmailWaitlist(root);
       else if (id === "support") await renderSupport(root);
       else if (id === "referrals") await renderReferrals(root);
@@ -1113,6 +1135,216 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
   }
 
   // ==================== 7. FEEDBACK ====================
+  // ==================== AI ENGINE ====================
+  async function renderAiEngine(root) {
+    var res = await sb.from("engine_runs").select("*").order("started_at", { ascending: false }).limit(50);
+    if (res.error) throw new Error(res.error.message || "Could not load engine runs");
+    var runs = res.data || [];
+    var since = Date.now() - 24 * 60 * 60 * 1000;
+    var recent = runs.filter(function (r) { return new Date(r.started_at).getTime() >= since; });
+    var working = recent.filter(function (r) { return r.status === "generated"; }).length;
+    var failing = recent.filter(function (r) { return r.status === "error" || r.status === "partial"; }).length;
+    var lastErrRun = runs.find(function (r) { return r.error; });
+    var lastErr = lastErrRun ? String(lastErrRun.error) : "None";
+
+    var steps = [
+      ["Request", "A run starts from cron, from the signed-in user (mode self), or from an admin force or preview."],
+      ["Profile", "The function loads the profile: handle, niche, favorite creators, tone, plan, drop time, and timezone. Suspended accounts are skipped."],
+      ["Targets", "Creator Pro and admin accounts can have extra creator profiles. Each profile is a separate tray target."],
+      ["Engine context", "It loads engine settings, feature flags, recent quality flags, and the active A/B experiment."],
+      ["Knowledge and taste", "It loads niche knowledge, optional UI reference images, and the user's learned taste."],
+      ["Prompt", "It builds one prompt per part: posts, UI ideas, and replies, using the plan's daily counts."],
+      ["Gemini", "It calls Gemini with a JSON schema. It retries once for invalid JSON, no usable rows, HTTP 429, or HTTP 5xx."],
+      ["Save drafts", "It inserts the generated rows into drafts, unless that part of today's tray already exists and the run is not a force."],
+      ["Run log", "It writes one engine_runs row with mode, status, counts, error, duration, tokens, and model."]
+    ];
+    var pipeline = '<div class="ai-pipeline">' + steps.map(function (s, i) {
+      return (i ? '<div class="ai-pipe-line" aria-hidden="true"></div>' : '') +
+        '<div class="ai-pipe-step"><span class="ai-pipe-num">' + (i + 1) + '</span><div class="ai-pipe-title">' + esc(s[0]) + '</div><div class="ai-pipe-desc">' + esc(s[1]) + '</div></div>';
+    }).join("") + '</div>';
+
+    function countOf(r, key) {
+      var c = r.counts;
+      if (typeof c === "string") { try { c = JSON.parse(c); } catch (e) { c = null; } }
+      return c && c[key] != null ? c[key] : 0;
+    }
+    var rows = runs.map(function (r) {
+      var cls = r.status === "generated" ? "ok" : r.status === "skipped" ? "" : "err";
+      return '<tr><td class="mono">' + esc(fmtDate(r.started_at)) + '</td><td>' + esc(r.mode || "—") + '</td>' +
+        '<td><span class="badge ' + cls + '">' + esc(r.status || "—") + '</span></td>' +
+        '<td>' + esc(countOf(r, "post_drafts")) + '</td><td>' + esc(countOf(r, "ui_ideas")) + '</td><td>' + esc(countOf(r, "reply_drafts")) + '</td>' +
+        '<td class="mono">' + esc(r.duration_ms || 0) + 'ms</td>' +
+        '<td style="max-width:220px;word-break:break-word;color:#FCA5A5">' + esc(r.error || "—") + '</td></tr>';
+    }).join("");
+
+    root.innerHTML =
+      '<div class="card"><div class="card-h"><h2>How daily drafts are generated</h2></div>' + pipeline + '</div>' +
+      '<div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
+        '<div class="card kpi"><div class="kpi-v">' + working + '</div><div class="kpi-l">Working</div><div class="sub">Generated in the last 24 hours</div></div>' +
+        '<div class="card kpi"><div class="kpi-v">' + failing + '</div><div class="kpi-l">Failing</div><div class="sub">Error or partial in the last 24 hours</div></div>' +
+        '<div class="card kpi"><div class="kpi-l">Last error</div><div style="margin-top:6px;word-break:break-word;' + (lastErrRun ? 'color:var(--danger)' : '') + '">' + esc(lastErr) + '</div></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-h"><h2>Last runs</h2></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Mode</th><th>Status</th><th>Posts</th><th>UI ideas</th><th>Replies</th><th>Duration</th><th>Error</th></tr></thead><tbody>' +
+        (runs.length ? rows : '<tr><td colspan="8" class="sub">No runs yet.</td></tr>') +
+      '</tbody></table></div></div>' +
+      '<div class="card"><div class="card-h"><h2>Talk to the AI engine</h2></div>' +
+        '<div class="field"><textarea id="aiChatInput" maxlength="4000" placeholder="Ask how the engine writes drafts..."></textarea></div>' +
+        '<div class="toolbar" style="margin-top:8px"><button class="btn btn-amber btn-sm" id="aiChatSend">Send</button></div>' +
+        '<div id="aiChatAnswer" style="margin-top:10px;white-space:pre-wrap" aria-live="polite"></div>' +
+      '</div>';
+
+    document.getElementById("aiChatSend").addEventListener("click", async function () {
+      var input = document.getElementById("aiChatInput");
+      var out = document.getElementById("aiChatAnswer");
+      var text = (input.value || "").trim();
+      if (!text) return;
+      out.style.color = "";
+      out.textContent = "Thinking...";
+      try {
+        var data;
+        if (sb.functions && typeof sb.functions.invoke === "function") {
+          var r = await sb.functions.invoke("engine-chat", { body: { message: text } });
+          if (r.error) {
+            var msg = r.error.message || "Request failed";
+            try { if (r.error.context && typeof r.error.context.json === "function") { var eb = await r.error.context.json(); if (eb && eb.error) msg = eb.error; } } catch (e2) {}
+            throw new Error(msg);
+          }
+          data = r.data || {};
+        } else {
+          var ses = await VT.getSession();
+          var token = ses ? ses.access_token : "";
+          var resp = await fetch(VT.SUPABASE_URL + "/functions/v1/engine-chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+            body: JSON.stringify({ message: text })
+          });
+          data = await resp.json().catch(function () { return {}; });
+          if (!resp.ok) throw new Error(data.error || ("HTTP " + resp.status));
+        }
+        if (data && data.error) throw new Error(data.error);
+        out.textContent = (data && data.answer) || "";
+      } catch (e) {
+        out.style.color = "var(--danger)";
+        out.textContent = e.message || String(e);
+      }
+    });
+  }
+
+  // ==================== REVIEW REQUESTS ====================
+  var reviewBoard = { rows: [], profiles: {}, edit: {}, change: {}, note: {} };
+
+  function reviewMissingTable(err) {
+    var m = String((err && (err.message || err.code)) || "");
+    return /review_requests|schema cache|does not exist|42P01|PGRST205/i.test(m);
+  }
+
+  async function renderReviews(root) {
+    var res = await sb.from("review_requests").select("*").order("created_at", { ascending: false });
+    if (res.error) {
+      if (reviewMissingTable(res.error)) {
+        root.innerHTML = '<div class="card"><p class="sub">Review requests table is not installed yet.</p></div>';
+        return;
+      }
+      root.innerHTML = '<div class="banner red">Error loading review requests: ' + esc(res.error.message || res.error) + '</div>';
+      return;
+    }
+    reviewBoard.rows = res.data || [];
+    var ids = [];
+    reviewBoard.rows.forEach(function (r) { if (r.user_id && ids.indexOf(r.user_id) === -1) ids.push(r.user_id); });
+    reviewBoard.profiles = {};
+    if (ids.length) {
+      var p = await sb.from("profiles").select("*").in("id", ids);
+      (p.data || []).forEach(function (pr) { reviewBoard.profiles[pr.id] = pr; });
+      try {
+        var u = await sb.rpc("admin_list_users_v2");
+        var list = Array.isArray(u.data) ? u.data : ((u.data && (u.data.users || u.data.rows)) || []);
+        list.forEach(function (usr) {
+          if (!usr || !usr.id) return;
+          reviewBoard.profiles[usr.id] = Object.assign({}, reviewBoard.profiles[usr.id] || {}, usr);
+        });
+      } catch (e) {}
+    }
+    drawReviews(root);
+  }
+
+  function drawReviews(root) {
+    var rows = reviewBoard.rows;
+    var html = '<div class="card"><div class="card-h"><h2>Review requests (' + rows.length + ')</h2></div>';
+    if (!rows.length) html += '<p class="sub">No review requests yet.</p>';
+    html += rows.map(function (r) {
+      var p = reviewBoard.profiles[r.user_id] || {};
+      var who = p.email || p.x_handle || r.user_id;
+      var type = r.item_type === "reply_drafts" ? "Reply draft" : "Post draft";
+      var done = r.status === "done";
+      var current = r.reviewed_text || r.original_text || "";
+      var out = '<div class="item-row" data-review-id="' + esc(r.id) + '" style="display:block">' +
+        '<div><strong>' + esc(who) + '</strong> <span class="badge">' + esc(p.plan || "—") + '</span> <span class="badge blue">' + esc(type) + '</span> ' +
+        '<span class="badge ' + (done ? "ok" : "warn") + '">' + (done ? "Done" : "Pending") + '</span>' +
+        (r.starred ? ' <span class="badge warn">★ Best</span>' : '') +
+        ' <span class="mono">' + esc(fmtDate(r.created_at)) + '</span></div>' +
+        '<div style="margin-top:6px;white-space:pre-wrap">' + esc(r.original_text) + '</div>' +
+        (r.reviewed_text ? '<div style="margin-top:6px"><span class="sub">Reviewed text</span><div style="white-space:pre-wrap">' + esc(r.reviewed_text) + '</div></div>' : '') +
+        (r.admin_note ? '<div style="margin-top:6px"><span class="sub">Note</span><div style="white-space:pre-wrap">' + esc(r.admin_note) + '</div></div>' : '') +
+        '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+          '<button class="btn btn-sm' + (r.starred ? ' btn-amber' : '') + '" data-rv-star="' + esc(r.id) + '" aria-pressed="' + (r.starred ? 'true' : 'false') + '"' + (r.starred ? ' style="color:#F5A524;border-color:#F5A524"' : '') + '>Star</button>' +
+          '<button class="btn btn-sm" data-rv-edit="' + esc(r.id) + '">Edit</button>' +
+          '<button class="btn btn-sm" data-rv-change="' + esc(r.id) + '">Change</button>' +
+          '<button class="btn btn-sm" data-rv-note="' + esc(r.id) + '">Note</button>' +
+          '<select class="btn btn-sm" data-rv-status="' + esc(r.id) + '" aria-label="Status"><option value="pending"' + (done ? '' : ' selected') + '>Pending</option><option value="done"' + (done ? ' selected' : '') + '>Done</option></select>' +
+        '</div>';
+      if (reviewBoard.edit[r.id]) {
+        out += '<div style="margin-top:8px"><textarea rows="5" style="width:100%" data-rv-edit-text="' + esc(r.id) + '">' + esc(current) + '</textarea><button class="btn btn-sm btn-amber" data-rv-save="' + esc(r.id) + '">Save</button></div>';
+      }
+      if (reviewBoard.change[r.id]) {
+        out += '<div style="margin-top:8px"><textarea rows="5" style="width:100%" data-rv-change-text="' + esc(r.id) + '" placeholder="Rewritten version">' + esc(current) + '</textarea><button class="btn btn-sm btn-amber" data-rv-replace="' + esc(r.id) + '">Replace</button></div>';
+      }
+      if (reviewBoard.note[r.id]) {
+        out += '<div style="margin-top:8px"><textarea rows="3" style="width:100%" data-rv-note-text="' + esc(r.id) + '">' + esc(r.admin_note || "") + '</textarea><button class="btn btn-sm btn-amber" data-rv-save-note="' + esc(r.id) + '">Save note</button></div>';
+      }
+      return out + '</div>';
+    }).join("");
+    root.innerHTML = html + '</div>';
+
+    root.onclick = async function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      var id, patch = null;
+      if ((id = b.getAttribute("data-rv-star"))) {
+        var row = reviewBoard.rows.find(function (x) { return x.id === id; });
+        patch = { starred: !(row && row.starred) };
+      } else if ((id = b.getAttribute("data-rv-edit"))) {
+        reviewBoard.edit[id] = !reviewBoard.edit[id]; drawReviews(root); return;
+      } else if ((id = b.getAttribute("data-rv-change"))) {
+        reviewBoard.change[id] = !reviewBoard.change[id]; drawReviews(root); return;
+      } else if ((id = b.getAttribute("data-rv-note"))) {
+        reviewBoard.note[id] = !reviewBoard.note[id]; drawReviews(root); return;
+      } else if ((id = b.getAttribute("data-rv-save"))) {
+        patch = { reviewed_text: root.querySelector('[data-rv-edit-text="' + id + '"]').value, updated_at: new Date().toISOString() };
+        reviewBoard.edit[id] = false;
+      } else if ((id = b.getAttribute("data-rv-replace"))) {
+        patch = { reviewed_text: root.querySelector('[data-rv-change-text="' + id + '"]').value, updated_at: new Date().toISOString() };
+        reviewBoard.change[id] = false;
+      } else if ((id = b.getAttribute("data-rv-save-note"))) {
+        patch = { admin_note: root.querySelector('[data-rv-note-text="' + id + '"]').value, updated_at: new Date().toISOString() };
+        reviewBoard.note[id] = false;
+      }
+      if (!patch) return;
+      var up = await sb.from("review_requests").update(patch).eq("id", id);
+      if (up.error) { alert(up.error.message || "Update failed"); return; }
+      await renderReviews(root);
+    };
+    root.onchange = async function (e) {
+      var sel = e.target.closest("[data-rv-status]");
+      if (!sel) return;
+      var id = sel.getAttribute("data-rv-status");
+      var patch = { status: sel.value, updated_at: new Date().toISOString() };
+      if (sel.value === "done") patch.reviewed_at = new Date().toISOString();
+      var up = await sb.from("review_requests").update(patch).eq("id", id);
+      if (up.error) { alert(up.error.message || "Update failed"); return; }
+      await renderReviews(root);
+    };
+  }
+
   async function renderFeedback(root) {
     var res = await sb.rpc("admin_feedback_overview");
     var d = res.data || {};

@@ -1,10 +1,13 @@
 /* ViralTray service worker — static shell only */
 var CACHE_PREFIX = "viraltray-shell-";
-var CACHE = CACHE_PREFIX + "2027-01-01-clean-workspace-v11";
+var CACHE = CACHE_PREFIX + "2027-01-02-admin-link-v20";
 var SCOPE = new URL(self.registration.scope);
 var ASSETS = [
   "auth-gate.js",
   "require-login.js",
+  "loading-screen.css",
+  "loading-screen.js",
+  "logged-in-cta.js",
   "completion.css",
   "completion.js",
   "supabase-client.js",

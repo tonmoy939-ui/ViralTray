@@ -4,6 +4,8 @@
 <style>html[data-vt-auth="pending"] { background: #0A0A0B; }
 html[data-vt-auth="pending"] body, html[data-vt-auth="pending"] body * { visibility: hidden !important; pointer-events: none !important; }</style>
 <script src="./require-login.js"></script>
+<script src="./loading-screen.js?v=20270101-loading"></script>
+<link rel="stylesheet" href="./loading-screen.css?v=20270101-loading">
 <noscript><meta http-equiv="refresh" content="0;url=./login.html"></noscript>
   <script src="auth-gate.js"></script>
 <meta charset="utf-8">
@@ -2794,11 +2796,11 @@ html[data-theme="light"] .vt-canvas-stage {
 <meta name="theme-color" content="#0A0A0B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ViralTray">
-<link rel="stylesheet" href="./workspace-variant-a.css?v=20270101-clean">
+<link rel="stylesheet" href="./workspace-variant-a.css?v=20270101-tip-snackbar">
 <script src="./hugeicons-inline.js"></script>
-<script src="./workspace-variant-a.js?v=20270101-clean" defer></script>
+<script src="./workspace-variant-a.js?v=20270101-tip-snackbar" defer></script>
 <script src="./pwa.js" defer></script>
-<script src="./i18n-dict.js" defer></script>
+<script src="./i18n-dict.js?v=20270101-tip-snackbar" defer></script>
 <script src="./i18n.js" defer></script>
 <link rel="icon" href="./favicon.ico?v=20270101-logo" sizes="32x32">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=20270101-logo">
@@ -2808,6 +2810,15 @@ html[data-theme="light"] .vt-canvas-stage {
 <script defer src="./assets/logo/logo.js?v=20270101-logo"></script>
 </head>
 <body>
+<div id="vt-loading-screen" role="status" aria-live="polite" aria-label="Loading ViralTray">
+  <div class="vt-load-center">
+    <div class="vt-load-logo">
+      <svg class="vt-load-wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 369.54 96" role="img" aria-label="ViralTray"><title>ViralTray</title><g transform="scale(0.09329)"><path fill="#FFFFFF" class="vt-wm" d="M278 668 434 219H555L345 770H209L0 219H122Z"/><path fill="#F5A524" class="vt-wm-i" d="M730 219V770H616V219Z M 616.00 0.00 H 730.00 V 114.00 H 616.00 Z"/><path fill="#FFFFFF" class="vt-wm" d="M1134 210V328H1105Q1038 328 1003.5 362Q969 396 969 480V770H855V219H969V299Q994 257 1035.5 233.5Q1077 210 1134 210Z"/><path fill="#FFFFFF" class="vt-wm" d="M1436 210Q1501 210 1549.5 235.5Q1598 261 1627 299V219H1742V770H1627V688Q1598 727 1548 753Q1498 779 1434 779Q1363 779 1304 742.5Q1245 706 1210.5 640.5Q1176 575 1176 492Q1176 409 1210.5 345Q1245 281 1304.5 245.5Q1364 210 1436 210ZM1460 309Q1416 309 1378 330.5Q1340 352 1316.5 393.5Q1293 435 1293 492Q1293 549 1316.5 592Q1340 635 1378.5 657.5Q1417 680 1460 680Q1504 680 1542 658Q1580 636 1603.5 593.5Q1627 551 1627 494Q1627 437 1603.5 395Q1580 353 1542 331Q1504 309 1460 309Z"/><path fill="#FFFFFF" class="vt-wm" d="M1981 30V770H1867V30Z"/><path fill="#FFFFFF" class="vt-wm" d="M2239 312V617Q2239 648 2253.5 661.5Q2268 675 2303 675H2373V770H2283Q2206 770 2165 734Q2124 698 2124 617V312H2059V219H2124V82H2239V219H2373V312Z"/><path fill="#FFFFFF" class="vt-wm" d="M2732 210V328H2703Q2636 328 2601.5 362Q2567 396 2567 480V770H2453V219H2567V299Q2592 257 2633.5 233.5Q2675 210 2732 210Z"/><path fill="#FFFFFF" class="vt-wm" d="M3034 210Q3099 210 3147.5 235.5Q3196 261 3225 299V219H3340V770H3225V688Q3196 727 3146 753Q3096 779 3032 779Q2961 779 2902 742.5Q2843 706 2808.5 640.5Q2774 575 2774 492Q2774 409 2808.5 345Q2843 281 2902.5 245.5Q2962 210 3034 210ZM3058 309Q3014 309 2976 330.5Q2938 352 2914.5 393.5Q2891 435 2891 492Q2891 549 2914.5 592Q2938 635 2976.5 657.5Q3015 680 3058 680Q3102 680 3140 658Q3178 636 3201.5 593.5Q3225 551 3225 494Q3225 437 3201.5 395Q3178 353 3140 331Q3102 309 3058 309Z"/><path fill="#FFFFFF" class="vt-wm" d="M3961 219 3623 1029H3505L3617 761L3400 219H3527L3682 639L3843 219Z"/></g></svg>
+      <span class="vt-load-shine" aria-hidden="true"></span>
+    </div>
+    <div class="vt-load-track" aria-hidden="true"><span class="vt-load-bar"></span></div>
+  </div>
+</div>
 
   <!-- ==================== FLOATING TOP CONTROLS ==================== -->
   <div class="vt-floating-left">
@@ -2976,6 +2987,7 @@ html[data-theme="light"] .vt-canvas-stage {
 
           <div class="vt-drawer-links">
             <a href="dashboard.html" class="vt-drawer-link-btn">Your Taste &amp; Dashboard</a>
+            <a href="admin.html" class="vt-drawer-link-btn" id="drawerAdminPanelLink" hidden>Admin panel</a>
             <a href="login.html" class="vt-drawer-link-btn">Edit Profile</a>
             <a href="index.html" class="vt-drawer-link-btn">Back to Home</a>
             <button type="button" class="vt-drawer-link-btn" id="drawerSignOutBtn" hidden style="cursor:pointer;font-family:inherit;">Sign Out</button>
@@ -5990,8 +6002,11 @@ html[data-theme="light"] .vt-canvas-stage {
                       data-action="copy-reply"
                       data-id="${item.id}"
                     >Copy Reply</button>
+                    ${expertReviewButtonHtml(item.id, "reply_drafts")}
                   </div>
                 </div>
+                ${expertReviewStatusHtml(item.id)}
+                ${expertReviewPanelHtml(item.id)}
                 <div class="vt-fb-bar">
                   <button type="button" class="vt-fb-btn ${fbActive('reply_drafts', item.id, 'like') ? 'active-like' : ''}" data-action="fb-vote" data-tab="reply_drafts" data-id="${item.id}" data-vote="like">👍 Like</button>
                   <button type="button" class="vt-fb-btn ${fbActive('reply_drafts', item.id, 'dislike') ? 'active-dislike' : ''}" data-action="fb-vote" data-tab="reply_drafts" data-id="${item.id}" data-vote="dislike">👎 Not for me</button>
@@ -6687,6 +6702,16 @@ html[data-theme="light"] .vt-canvas-stage {
       return;
     }
 
+    if (action === "expert-review") {
+      const id = target.getAttribute("data-id");
+      const item = REPLY_TARGETS_DATA.find(r => r.id === id);
+      if (!item) return;
+      const angle = wsState.replyTabs[id] || "sharp";
+      const text = angle === "question" ? item.drafts.question : item.drafts.sharp;
+      window.VTExpertReview.click(id, "reply_drafts", text);
+      return;
+    }
+
     if (action === "copy-reply") {
       const id = target.getAttribute("data-id");
       const item = REPLY_TARGETS_DATA.find(r => r.id === id);
@@ -6849,6 +6874,132 @@ html[data-theme="light"] .vt-canvas-stage {
   }
 
   let cloudUser = null;
+
+  /* ---------------- EXPERT REVIEW REQUESTS ---------------- */
+  const expertReview = { rows: [], loaded: false, status: {} };
+
+  function expertReviewMonthStart() {
+    const tz = (profile && profile.timezone) || dayFilterTz || BROWSER_TIMEZONE || "Asia/Dhaka";
+    const parts = (zone) => {
+      const p = new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric", month: "2-digit" }).formatToParts(new Date());
+      const get = (t) => Number(p.find(x => x.type === t).value);
+      return { y: get("year"), m: get("month") };
+    };
+    let ym;
+    let zone = tz;
+    try { ym = parts(tz); } catch (e) { zone = undefined; ym = parts(undefined); }
+    // Find the UTC instant of local midnight on the 1st of the month by correcting an initial guess.
+    let guess = Date.UTC(ym.y, ym.m - 1, 1, 0, 0, 0);
+    for (let i = 0; i < 3; i++) {
+      const p = new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(guess));
+      const get = (t) => Number(p.find(x => x.type === t).value);
+      const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"));
+      const target = Date.UTC(ym.y, ym.m - 1, 1, 0, 0);
+      if (asUtc === target) break;
+      guess -= (asUtc - target);
+    }
+    return guess;
+  }
+
+  function expertReviewUsedThisMonth() {
+    let start = 0;
+    try { start = expertReviewMonthStart(); } catch (e) { start = 0; }
+    return expertReview.rows.filter(r => new Date(r.created_at).getTime() >= start).length;
+  }
+
+  function expertReviewFor(localId) {
+    const rowId = draftRowIds[localId];
+    if (!rowId) return null;
+    const list = expertReview.rows.filter(r => r.draft_id === rowId).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    return list[0] || null;
+  }
+
+  function expertReviewButtonHtml(localId, itemType) {
+    if (!isCreatorPro()) return "";
+    const rowId = draftRowIds[localId] || null;
+    const req = expertReviewFor(localId);
+    const remaining = Math.max(0, 5 - expertReviewUsedThisMonth());
+    let label, disabled = false, state = "new";
+    if (req && req.status === "done") {
+      label = "Review ready"; state = "ready";
+    } else if (req) {
+      label = "Review requested"; disabled = true; state = "pending";
+    } else if (remaining <= 0) {
+      label = "No reviews left this month"; disabled = true; state = "none";
+    } else {
+      label = '<span>Request expert review</span><span> · </span><span>' + remaining + '</span><span> left</span>';
+    }
+    if (!rowId) disabled = true;
+    return '<button type="button" class="vt-review-btn" data-review-request="' + escapeHtml(localId) + '" data-review-type="' + itemType + '" data-review-state="' + state + '"' + (itemType === "reply_drafts" ? ' data-action="expert-review" data-id="' + escapeHtml(localId) + '"' : "") + (disabled ? " disabled" : "") + '>' + label + '</button>';
+  }
+
+  function expertReviewStatusHtml(localId) {
+    const msg = expertReview.status[localId];
+    return msg ? '<div class="vt-review-status" role="status">' + escapeHtml(msg) + '</div>' : "";
+  }
+
+  function expertReviewPanelHtml(localId) {
+    const req = expertReviewFor(localId);
+    if (!req) return "";
+    const done = req.status === "done";
+    return '<div class="vt-review-panel" id="vt-review-panel-' + escapeHtml(localId) + '">' +
+      '<div class="vt-review-head"><strong>Expert review</strong>' +
+        '<span class="vt-review-badge">' + (done ? "Done" : "Pending") + '</span>' +
+        (req.starred ? '<span class="vt-review-best">Picked as best</span>' : "") +
+      '</div>' +
+      (req.reviewed_text ? '<div class="vt-review-text">' + escapeHtml(req.reviewed_text) + '</div>' : "") +
+      (req.admin_note ? '<div class="vt-review-note"><span class="vt-review-note-lbl">Note from the expert</span><div>' + escapeHtml(req.admin_note) + '</div></div>' : "") +
+    '</div>';
+  }
+
+  function expertReviewApplyI18n(root) {
+    try { if (window.ViralTrayI18n && window.ViralTrayI18n.apply) window.ViralTrayI18n.apply(root || document.body); } catch (e) {}
+  }
+
+  async function loadExpertReviews() {
+    if (!cloudUser || !sb) return;
+    try {
+      const res = await sb.from("review_requests").select("*").eq("user_id", cloudUser.id).order("created_at", { ascending: false });
+      if (res.error) { console.warn("[ViralTray] review requests", res.error.message); return; }
+      expertReview.rows = res.data || [];
+      expertReview.loaded = true;
+    } catch (e) {}
+  }
+
+  function refreshExpertReviewViews() {
+    if (window.VTVariantA && window.VTVariantA.initialized && window.VTVariantA.nav === "tray" && window.VTVariantA.subtab === "drafts") window.VTVariantA.renderMain();
+    if (wsState.activeTab === "replies") renderRepliesTab();
+  }
+
+  async function submitExpertReview(localId, itemType, text) {
+    const rowId = draftRowIds[localId];
+    if (!rowId || !sb) return;
+    try {
+      const res = await sb.rpc("request_expert_review", { p_draft_id: rowId, p_item_type: itemType, p_original_text: text });
+      if (res.error) expertReview.status[localId] = res.error.message || "Could not request a review.";
+      else expertReview.status[localId] = "Review requested";
+    } catch (e) {
+      expertReview.status[localId] = "Could not request a review.";
+    }
+    await loadExpertReviews();
+    refreshExpertReviewViews();
+  }
+
+  function openExpertReviewResult(localId) {
+    const panel = document.getElementById("vt-review-panel-" + localId);
+    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  window.VTExpertReview = {
+    buttonHtml: (localId, itemType) => expertReviewButtonHtml(localId, itemType),
+    statusHtml: (localId) => expertReviewStatusHtml(localId),
+    panelHtml: (localId) => expertReviewPanelHtml(localId),
+    click: (localId, itemType, text) => {
+      const req = expertReviewFor(localId);
+      if (req && req.status === "done") { openExpertReviewResult(localId); return; }
+      submitExpertReview(localId, itemType, text);
+    }
+  };
 
   const draftRowIds = {};
   const VT = window.ViralTrayDB || null;
@@ -7111,6 +7262,24 @@ html[data-theme="light"] .vt-canvas-stage {
     syncChangesToCloud();
   };
 
+  // Item 09: show "Admin panel" only after the server confirms admin access (public.is_admin()).
+  // Hidden by default, so non-admins never see it. admin.html still enforces access itself.
+  async function revealAdminPanelLinks() {
+    const links = [document.getElementById("vaAdminPanelLink"), document.getElementById("drawerAdminPanelLink")].filter(Boolean);
+    if (!links.length || !cloudUser || !sb) return;
+    let isAdmin = false;
+    try {
+      const res = await sb.rpc("is_admin");
+      isAdmin = !res.error && res.data === true;
+    } catch (e) {
+      isAdmin = false;
+    }
+    links.forEach((a) => { a.hidden = !isAdmin; });
+    if (isAdmin) {
+      try { if (window.ViralTrayI18n && window.ViralTrayI18n.apply) window.ViralTrayI18n.apply(document.body); } catch (e) {}
+    }
+  }
+
   async function loadCloudProfile() {
     if (!cloudUser || !VT) return;
     const row = await VT.loadProfile(cloudUser.id);
@@ -7330,6 +7499,7 @@ html[data-theme="light"] .vt-canvas-stage {
 
         if (window.ViralTrayOnboarding && await window.ViralTrayOnboarding.redirectIfNeeded(cloudUser)) return;
         await loadCloudProfile();
+        revealAdminPanelLinks();
         await loadExtraProfiles();
 
         // Validate activeProfileId exists in extraProfiles
@@ -7342,12 +7512,27 @@ html[data-theme="light"] .vt-canvas-stage {
         hydrateProfileUI();
         await requestTrayIfMissingToday();
         await loadCloudDrafts(activeProfileId);
+        await loadExpertReviews();
         renderWorkspace();
+        scheduleWorkspaceTips();
         return;
       }
     }
 
     window.ViralTrayRequireLogin.redirect();
+  }
+
+  function scheduleWorkspaceTips() {
+    const start = () => {
+      const run = () => {
+        if (!window.VTVariantA) return;
+        if (!window.VTVariantA.initialized) initOrRefreshVariantA();
+        window.VTVariantA.scheduleTipSnackbar();
+      };
+      setTimeout(run, 0);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
   }
 
   // Initial render
@@ -7385,6 +7570,7 @@ html[data-theme="light"] .vt-canvas-stage {
           if (fbMarks[k]) delete fbMarks[opp];
           saveFbMarks();
         },
+        getTimezone: () => (profile && profile.timezone) || dayFilterTz || BROWSER_TIMEZONE || "Asia/Dhaka",
         getDayFilter: () => dayFilterChoice,
         setDayFilter: (choice) => {
           if (["today", "yesterday", "all"].includes(choice)) setDayFilter(choice);

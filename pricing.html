@@ -73,6 +73,7 @@ h2{margin:0;font-size:20px;font-weight:600;line-height:1.4;letter-spacing:-.01em
  .guarantee{margin-top:32px}
 }
 @media(prefers-reduced-motion:reduce){.button{transition:none}}
+a.vt-cta-pending { visibility: hidden; }
 </style>
 <script src="./i18n-dict.js" defer></script>
 <script src="./i18n.js" defer></script>
@@ -82,8 +83,31 @@ h2{margin:0;font-size:20px;font-weight:600;line-height:1.4;letter-spacing:-.01em
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=20270101-logo">
 <link rel="stylesheet" href="./assets/logo/logo.css?v=20270101-logo">
 <script defer src="./assets/logo/logo.js?v=20270101-logo"></script>
+<script src="./logged-in-cta.js?v=20270101-cta" defer></script>
 </head>
 <body>
+<script>
+(function () {
+  var sels = ["a.button.early", "a.button[href='login.html?plan=pro']"];
+  function mark(node) {
+    if (!node || node.nodeType !== 1) return;
+    sels.forEach(function (sel) {
+      if (node.matches && node.matches(sel)) node.classList.add("vt-cta-pending");
+      if (node.querySelectorAll) { var f = node.querySelectorAll(sel); for (var i = 0; i < f.length; i++) f[i].classList.add("vt-cta-pending"); }
+    });
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function (records) {
+      records.forEach(function (r) { for (var i = 0; i < r.addedNodes.length; i++) mark(r.addedNodes[i]); });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  mark(document.body);
+  setTimeout(function () {
+    var f = document.querySelectorAll("a.vt-cta-pending");
+    for (var i = 0; i < f.length; i++) f[i].classList.remove("vt-cta-pending");
+  }, 400);
+})();
+</script>
   <header class="vt-topbar">
     <a href="index.html" class="vt-logo" aria-label="ViralTray Home">
       <span class="vt-logo-mark" aria-hidden="true"><svg class="vt-logo-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="22" viewBox="0 0 146 96" fill="#F5A524" aria-hidden="true" focusable="false"><path d="M 26 4 C 30 0 43 -1 49 5 C 55 11 55 19 51 30 L 41 57 C 40 60 42 61 45 57 L 53 39 C 54 37 56 37 58 37 L 88 37 L 115 15 C 126 6 136 6 141 14 C 146 23 141 34 132 42 L 119 53 C 117 55 115 54 115 52 C 115 51 116 50 118 49 C 126 41 132 32 129 26 C 127 20 120 22 113 27 L 48 77 C 35 87 23 93 13 91 C 3 90 -1 80 1 70 C 2 65 5 57 8 49 L 19 17 C 21 11 23 7 26 4 Z"/><path d="M 132 44 L 142 72 C 146 83 142 94 130 96 L 36 96 L 53 84 C 55 83 57 82 60 82 L 119 82 C 125 82 126 78 123 71 L 117 56 Z"/></svg></span>
@@ -110,7 +134,7 @@ h2{margin:0;font-size:20px;font-weight:600;line-height:1.4;letter-spacing:-.01em
           <h2 id="early-bird-name">Early Bird</h2>
         </div>
         <div class="price">$15<span>/mo</span></div>
-        <p class="description">10 posts, 5 UI ideas and 8 replies every day.</p>
+        <p class="description">10 posts, 5 UI ideas and 8 replies every day. Community support.</p>
         <a href="login.html?plan=early-bird" class="button early">Get Early Bird</a>
       </article>
       <article class="plan" aria-labelledby="creator-pro-name">
@@ -118,11 +142,11 @@ h2{margin:0;font-size:20px;font-weight:600;line-height:1.4;letter-spacing:-.01em
           <h2 id="creator-pro-name">Creator Pro</h2>
         </div>
         <div class="price">$20<span>/mo</span></div>
-        <p class="description">The full tray for up to 3 profiles, with priority refresh.</p>
+        <p class="description">Up to 3 profiles, 15 posts, 15 UI ideas and 15 replies every day, priority refresh, 5 expert reviews a month, and community support.</p>
         <a href="login.html?plan=pro" class="button">Get Creator Pro</a>
       </article>
     </div>
-    <p class="guarantee"><a href="refund-policy.html"><span>7-day money-back guarantee on your first payment.</span></a></p>
+    <p class="guarantee"><a href="refund-policy.html"><span>7-day free trial. Cancel anytime.</span></a></p>
   </main>
   <footer class="vt-footer">© 2026 ViralTray · <a href="pricing.html">Pricing</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund-policy.html">Refunds</a> · <a href="contact.html">Contact</a></footer>
   <script>

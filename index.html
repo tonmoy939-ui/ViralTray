@@ -4,14 +4,14 @@
   <script src="auth-gate.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ViralTray | Daily AI Content Ideas for X Creators</title>
-<meta name="description" content="Get daily X post drafts, UI design ideas, and reply suggestions shaped around your niche, tone, and taste. Create more consistently with ViralTray.">
+<title>ViralTray | Daily AI Content Ideas for Creators</title>
+<meta name="description" content="Get daily post drafts, UI design ideas, and reply suggestions shaped around your niche, tone, and taste. Create more consistently with ViralTray.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ViralTray | Daily AI Content Ideas for X Creators">
-<meta property="og:description" content="Get daily X post drafts, UI design ideas, and reply suggestions shaped around your niche, tone, and taste. Create more consistently with ViralTray.">
+<meta property="og:title" content="ViralTray | Daily AI Content Ideas for Creators">
+<meta property="og:description" content="Get daily post drafts, UI design ideas, and reply suggestions shaped around your niche, tone, and taste. Create more consistently with ViralTray.">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="ViralTray | Daily AI Content Ideas for X Creators">
-<meta name="twitter:description" content="Get daily X post drafts, UI design ideas, and reply suggestions shaped around your niche, tone, and taste. Create more consistently with ViralTray.">
+<meta name="twitter:title" content="ViralTray | Daily AI Content Ideas for Creators">
+<meta name="twitter:description" content="Get daily post drafts, UI design ideas, and reply suggestions shaped around your niche, tone, and taste. Create more consistently with ViralTray.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1778,6 +1778,7 @@ html[data-theme="light"] #showcase{--sc-green:#166534;--sc-green-bg:#DCFCE7;--sc
 @media(min-width:768px){.vt-pricing{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.vt-pricing .zg-price-card{padding:28px}}
 .vt-pricing-note{margin:20px 0 0;text-align:center;font-size:14px;color:var(--text-secondary,#A1A1AA)}
 .zg-footer-links{flex-wrap:wrap;gap:10px 20px}
+a.vt-cta-pending { visibility: hidden; }
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0A0A0B">
@@ -1793,8 +1794,31 @@ html[data-theme="light"] #showcase{--sc-green:#166534;--sc-green-bg:#DCFCE7;--sc
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=20270101-logo">
 <link rel="stylesheet" href="./assets/logo/logo.css?v=20270101-logo">
 <script defer src="./assets/logo/logo.js?v=20270101-logo"></script>
+<script src="./logged-in-cta.js?v=20270101-cta" defer></script>
 </head>
 <body>
+<script>
+(function () {
+  var sels = ["#navPrimaryCta", "#mobilePrimaryCta", ".zg-hero-actions a.zg-btn-amber", ".zg-price-btn.early-bird", ".zg-price-btn.standard", ".zg-final-actions a.zg-btn-amber"];
+  function mark(node) {
+    if (!node || node.nodeType !== 1) return;
+    sels.forEach(function (sel) {
+      if (node.matches && node.matches(sel)) node.classList.add("vt-cta-pending");
+      if (node.querySelectorAll) { var f = node.querySelectorAll(sel); for (var i = 0; i < f.length; i++) f[i].classList.add("vt-cta-pending"); }
+    });
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function (records) {
+      records.forEach(function (r) { for (var i = 0; i < r.addedNodes.length; i++) mark(r.addedNodes[i]); });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  mark(document.body);
+  setTimeout(function () {
+    var f = document.querySelectorAll("a.vt-cta-pending");
+    for (var i = 0; i < f.length; i++) f[i].classList.remove("vt-cta-pending");
+  }, 400);
+})();
+</script>
 
   <!-- ==================== 1. STICKY NAVBAR ==================== -->
   <header class="zg-navbar">
@@ -1855,7 +1879,7 @@ html[data-theme="light"] #showcase{--sc-green:#166534;--sc-green-bg:#DCFCE7;--sc
       <div class="zg-container">
         <div class="zg-hero-pill">
           <span class="zg-hero-pill-dot" aria-hidden="true"></span>
-          <span>Built for X</span>
+          <span>Built for creators on every platform</span>
         </div>
 
         <h1 class="zg-h1 zg-hero-title">
@@ -2097,7 +2121,7 @@ It's intentional.</p>
     <section class="zg-section" id="problem">
       <div class="zg-container">
         <div class="zg-sec-header">
-          <h2 class="zg-h2">Staying Active on X Is Hard</h2>
+          <h2 class="zg-h2">Staying Active on Social Media Is Hard</h2>
         </div>
         <div class="zg-features-grid ">
             <article class="zg-compare-card zg-problem-card">
@@ -2110,7 +2134,7 @@ It's intentional.</p>
             </article>
             <article class="zg-compare-card zg-problem-card">
               <svg class="zg-icon-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
-              <p>You see great content on X but struggle to find your own angle.</p>
+              <p>You see great content on social media but struggle to find your own angle.</p>
             </article>
         </div>
       </div>
@@ -2130,7 +2154,7 @@ It's intentional.</p>
             <article class="zg-feat-card zg-copy-card">
               <div class="zg-feat-icon zg-step-number" aria-hidden="true">2</div>
               <h3 class="zg-feat-title">Get Your Tray</h3>
-              <p class="zg-feat-desc">Receive up to 10 post drafts, 10 UI ideas, and 15 replies every morning.</p>
+              <p class="zg-feat-desc">Receive up to 15 post drafts, 15 UI ideas, and 15 replies every morning.</p>
             </article>
             <article class="zg-feat-card zg-copy-card">
               <div class="zg-feat-icon zg-step-number" aria-hidden="true">3</div>
@@ -2150,7 +2174,7 @@ It's intentional.</p>
             <article class="zg-feat-card zg-copy-card">
               <div class="zg-feat-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg></div>
               <h3 class="zg-feat-title">Post Drafts</h3>
-              <p class="zg-feat-desc">Get up to 10 ready-to-use post ideas inspired by what already works for small and growing accounts on X.</p>
+              <p class="zg-feat-desc">Get up to 10 ready-to-use post ideas inspired by what already works for small and growing accounts on social media.</p>
             </article>
             <article class="zg-feat-card zg-copy-card">
               <div class="zg-feat-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg></div>
@@ -2191,24 +2215,24 @@ It's intentional.</p>
     <section class="zg-section" id="who-its-for">
       <div class="zg-container">
         <div class="zg-sec-header">
-          <h2 class="zg-h2">Made for People Building on X</h2>
+          <h2 class="zg-h2">Made for Anyone Who Posts</h2>
         </div>
         <div class="zg-features-grid zg-audience-grid">
             <article class="zg-feat-card zg-copy-card">
-              <h3 class="zg-feat-title">Small Creators</h3>
-              <p class="zg-feat-desc">Build a posting habit without spending hours thinking of ideas.</p>
+              <h3 class="zg-feat-title">Creators</h3>
+              <p class="zg-feat-desc">Build a posting habit and keep sharing your ideas, on any platform.</p>
             </article>
             <article class="zg-feat-card zg-copy-card">
-              <h3 class="zg-feat-title">Designers</h3>
-              <p class="zg-feat-desc">Find fresh UI inspiration and share your design thoughts.</p>
+              <h3 class="zg-feat-title">Businesses &amp; Brands</h3>
+              <p class="zg-feat-desc">Show up consistently and share what makes your brand worth following.</p>
             </article>
             <article class="zg-feat-card zg-copy-card">
-              <h3 class="zg-feat-title">Marketers</h3>
-              <p class="zg-feat-desc">Keep your content ideas flowing and join more conversations.</p>
+              <h3 class="zg-feat-title">Freelancers &amp; Agencies</h3>
+              <p class="zg-feat-desc">Keep content ideas flowing for yourself and for the clients you support.</p>
             </article>
             <article class="zg-feat-card zg-copy-card">
-              <h3 class="zg-feat-title">Founders</h3>
-              <p class="zg-feat-desc">Share what you're building and stay present in your niche.</p>
+              <h3 class="zg-feat-title">Any niche</h3>
+              <p class="zg-feat-desc">Get drafts shaped around your topic, your voice, and the people you want to reach.</p>
             </article>
         </div>
       </div>
@@ -2228,7 +2252,7 @@ It's intentional.</p>
               <h3 class="zg-price-name">Early Bird</h3>
               <div class="zg-price-amount">$15<span class="zg-price-period">/ month</span></div>
               <p class="zg-price-description">Your personal content tray.</p>
-              <ul class="zg-price-bullets"><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>1 X profile</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>10 daily post drafts</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>5 daily UI ideas</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>8 daily reply drafts</span></li></ul>
+              <ul class="zg-price-bullets"><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>1 profile</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>10 daily post drafts</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>5 daily UI ideas</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>8 daily reply drafts</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Community support</span></li></ul>
             </div>
             <a href="login.html?plan=early-bird" class="zg-price-btn early-bird">Get Early Bird</a>
           </article>
@@ -2238,12 +2262,12 @@ It's intentional.</p>
               <h3 class="zg-price-name">Creator Pro</h3>
               <div class="zg-price-amount">$20<span class="zg-price-period">/ month</span></div>
               <p class="zg-price-description">More profiles and priority refresh.</p>
-              <ul class="zg-price-bullets"><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Up to 3 profiles</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>10 daily post drafts</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>10 daily UI ideas</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>15 daily reply drafts</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Priority refresh</span></li></ul>
+              <ul class="zg-price-bullets"><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Up to 3 profiles</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>15 daily post drafts</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>15 daily UI ideas</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>15 daily reply drafts</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Priority refresh</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>5 expert review requests per month</span></li><li><svg class="zg-icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M20 6L9 17l-5-5"/></svg><span>Community support</span></li></ul>
             </div>
             <a href="login.html?plan=pro" class="zg-price-btn standard">Get Creator Pro</a>
           </article>
         </div>
-        <p class="vt-pricing-note zg-guarantee">Try it for 7 days. Get your first payment back if you're not happy.</p>
+        <p class="vt-pricing-note zg-guarantee">7-day free trial. Cancel anytime.</p>
         <p class="vt-pricing-note" style="margin-top:8px">Payments open at launch.</p>
       </div>
     </section>
@@ -2276,7 +2300,7 @@ It's intentional.</p>
               <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="zg-faq-panel" id="faq-a-1" role="region" aria-labelledby="faq-q-1">
-              No. ViralTray gives you ready-to-use drafts. You choose what to copy, edit, and post on X yourself.
+              No. ViralTray gives you ready-to-use drafts. You choose what to copy, edit, and post yourself.
             </div>
           </div>
 
@@ -2336,7 +2360,7 @@ It's intentional.</p>
               <svg class="zg-faq-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="zg-faq-panel" id="faq-a-7" role="region" aria-labelledby="faq-q-7">
-              Early Bird gives you one profile at $15/month, with 10 post drafts, 5 UI ideas, and 8 reply drafts every day. Creator Pro costs $20/month and supports up to three profiles with priority refresh, with 10 post drafts, 10 UI ideas, and 15 reply drafts every day.
+              Early Bird gives you one profile at $15/month, with 10 post drafts, 5 UI ideas, and 8 reply drafts every day, plus community support. Creator Pro costs $20/month and supports up to three profiles, with 15 post drafts, 15 UI ideas, and 15 reply drafts every day, priority refresh, 5 expert review requests per month, and community support.
             </div>
           </div>
         </div>
@@ -2372,7 +2396,7 @@ It's intentional.</p>
 
   <footer class="zg-footer">
     <div class="zg-container zg-footer-inner">
-      <div>A little help for your daily X presence.<br>© 2026 ViralTray</div>
+      <div>A little help for your daily social media presence.<br>© 2026 ViralTray</div>
       <div class="zg-footer-links">
         <a href="#features">Features</a>
         <a href="#workspace">Workspace</a>
@@ -2472,25 +2496,15 @@ function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, ch => ({
         if (avatarEl) avatarEl.textContent = cleanHandle.replace(/^@/, "").charAt(0).toUpperCase() || "V";
 
         const navLoginLink = document.getElementById("navLoginLink");
-        const navPrimaryCta = document.getElementById("navPrimaryCta");
         const mobileLoginLink = document.getElementById("mobileLoginLink");
-        const mobilePrimaryCta = document.getElementById("mobilePrimaryCta");
         if (navLoginLink) {
           navLoginLink.textContent = cleanHandle;
           navLoginLink.href = "login.html";
           navLoginLink.title = "Manage creator profile";
         }
-        if (navPrimaryCta) {
-          navPrimaryCta.textContent = "Open workspace";
-          navPrimaryCta.href = "workspace.html";
-        }
         if (mobileLoginLink) {
           mobileLoginLink.textContent = cleanHandle;
           mobileLoginLink.href = "login.html";
-        }
-        if (mobilePrimaryCta) {
-          mobilePrimaryCta.textContent = "Open workspace";
-          mobilePrimaryCta.href = "workspace.html";
         }
       }
     }

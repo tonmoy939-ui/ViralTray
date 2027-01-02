@@ -77,7 +77,6 @@
     nav: "tray",
     subtab: "drafts",
     tipIdx: 0,
-    tipsOpen: false,
     forLater: [],
     editingId: null,
     openMenuId: null,
@@ -330,6 +329,7 @@
             '<button type="button" class="vt-va-nav-item" data-va-nav="forlater">' + hi("bookmark", 18) + '<span>For later</span><span class="vt-va-nav-badge" id="vaNavFlCount">0</span></button>' +
             '<button type="button" class="vt-va-nav-item" data-va-nav="canvas">' + hi("canvas", 18) + '<span>Canvas</span></button>' +
             '<button type="button" class="vt-va-nav-item" data-va-nav="settings">' + hi("settings", 18) + '<span>Settings</span></button>' +
+            '<a class="vt-va-nav-item vt-va-admin-link" id="vaAdminPanelLink" href="admin.html" hidden>' + hi("shield", 18) + '<span>Admin panel</span></a>' +
           '</nav>' +
           '<section class="vt-forlater-box" aria-label="For later saved drafts">' +
             '<div class="vt-fl-head">' + hi("bookmark", 16) + '<span>For later</span><span class="vt-fl-count" id="vaBoxFlCount">0</span></div>' +
@@ -352,11 +352,11 @@
                 '<button type="button" class="vt-va-subtab" data-va-sub="showcases">' + hi("bulb", 14) + '<span>UI Ideas</span></button>' +
                 '<button type="button" class="vt-va-subtab" data-va-sub="replies">' + hi("replies", 14) + '<span>Replies</span></button>' +
               '</div>' +
+              '<button type="button" class="vt-va-icon-btn" id="vaTipHeaderBtn" aria-label="Show next tip" title="Show next tip" aria-controls="vaTipSnackbar">' + hi("bulb", 18) + '</button>' +
               '<button type="button" class="vt-va-icon-btn" id="vaQuickThemeBtn" aria-label="Toggle dark or light mode" title="Toggle Dark / Light"></button>' +
               '<button type="button" class="vt-va-profile-chip" id="vaProfileChip" title="Account & profiles">' + hi("user", 15) + '<span id="vaProfileHandle">@zimgrids</span></button>' +
             '</div>' +
           '</div>' +
-          '<div class="vt-hg-tipwrap" id="vaTipWrap"></div>' +
           '<div id="vaContent"></div>' +
         '</div>';
       if (legacyMain && legacyMain.parentNode) {
@@ -387,45 +387,249 @@
     },
 
     renderTipBar() {
-      const wrap = document.getElementById("vaTipWrap");
-      if (!wrap) return;
-      if (this.nav !== "tray") { wrap.hidden = true; return; }
-      wrap.hidden = false;
+      if (document.getElementById("vaTipSnackbar")) return;
+      const el = document.createElement("div");
+      el.id = "vaTipSnackbar";
+      el.className = "vt-tip-snackbar";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      el.setAttribute("aria-atomic", "false");
+      el.innerHTML =
+        '<span class="vt-tip-snackbar-icon" aria-hidden="true">' + hi("bulb", 18) + '</span>' +
+        '<span class="vt-tip-snackbar-text" id="vaTipText" aria-atomic="true"></span>' +
+        '<button type="button" class="vt-tip-snackbar-next" id="vaTipNext" aria-label="Next tip">Next</button>' +
+        '<button type="button" class="vt-tip-snackbar-close" id="vaTipsClose" aria-label="Close tip"><span aria-hidden="true">×</span></button>';
+      el.inert = true;
+      el.setAttribute("aria-hidden", "true");
+      document.body.appendChild(el);
+
+      const controller = this;
+      const s = this.tipSnack = {
+        el: el, visible: false, timer: null, exitTimer: null,
+        started: 0, remaining: 9000, hover: false, touch: false, focus: false,
+        layoutTimer: null
+      };
+
+      el.addEventListener("click", (e) => {
+        if (e.target.closest("#vaTipNext")) {
+          controller.advanceTip();
+        } else if (e.target.closest("#vaTipsClose")) {
+          controller.hideTipSnackbar();
+        }
+      });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          controller.hideTipSnackbar();
+        }
+      });
+      el.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") { s.hover = true; controller.syncTipTimer(); }
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "mouse" && !s.hover && s.visible) { s.hover = true; controller.syncTipTimer(); }
+      });
+      el.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "mouse") { s.hover = false; controller.syncTipTimer(); }
+      });
+      el.addEventListener("touchstart", () => { s.touch = true; controller.syncTipTimer(); }, { passive: true });
+      const endTouch = (e) => {
+        if (!e.touches || e.touches.length === 0) {
+          s.touch = false;
+          controller.syncTipTimer();
+        }
+      };
+      el.addEventListener("touchend", endTouch, { passive: true });
+      el.addEventListener("touchcancel", endTouch, { passive: true });
+      el.addEventListener("focusin", (e) => {
+        let keyboard = false;
+        try { keyboard = e.target.matches(":focus-visible"); } catch (err) {}
+        s.focus = keyboard;
+        controller.syncTipTimer();
+      });
+      el.addEventListener("focusout", () => {
+        setTimeout(() => {
+          s.focus = el.contains(document.activeElement) && s.focus;
+          if (el.contains(document.activeElement)) {
+            try { s.focus = document.activeElement.matches(":focus-visible"); } catch (err) {}
+          }
+          controller.syncTipTimer();
+        }, 0);
+      });
+      window.addEventListener("resize", () => { if (s.visible) controller.layoutTipSnackbar(); });
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => { if (s.visible) controller.layoutTipSnackbar(); }).observe(el);
+      }
+      if (window.ViralTrayI18n) window.ViralTrayI18n.apply(el);
+    },
+
+    tipProfileDate() {
+      let tz = "Asia/Dhaka";
+      try {
+        tz = (this.api && this.api.getTimezone && this.api.getTimezone()) ||
+          Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka";
+      } catch (e) {}
+      const format = (zone) => {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit"
+        }).formatToParts(new Date());
+        const get = (t) => parts.find(p => p.type === t).value;
+        return get("year") + "-" + get("month") + "-" + get("day");
+      };
+      try { return format(tz); }
+      catch (e) { return format(undefined); }
+    },
+
+    markTipSession() {
+      this.tipSeenInMemory = true;
+      try { sessionStorage.setItem("viraltray-tip-snackbar-session", "1"); } catch (e) {}
+    },
+
+    scheduleTipSnackbar() {
+      if (this.tipScheduled) return;
+      this.tipScheduled = true;
+      const user = this.api && this.api.getUser && this.api.getUser();
+      if (!user) return;
+      this.tipStartTimer = setTimeout(() => {
+        this.tipStartTimer = null;
+        let seen = !!this.tipSeenInMemory;
+        try { seen = seen || sessionStorage.getItem("viraltray-tip-snackbar-session") === "1"; } catch (e) {}
+        if (seen) return;
+        const key = "viraltray-tip-snackbar-" + this.tipProfileDate();
+        let count = 0;
+        try { count = parseInt(localStorage.getItem(key) || "0", 10) || 0; } catch (e) {}
+        if (count >= 3) return;
+        this.markTipSession();
+        try { localStorage.setItem(key, String(count + 1)); } catch (e) {}
+        this.showTipSnackbar();
+      }, 2500);
+    },
+
+    renderTipText() {
+      const text = document.getElementById("vaTipText");
+      if (!text) return;
       const cur = TIPS[this.tipIdx % TIPS.length];
-      const morning = TIPS.filter(t => t.cat === "Morning playbook" && t.n !== 1);
-      const night = TIPS.filter(t => t.cat === "Night playbook");
-      const research = TIPS.filter(t => t.cat === "From this week's research");
-      const renderItems = (arr) => arr.map(t => '<li class="vt-hg-tip-item" data-pick-tip="' + (t.n - 1) + '"><span class="vt-hg-tip-num">' + t.n + '</span><span>' + esc(t.text) + '</span></li>').join("");
-      wrap.innerHTML =
-        '<div class="vt-hg-tipbar" role="region" aria-label="Tip of the day">' +
-          '<div class="vt-hg-tipbar-main">' +
-            '<span class="vt-hg-tipbar-ico">' + hi("bulb", 17) + '</span>' +
-            '<span class="vt-hg-tipbar-label">TIP OF THE DAY</span>' +
-            '<span class="vt-hg-tipbar-text" title="' + esc(cur.text) + '">' + esc(cur.text) + '</span>' +
-          '</div>' +
-          '<div class="vt-hg-tipbar-nav">' +
-            '<button type="button" class="vt-hg-tipbtn" id="vaTipPrev" aria-label="Previous tip">' + hi("chevron-left", 16) + '</button>' +
-            '<button type="button" class="vt-hg-tipbtn" id="vaTipNext" aria-label="Next tip">' + hi("chevron-right", 16) + '</button>' +
-            '<button type="button" class="vt-hg-tipmore" id="vaTipToggle" aria-expanded="' + this.tipsOpen + '"><span>Today\'s ' + TIPS.length + '</span>' + hi(this.tipsOpen ? "chevron-up" : "chevron-down", 14) + '</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="vt-hg-tips-panel" id="vaTipsPanel"' + (this.tipsOpen ? "" : " hidden") + '>' +
-          '<div class="vt-hg-tp-head">' +
-            '<div class="vt-hg-tp-title"><span class="vt-hg-tipbar-ico">' + hi("bulb", 16) + '</span><span>Today\'s tips</span></div>' +
-            '<div class="vt-hg-tp-meta"><span>' + TIPS.length + ' tips · page 1 of 1</span><button type="button" class="vt-hg-tipbtn" id="vaTipsClose" aria-label="Close tips panel">' + hi("close", 16) + '</button></div>' +
-          '</div>' +
-          '<div class="vt-hg-tp-body">' +
-            '<div class="vt-hg-tp-featured"><div class="vt-hg-tp-sec-lbl">TIP OF THE DAY</div><div class="vt-hg-tip-item" data-pick-tip="0" style="padding:2px 0;"><span class="vt-hg-tip-num">1</span><span>' + esc(TIPS[0].text) + '</span></div></div>' +
-            '<div><div class="vt-hg-tp-sec-lbl">MORNING PLAYBOOK</div><ul class="vt-hg-tips-list">' + renderItems(morning) + '</ul></div>' +
-            '<div><div class="vt-hg-tp-sec-lbl">NIGHT PLAYBOOK</div><ul class="vt-hg-tips-list">' + renderItems(night) + '</ul></div>' +
-            '<div><div class="vt-hg-tp-sec-lbl">FROM THIS WEEK\'S RESEARCH</div><ul class="vt-hg-tips-list">' + renderItems(research) + '</ul></div>' +
-          '</div>' +
-          '<div class="vt-hg-tp-foot">' +
-            '<button type="button" class="vt-hg-tp-pagebtn" disabled>' + hi("chevron-left", 14) + '<span>Prev</span></button>' +
-            '<span>1 / 1</span>' +
-            '<button type="button" class="vt-hg-tp-pagebtn" disabled><span>Next</span>' + hi("chevron-right", 14) + '</button>' +
-          '</div>' +
-        '</div>';
+      text.textContent = cur.text;
+      text.setAttribute("title", cur.text);
+      if (window.ViralTrayI18n) window.ViralTrayI18n.apply(text);
+    },
+
+    layoutTipSnackbar() {
+      const s = this.tipSnack;
+      if (!s || !s.visible) return;
+      let offset = 0;
+      if (window.innerWidth <= 1023) {
+        const navs = document.querySelectorAll('nav, [role="navigation"], .bottom-nav, .mobile-bottom-nav, .vt-bottom-nav, #bottom-nav');
+        navs.forEach(nav => {
+          const cs = getComputedStyle(nav);
+          if (cs.position !== "fixed" && cs.position !== "sticky") return;
+          if (cs.display === "none" || cs.visibility === "hidden") return;
+          const r = nav.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0 && r.height < window.innerHeight / 3 &&
+              r.top > window.innerHeight / 2 && r.bottom >= window.innerHeight - 32) {
+            offset = Math.max(offset, Math.ceil(window.innerHeight - r.top));
+          }
+        });
+      }
+      s.el.style.setProperty("--vt-tip-nav-offset", offset + "px");
+      s.el.classList.toggle("has-bottom-nav", offset > 0);
+      const space = Math.ceil(s.el.offsetHeight + 32 + offset);
+      document.body.style.setProperty("--vt-tip-space", space + "px");
+      const bottom = parseFloat(getComputedStyle(s.el).bottom) || 16;
+      document.body.style.setProperty("--vt-tip-floating-bottom", Math.ceil(bottom + s.el.offsetHeight + 8) + "px");
+    },
+
+    showTipSnackbar() {
+      this.renderTipBar();
+      const s = this.tipSnack;
+      if (!s) return;
+      clearTimeout(s.exitTimer);
+      const reopening = !s.visible;
+      this.renderTipText();
+      if (reopening) {
+        s.visible = true;
+        s.el.classList.remove("is-leaving", "is-visible");
+        s.el.inert = false;
+        s.el.removeAttribute("aria-hidden");
+        void s.el.offsetWidth;
+        s.el.classList.add("is-visible");
+        document.body.classList.add("vt-tip-snackbar-visible");
+      }
+      this.layoutTipSnackbar();
+      if (s.layoutTimer) clearInterval(s.layoutTimer);
+      s.layoutTimer = window.innerWidth <= 1023 ? setInterval(() => this.layoutTipSnackbar(), 500) : null;
+      this.resetTipTimer();
+    },
+
+    advanceTip() {
+      this.tipIdx = (this.tipIdx + 1) % TIPS.length;
+      if (this.tipSnack && this.tipSnack.visible) {
+        this.renderTipText();
+        this.layoutTipSnackbar();
+        this.resetTipTimer();
+      }
+    },
+
+    openTipFromHeader() {
+      clearTimeout(this.tipStartTimer);
+      this.tipStartTimer = null;
+      this.tipScheduled = true;
+      this.markTipSession();
+      this.tipIdx = (this.tipIdx + 1) % TIPS.length;
+      this.showTipSnackbar();
+    },
+
+    syncTipTimer() {
+      const s = this.tipSnack;
+      if (!s || !s.visible) return;
+      const paused = s.hover || s.touch || s.focus;
+      if (paused && s.timer) {
+        clearTimeout(s.timer);
+        s.timer = null;
+        s.remaining = Math.max(0, s.remaining - (Date.now() - s.started));
+      } else if (!paused && !s.timer) {
+        s.started = Date.now();
+        s.timer = setTimeout(() => {
+          s.timer = null;
+          this.hideTipSnackbar();
+        }, s.remaining);
+      }
+    },
+
+    resetTipTimer() {
+      const s = this.tipSnack;
+      if (!s) return;
+      clearTimeout(s.timer);
+      s.timer = null;
+      s.remaining = 9000;
+      this.syncTipTimer();
+    },
+
+    hideTipSnackbar() {
+      const s = this.tipSnack;
+      if (!s || !s.visible) return;
+      const hadFocus = s.el.contains(document.activeElement);
+      s.visible = false;
+      clearTimeout(s.timer);
+      clearTimeout(s.exitTimer);
+      clearInterval(s.layoutTimer);
+      s.timer = null;
+      s.layoutTimer = null;
+      s.hover = false;
+      s.touch = false;
+      s.focus = false;
+      if (hadFocus) {
+        const header = document.getElementById("vaTipHeaderBtn");
+        if (header) header.focus({ preventScroll: true });
+      }
+      s.el.inert = true;
+      s.el.setAttribute("aria-hidden", "true");
+      s.el.classList.remove("is-visible");
+      s.el.classList.add("is-leaving");
+      document.body.classList.remove("vt-tip-snackbar-visible");
+      s.exitTimer = setTimeout(() => {
+        s.el.classList.remove("is-leaving");
+      }, 250);
     },
 
     renderSidebarForLater() {
@@ -527,7 +731,9 @@
             '<button type="button" class="vt-act-btn is-save ' + (isSaved ? "saved" : "") + '" data-va-save="' + esc(item.id) + '">' + hi("bookmark", 15) + '<span>' + (isSaved ? "Saved" : "Save for later") + '</span></button>' +
             '<a class="vt-act-btn is-post-x" href="https://x.com/intent/post?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener noreferrer" data-va-postx="' + esc(item.id) + '"><span class="vt-x-ico">' + hi("x-twitter", 14) + '</span><span>Post on X</span></a>' +
             '<button type="button" class="vt-act-btn" data-va-copy="' + esc(item.id) + '">' + hi("copy", 15) + '<span>Copy</span></button>' +
+            (window.VTExpertReview ? window.VTExpertReview.buttonHtml(item.id, "post_drafts") : "") +
           '</div>' +
+          (window.VTExpertReview ? window.VTExpertReview.statusHtml(item.id) + window.VTExpertReview.panelHtml(item.id) : "") +
         '</article>';
       }).join("") + '</div>';
       this.observeCardSignals();
@@ -683,12 +889,7 @@
         }
         if (t.closest("#vaProfileChip") || t.closest("#vaOpenProfilesBtn")) { const b = document.getElementById("drawerOpenBtn"); if (b) b.click(); return; }
         if (t.closest("#vaOpenDropTimeBtn")) { if (this.api && this.api.openDropTime) this.api.openDropTime(t.closest("#vaOpenDropTimeBtn")); return; }
-        if (t.closest("#vaTipPrev")) { this.tipIdx = (this.tipIdx - 1 + TIPS.length) % TIPS.length; this.renderTipBar(); return; }
-        if (t.closest("#vaTipNext")) { this.tipIdx = (this.tipIdx + 1) % TIPS.length; this.renderTipBar(); return; }
-        if (t.closest("#vaTipToggle")) { this.tipsOpen = !this.tipsOpen; this.renderTipBar(); return; }
-        if (t.closest("#vaTipsClose")) { this.tipsOpen = false; this.renderTipBar(); return; }
-        const pickTip = t.closest("[data-pick-tip]");
-        if (pickTip) { this.tipIdx = Number(pickTip.getAttribute("data-pick-tip")) || 0; this.tipsOpen = false; this.renderTipBar(); return; }
+        if (t.closest("#vaTipHeaderBtn")) { this.openTipFromHeader(); return; }
         const menuBtn = t.closest("[data-va-menu-btn]");
         if (menuBtn) { const id = menuBtn.getAttribute("data-va-menu-btn"); this.openMenuId = this.openMenuId === id ? null : id; this.renderMain(); return; }
         const voteBtn = t.closest("[data-va-vote]");
@@ -709,6 +910,13 @@
         }
         const postX = t.closest("[data-va-postx]");
         if (postX) { const id = postX.getAttribute("data-va-postx"); const item = this.findPostById(id); if (item) { this.interactedIds.add(id); this.logSignal("posted", item, { variant: this.api.getState().selectedVariants[id] || "V1", text: this.getPostText(item) }); } return; }
+        const reviewBtn = t.closest("[data-review-request]");
+        if (reviewBtn) {
+          const rid = reviewBtn.getAttribute("data-review-request");
+          const ritem = this.findPostById(rid);
+          if (ritem && window.VTExpertReview) window.VTExpertReview.click(rid, "post_drafts", this.getPostText(ritem));
+          return;
+        }
         const copyBtn = t.closest("[data-va-copy]");
         if (copyBtn) {
           const id = copyBtn.getAttribute("data-va-copy"); const item = this.findPostById(id);
