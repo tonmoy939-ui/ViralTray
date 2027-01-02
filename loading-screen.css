@@ -13,7 +13,7 @@ html[data-vt-auth="pending"] #vt-loading-screen * { visibility: visible !importa
   align-items: center;
   justify-content: center;
   opacity: 1;
-  transition: opacity 350ms ease;
+  transition: opacity 450ms ease;
 }
 #vt-loading-screen.vt-load-out {
   opacity: 0;
@@ -34,7 +34,7 @@ html[data-vt-auth="pending"] #vt-loading-screen * { visibility: visible !importa
   height: auto;
   display: block;
   opacity: 0.28;
-  animation: vt-load-reveal 900ms ease-out forwards;
+  animation: vt-load-reveal 1100ms ease-out forwards;
 }
 .vt-load-shine {
   position: absolute;
@@ -43,7 +43,7 @@ html[data-vt-auth="pending"] #vt-loading-screen * { visibility: visible !importa
   background: linear-gradient(115deg, transparent 38%, rgba(245,165,36,0.0) 44%, rgba(245,165,36,0.85) 50%, rgba(255,236,190,0.95) 52%, rgba(245,165,36,0.85) 54%, transparent 62%);
   mix-blend-mode: screen;
   transform: translateX(-120%);
-  animation: vt-load-sweep 1200ms ease-in-out infinite;
+  animation: vt-load-sweep 1500ms ease-in-out infinite;
 }
 .vt-load-track {
   margin-top: 22px;
@@ -59,7 +59,7 @@ html[data-vt-auth="pending"] #vt-loading-screen * { visibility: visible !importa
   width: 40%;
   border-radius: 999px;
   background: #F5A524;
-  animation: vt-load-progress 1200ms ease-in-out infinite alternate;
+  animation: vt-load-progress 1500ms ease-in-out infinite alternate;
 }
 @keyframes vt-load-sweep {
   from { transform: translateX(-120%); }

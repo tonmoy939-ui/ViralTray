@@ -1,7 +1,7 @@
 /* ViralTray loading screen "Shimmer Reveal" */
 (function () {
-  var CAP_MS = 2200;
-  var MIN_MS = 1100;
+  var CAP_MS = 2800;
+  var MIN_MS = 1600;
   var started = performance.now();
   var finished = false;
   var loaded = document.readyState === "complete";
@@ -29,7 +29,7 @@
     setTimeout(function () {
       el.hidden = true;
       remove(el);
-    }, reduced() ? 120 : 350);
+    }, reduced() ? 120 : 450);
   }
   function check() {
     if (finished) return;
