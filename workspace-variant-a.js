@@ -56,13 +56,14 @@
   }
 
   function viralLabel(scoreStr) {
-    const n = parseFloat(String(scoreStr || ""));
-    if (!isNaN(n)) {
-      if (n >= 8.0) return "Viral score: High";
-      if (n >= 6.5) return "Viral score: Medium";
-      return "Viral score: Steady";
-    }
-    return "Viral score: High";
+    const m = typeof scoreStr === "number" || typeof scoreStr === "string"
+      ? String(scoreStr).trim().match(/^(\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*10)?$/) : null;
+    if (!m) return "";
+    const n = Number(m[1]);
+    if (!isFinite(n) || n < 1 || n > 10) return "";
+    if (n >= 8) return "Viral score: High";
+    if (n >= 5) return "Viral score: Medium";
+    return "Viral score: Low";
   }
 
   function shortTitle(text) {
@@ -701,7 +702,7 @@
       container.innerHTML = '<div class="vt-va-grid" id="vaDraftsGrid">' + posts.map((item, idx) => {
         const state = this.api.getState();
         const activeV = state.selectedVariants[item.id] || "V1";
-        const vObj = (item.variants && (item.variants[activeV] || item.variants.V1)) || { text: "", score: "9.0/10" };
+        const vObj = (item.variants && (item.variants[activeV] || item.variants.V1)) || { text: "", score: "" };
         const editKey = item.id + ":" + activeV;
         const text = state.editedDrafts[editKey] != null ? state.editedDrafts[editKey] : (vObj.text || "");
         const isSaved = this.isSavedForLater(item.id);
@@ -714,7 +715,7 @@
         const vBtns = ["V1", "V2", "V3", "V4"].map(v => '<button type="button" class="vt-more-vbtn ' + (activeV === v ? "active" : "") + '" data-va-variant="' + v + '" data-id="' + esc(item.id) + '">' + v + '</button>').join("");
         return '<article class="vt-va-card" data-va-card-id="' + esc(item.id) + '">' +
           '<div class="vt-va-card-top">' +
-            '<span class="vt-viral-pill">' + hi("trend-up", 14) + '<span>' + esc(viralLabel(vObj.score)) + '</span></span>' +
+            (viralLabel(vObj.score) ? '<span class="vt-viral-pill' + (viralLabel(vObj.score) === "Viral score: Low" ? ' is-low' : viralLabel(vObj.score) === "Viral score: Medium" ? ' is-medium' : '') + '">' + hi("trend-up", 14) + '<span>' + esc(viralLabel(vObj.score)) + '</span></span>' : "") +
             '<div class="vt-more-wrap">' +
               '<button type="button" class="vt-more-btn" data-va-menu-btn="' + esc(item.id) + '" aria-label="More options" aria-expanded="' + isMenuOpen + '">' + hi("more", 18) + '</button>' +
               '<div class="vt-more-menu"' + (isMenuOpen ? "" : " hidden") + '>' +

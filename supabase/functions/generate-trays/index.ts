@@ -21,7 +21,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
     "- Specific, useful, opinionated. Short lines, line breaks like real X posts. Most posts under 280 characters unless it is a list or thread opener.",
     "- Never invent fake statistics presented as facts about real people.",
   ].join("\n"),
-  posts_instructions: "Create exactly 10 posts. Each post needs a format and exactly 4 variants: different angles of the same idea. Each variant has text, a short angle name, a score out of 10 (one decimal), and a one-line why (max 90 chars explaining why this draft fits the creator and why it can perform well). Vary formats: original post, contrarian take, saveable list, short opinion, build in public, open question, before / after, relatable truth.",
+  posts_instructions: "Create exactly 10 posts. Each post needs a format and exactly 4 variants: different angles of the same idea. Each variant has text, a short angle name, a viral_score (integer from 1 to 10), and a one-line why (max 90 chars explaining why this draft fits the creator and why it can perform well). Vary formats: original post, contrarian take, saveable list, short opinion, build in public, open question, before / after, relatable truth.",
   ui_ideas_instructions: "Create exactly 10 UI ideas. Each needs a title, a one-or-two-sentence description, a category (e.g. Dashboard, Landing page, Mobile app), a detailed design prompt (layout, colors, components), and 3 short captions.",
   replies_instructions: "Create exactly 15 reply angles for typical posts from the favourite creators, or typical creators in the niche. Live posts are not available, so use realistic typical topics and do not claim these are real posts. Each needs creator (name), handle (@handle), typical_post, a sharp valuable reply, and a curious question reply.",
 };
@@ -127,7 +127,7 @@ const arr = (items: unknown, minItems: number, maxItems = minItems) => ({ type: 
 const PARTS: { key: PartKey; tab: string; settingKey: string; schema: unknown }[] = [
   {
     key: "posts", tab: "post_drafts", settingKey: "posts_instructions",
-    schema: obj({ posts: arr(obj({ format: S, why: S, variants: arr(obj({ text: S, angle: S, why: S, score: { type: "number" } }), 4) }), 10) }),
+    schema: obj({ posts: arr(obj({ format: S, why: S, variants: arr(obj({ text: S, angle: S, why: S, viral_score: { type: "integer", minimum: 1, maximum: 10 } }), 4) }), 10) }),
   },
   {
     key: "ui_ideas", tab: "ui_ideas", settingKey: "ui_ideas_instructions",
@@ -159,6 +159,14 @@ function schemaFor(part: (typeof PARTS)[number], count: number): unknown {
   return schema;
 }
 
+const VIRAL_SCORE_RUBRIC = [
+  "Viral scoring rules (these override any earlier scoring instructions above): after writing all posts, score every variant of every post with viral_score, an integer from 1 to 10.",
+  "Judge each variant on five criteria: (1) hook strength: does the opening line stop the scroll; (2) specificity: concrete details, examples or a distinct insight instead of generic advice; (3) niche fit: relevance to this creator's niche, audience and voice; (4) discussion potential: likelihood that people reply, save or share; (5) format fit: concise, readable and well suited to the chosen format.",
+  "Rate each criterion as weak, average or strong, then combine them into one score. 1-4 (Low): generic, dull, off-niche or hard to read. 5-7 (Medium): useful and clear, but ordinary or uneven. 8-10 (High): a truly standout draft that is strong on nearly all criteria.",
+  "Be a critical, calibrated editor. Most drafts, including good everyday ones, must land between 4 and 7. Give 8 or higher only to truly standout drafts, at most about one in ten across the whole batch, and none if none deserve it. Reserve 10 for exceptional drafts. Use 1-3 for the weakest drafts.",
+  "Compare all variants within the same batch against each other: rank them and give stronger drafts higher scores than weaker ones. Do not give all drafts the same score; use a spread of different values.",
+].join("\n");
+
 function instructionsFor(part: (typeof PARTS)[number], instructions: string, count: number): string {
   const labels: Record<PartKey, string> = { posts: "posts", ui_ideas: "UI ideas", replies: "reply angles" };
   const adjusted = instructions.replace(
@@ -171,7 +179,8 @@ function instructionsFor(part: (typeof PARTS)[number], instructions: string, cou
     },
   );
   return adjusted + "\nRequired count for this tray: create exactly " + count + " " + labels[part.key] +
-    ". This count overrides any different count for these items above.";
+    ". This count overrides any different count for these items above." +
+    (part.key === "posts" ? "\n\n" + VIRAL_SCORE_RUBRIC : "");
 }
 
 async function hasEngineTray(sb: SupabaseClient, t: Target, tab?: string): Promise<boolean> {
@@ -474,9 +483,10 @@ function slideHtml(title: string, desc: string, category: string) {
 }
 
 function scoreText(v: unknown) {
-  const n = typeof v === "number" ? v : parseFloat(String(v ?? ""));
-  if (!isFinite(n)) return "";
-  return `${Math.max(0, Math.min(10, n)).toFixed(1)}/10`;
+  const n = typeof v === "number" ? v
+    : typeof v === "string" && /^\d+(?:\.\d+)?$/.test(v.trim()) ? Number(v.trim()) : NaN;
+  if (!Number.isFinite(n) || n < 1 || n > 10) return "";
+  return String(Math.round(n)) + "/10";
 }
 
 function buildRows(t: Target, out: any, expMeta: Record<string, string>) {
@@ -499,7 +509,7 @@ function buildRows(t: Target, out: any, expMeta: Record<string, string>) {
       variants[k] = {
         text: str(v?.text, str(p?.text, "")),
         angle: str(v?.angle, `Variant ${j + 1}`),
-        score: scoreText(v?.score),
+        score: scoreText(v?.viral_score !== undefined ? v.viral_score : v?.score),
         ...(vWhy ? { why: vWhy } : {}),
       };
     });
