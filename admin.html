@@ -1,6 +1,29 @@
 <!doctype html>
 <html data-vt-auth="pending" lang="en" data-theme="dark">
 <head>
+<script>
+(function () {
+  var theme = null;
+  try { theme = localStorage.getItem("viraltray-admin-theme"); } catch (e) {}
+  if (theme !== "light" && theme !== "dark") {
+    theme = "dark";
+    try {
+      if (window.matchMedia) theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    } catch (e) {}
+  }
+  document.documentElement.setAttribute("data-admin-theme", theme);
+  document.documentElement.setAttribute("data-theme", theme);
+  try {
+    if (localStorage.getItem("viraltray-admin-sidebar") === "collapsed") {
+      document.documentElement.setAttribute("data-admin-sidebar", "collapsed");
+    }
+  } catch (e) {}
+})();
+</script>
+<style>
+html[data-admin-theme="light"]{color-scheme:light;background:#FAF9F7}
+html[data-vt-auth="pending"][data-admin-theme="light"]{background:#FAF9F7}
+</style>
 <style>html[data-vt-auth="pending"] { background: #0A0A0B; }
 html[data-vt-auth="pending"] body, html[data-vt-auth="pending"] body * { visibility: hidden !important; pointer-events: none !important; }</style>
 <script src="./require-login.js"></script>
@@ -139,6 +162,77 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
 .ai-pipe-desc{font-size:12.5px;color:var(--muted);margin-top:4px}
 .ai-pipe-line{flex:0 0 14px;align-self:center;height:0;border-top:1px solid var(--border2)}
 @media(max-width:760px){.ai-pipeline{flex-direction:column}.ai-pipe-step{min-width:0}.ai-pipe-line{flex:0 0 14px;align-self:center;width:0;height:14px;border-top:0;border-left:1px solid var(--border2)}}
+
+/* Admin theme toggle */
+.admin-theme-toggle{width:32px;height:30px;padding:0;flex:none}
+.admin-theme-toggle svg{display:block;flex:none}
+.admin-theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.admin-theme-moon{display:none!important}
+html[data-admin-theme="light"] .admin-theme-moon{display:block!important}
+html[data-admin-theme="light"] .admin-theme-sun{display:none!important}
+
+/* Admin light theme */
+html[data-admin-theme="light"]{--bg:#FAF9F7;--card:#FFFFFF;--card2:#F5F2ED;--border:#EEEAE4;--border2:#D8D2C9;--text:#111111;--muted:#6B6660;--accent:#F5A524;--ok:#166534;--danger:#B91C1C;--blue:#1D4ED8;color-scheme:light}
+html[data-admin-theme="light"] a,html[data-admin-theme="light"] .nav-btn.active,html[data-admin-theme="light"] .badge.warn,html[data-admin-theme="light"] .chip.active{color:#8A5100}
+html[data-admin-theme="light"] [style*="color:var(--accent)"],html[data-admin-theme="light"] [style*="color:#F5A524"]{color:#8A5100!important}
+html[data-admin-theme="light"] .btn.btn-amber[style*="color:#F5A524"]{color:#111111!important;background:#F5A524}
+html[data-admin-theme="light"] [style*="color:#FCA5A5"]{color:#B91C1C!important}
+html[data-admin-theme="light"] [style*="color:#E4E4E7"],html[data-admin-theme="light"] [style*="color:#D4D4D8"]{color:#292524!important}
+html[data-admin-theme="light"] .field label{color:#292524}
+html[data-admin-theme="light"] .topbar{background:rgba(250,249,247,.96)}
+html[data-admin-theme="light"] .btn{background:#FFFFFF;color:var(--text)}
+html[data-admin-theme="light"] .btn:hover:not(:disabled){border-color:#A8A095}
+html[data-admin-theme="light"] .btn-amber{background:#F5A524;color:#111111;border-color:#F5A524}
+html[data-admin-theme="light"] .btn-amber:hover{border-color:#D98B12;background:#EFA01D}
+html[data-admin-theme="light"] .btn-danger{background:#FEF2F2;color:var(--danger)}
+html[data-admin-theme="light"] .btn-ok{background:#F0FDF4;color:var(--ok)}
+html[data-admin-theme="light"] :where(input:not([type=checkbox],[type=radio],[type=hidden],[type=range],[type=button],[type=submit],[type=reset],[type=image]),textarea,select){background:#FFFFFF}
+html[data-admin-theme="light"] :where(input:not([type=checkbox],[type=radio],[type=hidden],[type=range]),textarea,select):hover:not(:disabled){border-color:#A8A095}
+html[data-admin-theme="light"] select.btn{background:#FFFFFF;color:var(--text)}
+html[data-admin-theme="light"] select, html[data-admin-theme="light"] select option{background-color:#FFFFFF;color:var(--text)}
+html[data-admin-theme="light"] .nav-btn.active,html[data-admin-theme="light"] .chip.active{border-color:#E8B765}
+html[data-admin-theme="light"] .nav-btn:hover{background:rgba(17,17,17,.04)}
+html[data-admin-theme="light"] th{background:#F5F2ED}
+html[data-admin-theme="light"] tr.clickable:hover td{background:rgba(17,17,17,.035)}
+html[data-admin-theme="light"] .banner{background:#FFF7E6;border-color:#F0D49F;color:#784A00}
+html[data-admin-theme="light"] .banner.red{background:#FEF2F2;border-color:#F2B8B5;color:#991B1B}
+html[data-admin-theme="light"] .diff-add{color:#166534}
+html[data-admin-theme="light"] .diff-del{color:#B91C1C}
+html[data-admin-theme="light"] .modal-bg{background:rgba(17,17,17,.4)}
+html[data-admin-theme="light"] .toast{background:#FFFFFF;color:var(--text);box-shadow:0 8px 30px rgba(0,0,0,.14)}
+html[data-admin-theme="light"] .chart-svg text{fill:#6B6660}
+html[data-admin-theme="light"] .chart-svg rect[fill="#F59E0B"]{fill:#D98C0B}
+html[data-admin-theme="light"] .chart-svg rect[fill="#22C55E"]{fill:#16A34A}
+html[data-admin-theme="light"] .vt-logo-word .vt-wm{fill:#111111}
+html[data-admin-theme="light"] #vt-loading-screen{background:#FAF9F7}
+html[data-admin-theme="light"] #vt-loading-screen .vt-wm{fill:#111111}
+html[data-admin-theme="light"] #vt-loading-screen .vt-load-track{background:rgba(17,17,17,.1)}
+html[data-admin-theme="light"] #vt-loading-screen .vt-load-shine{mix-blend-mode:multiply;opacity:.35}
+html[data-admin-theme="light"] ::selection{background:rgba(245,165,36,.35);color:#111111}
+
+/* Collapsible admin sidebar */
+.admin-nav-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none}
+.admin-sidebar-toggle{margin:-8px 0 4px;width:100%;font-size:12px;justify-content:flex-end;color:var(--muted)}
+.admin-sidebar-toggle .admin-nav-icon{order:2}
+.admin-sidebar-tip{position:fixed;z-index:150;pointer-events:none;background:var(--card);color:var(--text);border:1px solid var(--border2);border-radius:7px;padding:5px 9px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.18);transform:translateY(-50%)}
+.admin-sidebar-tip[hidden]{display:none}
+@media(min-width:860px){
+  .sidebar{transition:width .2s ease,padding .2s ease}
+  html[data-admin-sidebar="collapsed"] .sidebar{width:68px;padding-left:8px;padding-right:8px;align-items:stretch}
+  html[data-admin-sidebar="collapsed"] .sidebar #sideNav{display:flex;flex-direction:column;gap:4px}
+  html[data-admin-sidebar="collapsed"] .sidebar .brand{justify-content:center;padding:4px 0!important}
+  html[data-admin-sidebar="collapsed"] .sidebar .brand .vt-logo-word,
+  html[data-admin-sidebar="collapsed"] .sidebar .brand .vt-suffix,
+  html[data-admin-sidebar="collapsed"] .sidebar #adminEmailLabel{display:none!important}
+  html[data-admin-sidebar="collapsed"] .sidebar .admin-nav-label{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  html[data-admin-sidebar="collapsed"] .sidebar .nav-btn,
+  html[data-admin-sidebar="collapsed"] .sidebar #signOutBtn{justify-content:center;padding-left:0;padding-right:0;gap:0}
+  html[data-admin-sidebar="collapsed"] .sidebar .nav-btn{min-height:38px}
+  html[data-admin-sidebar="collapsed"] .sidebar #signOutBtn{min-height:36px}
+  html[data-admin-sidebar="collapsed"] .sidebar .admin-sidebar-toggle .admin-nav-icon{transform:rotate(180deg)}
+}
+@media(max-width:859px){.admin-sidebar-tip{display:none!important}}
+@media(prefers-reduced-motion:reduce){.sidebar,.sidebar *{transition:none!important}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0A0A0B">
@@ -213,15 +307,16 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
 
 <!-- ==================== ADMIN SHELL ==================== -->
 <div id="adminShell" class="shell hidden">
-  <aside class="sidebar">
+  <aside class="sidebar" id="adminSidebar">
     <div class="brand" style="padding:4px 8px">
       <span class="brand-mark"><svg class="vt-logo-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="22" viewBox="0 0 146 96" fill="#F5A524" aria-hidden="true" focusable="false"><path d="M 26 4 C 30 0 43 -1 49 5 C 55 11 55 19 51 30 L 41 57 C 40 60 42 61 45 57 L 53 39 C 54 37 56 37 58 37 L 88 37 L 115 15 C 126 6 136 6 141 14 C 146 23 141 34 132 42 L 119 53 C 117 55 115 54 115 52 C 115 51 116 50 118 49 C 126 41 132 32 129 26 C 127 20 120 22 113 27 L 48 77 C 35 87 23 93 13 91 C 3 90 -1 80 1 70 C 2 65 5 57 8 49 L 19 17 C 21 11 23 7 26 4 Z"/><path d="M 132 44 L 142 72 C 146 83 142 94 130 96 L 36 96 L 53 84 C 55 83 57 82 60 82 L 119 82 C 125 82 126 78 123 71 L 117 56 Z"/></svg></span>
       <svg class="vt-logo-word" xmlns="http://www.w3.org/2000/svg" width="77.0" height="20" viewBox="0 0 369.54 96" role="img" aria-label="viraltray" translate="no"><g transform="scale(0.09329)"><path fill="#FFFFFF" class="vt-wm" d="M278 668 434 219H555L345 770H209L0 219H122Z"/><path fill="#F5A524" class="vt-wm-i" d="M730 219V770H616V219Z M 616.00 0.00 H 730.00 V 114.00 H 616.00 Z"/><path fill="#FFFFFF" class="vt-wm" d="M1134 210V328H1105Q1038 328 1003.5 362Q969 396 969 480V770H855V219H969V299Q994 257 1035.5 233.5Q1077 210 1134 210Z"/><path fill="#FFFFFF" class="vt-wm" d="M1436 210Q1501 210 1549.5 235.5Q1598 261 1627 299V219H1742V770H1627V688Q1598 727 1548 753Q1498 779 1434 779Q1363 779 1304 742.5Q1245 706 1210.5 640.5Q1176 575 1176 492Q1176 409 1210.5 345Q1245 281 1304.5 245.5Q1364 210 1436 210ZM1460 309Q1416 309 1378 330.5Q1340 352 1316.5 393.5Q1293 435 1293 492Q1293 549 1316.5 592Q1340 635 1378.5 657.5Q1417 680 1460 680Q1504 680 1542 658Q1580 636 1603.5 593.5Q1627 551 1627 494Q1627 437 1603.5 395Q1580 353 1542 331Q1504 309 1460 309Z"/><path fill="#FFFFFF" class="vt-wm" d="M1981 30V770H1867V30Z"/><path fill="#FFFFFF" class="vt-wm" d="M2239 312V617Q2239 648 2253.5 661.5Q2268 675 2303 675H2373V770H2283Q2206 770 2165 734Q2124 698 2124 617V312H2059V219H2124V82H2239V219H2373V312Z"/><path fill="#FFFFFF" class="vt-wm" d="M2732 210V328H2703Q2636 328 2601.5 362Q2567 396 2567 480V770H2453V219H2567V299Q2592 257 2633.5 233.5Q2675 210 2732 210Z"/><path fill="#FFFFFF" class="vt-wm" d="M3034 210Q3099 210 3147.5 235.5Q3196 261 3225 299V219H3340V770H3225V688Q3196 727 3146 753Q3096 779 3032 779Q2961 779 2902 742.5Q2843 706 2808.5 640.5Q2774 575 2774 492Q2774 409 2808.5 345Q2843 281 2902.5 245.5Q2962 210 3034 210ZM3058 309Q3014 309 2976 330.5Q2938 352 2914.5 393.5Q2891 435 2891 492Q2891 549 2914.5 592Q2938 635 2976.5 657.5Q3015 680 3058 680Q3102 680 3140 658Q3178 636 3201.5 593.5Q3225 551 3225 494Q3225 437 3201.5 395Q3178 353 3140 331Q3102 309 3058 309Z"/><path fill="#FFFFFF" class="vt-wm" d="M3961 219 3623 1029H3505L3617 761L3400 219H3527L3682 639L3843 219Z"/></g></svg><span class="vt-suffix">Admin</span>
     </div>
+    <button type="button" class="nav-btn admin-sidebar-toggle" id="adminSidebarToggle" aria-controls="adminSidebar" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar"><span id="adminSidebarToggleIcon" class="admin-nav-icon"></span><span class="admin-nav-label">Collapse sidebar</span></button>
     <div id="sideNav"></div>
-    <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)">
+    <div class="admin-sidebar-footer" style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)">
       <div id="adminEmailLabel" style="word-break:break-all;margin-bottom:8px"></div>
-      <button type="button" class="btn btn-sm btn-full" id="signOutBtn">Sign Out</button>
+      <button type="button" class="btn btn-sm btn-full" id="signOutBtn" aria-label="Sign Out"><span id="adminSignOutIcon" class="admin-nav-icon"></span><span class="admin-nav-label">Sign Out</span></button>
     </div>
   </aside>
 
@@ -232,6 +327,7 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
         <span class="badge warn" id="mfaBadge"></span>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
+        <button type="button" class="btn btn-sm admin-theme-toggle" id="adminThemeToggle" aria-label="Toggle light and dark mode" title="Toggle light and dark mode"><svg class="admin-theme-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M17 12C17 14.7614 14.7614 17 12 17C9.23858 17 7 14.7614 7 12C7 9.23858 9.23858 7 12 7C14.7614 7 17 9.23858 17 12Z" stroke="currentColor" stroke-width="1.5"/><path d="M12 2V3.5M12 20.5V22M19.0708 19.0713L18.0101 18.0106M5.98926 5.98926L4.9286 4.9286M22 12H20.5M3.5 12H2M19.0713 4.92871L18.0106 5.98937M5.98975 18.0107L4.92909 19.0714" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg><svg class="admin-theme-moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M21.5 14.0784C20.3003 14.7189 18.9301 15.0821 17.4751 15.0821C12.7491 15.0821 8.91792 11.2509 8.91792 6.52485C8.91792 5.06986 9.28105 3.69968 9.92163 2.5C5.66765 3.49698 2.5 7.31513 2.5 11.8731C2.5 17.1899 6.8101 21.5 12.1269 21.5C16.6849 21.5 20.503 18.3324 21.5 14.0784Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
         <button type="button" class="btn btn-sm" id="refreshTabBtn">Refresh</button>
         <a href="workspace.html" class="btn btn-sm">Workspace</a>
       </div>
@@ -251,6 +347,7 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
 <div id="toast" class="toast hidden"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="./hugeicons-inline.js?v=20270102-admin-sidebar"></script>
 <script src="supabase-client.js"></script>
 <script>
 (function () {
@@ -500,12 +597,20 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
     }, 900);
   });
 
+  var ADMIN_NAV_ICONS = {"overview": "layout-grid", "users": "users", "payments": "credit-card", "engine": "sliders", "ai-engine": "sparkle", "knowledge": "book", "quality": "quality", "feedback": "comment", "reviews": "star", "email": "mail", "support": "support", "referrals": "user-add", "settings": "settings"};
+  function adminIcon(name) {
+    return window.VTIcon ? window.VTIcon(name, { size: 18 }) : "";
+  }
   function renderNav() {
-    var html = TABS.map(function (t) {
+    var mobileHtml = TABS.map(function (t) {
       return '<button type="button" class="nav-btn ' + (t.id === state.activeTab ? 'active' : '') + '" data-tab="' + t.id + '">' + esc(t.label) + '</button>';
     }).join("");
-    document.getElementById("sideNav").innerHTML = html;
-    document.getElementById("mobileNav").innerHTML = html;
+    var sideHtml = TABS.map(function (t) {
+      return '<button type="button" class="nav-btn ' + (t.id === state.activeTab ? 'active' : '') + '" data-tab="' + t.id + '" data-tooltip="' + esc(t.label) + '"' + (t.id === state.activeTab ? ' aria-current="page"' : '') + '>' +
+        '<span class="admin-nav-icon">' + adminIcon(ADMIN_NAV_ICONS[t.id] || "layout-grid") + '</span><span class="admin-nav-label">' + esc(t.label) + '</span></button>';
+    }).join("");
+    document.getElementById("sideNav").innerHTML = sideHtml;
+    document.getElementById("mobileNav").innerHTML = mobileHtml;
     document.querySelectorAll("[data-tab]").forEach(function (b) {
       b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
     });
@@ -1742,6 +1847,117 @@ tr.clickable:hover td{background:rgba(255,255,255,.025)}
   }
 
   checkAccess();
+})();
+</script>
+<script>
+/* Admin theme toggle: presentation only */
+(function () {
+  var KEY = "viraltray-admin-theme";
+  var root = document.documentElement;
+  var button = document.getElementById("adminThemeToggle");
+  function saved() {
+    try {
+      var v = localStorage.getItem(KEY);
+      return v === "light" || v === "dark" ? v : null;
+    } catch (e) { return null; }
+  }
+  var media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+  function systemTheme() { return media && media.matches ? "light" : "dark"; }
+  function apply(theme) {
+    root.setAttribute("data-admin-theme", theme);
+    root.setAttribute("data-theme", theme);
+    var label = theme === "light" ? "Switch to dark mode" : "Switch to light mode";
+    if (button) {
+      button.setAttribute("aria-label", label);
+      button.setAttribute("title", label);
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "light" ? "#FAF9F7" : "#0A0A0B");
+  }
+  apply(root.getAttribute("data-admin-theme") === "light" ? "light" : "dark");
+  if (button) button.addEventListener("click", function () {
+    var next = root.getAttribute("data-admin-theme") === "light" ? "dark" : "light";
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+    apply(next);
+  });
+  if (media) {
+    var onChange = function () { if (!saved()) apply(systemTheme()); };
+    if (media.addEventListener) media.addEventListener("change", onChange);
+    else if (media.addListener) media.addListener(onChange);
+  }
+  window.addEventListener("storage", function (e) {
+    if (e.key === KEY || e.key === null) apply(saved() || systemTheme());
+  });
+})();
+</script>
+<script>
+/* Admin sidebar collapse: presentation only */
+(function () {
+  var KEY = "viraltray-admin-sidebar";
+  var root = document.documentElement;
+  var sidebar = document.getElementById("adminSidebar");
+  var toggle = document.getElementById("adminSidebarToggle");
+  var signout = document.getElementById("signOutBtn");
+  if (!sidebar || !toggle) return;
+  var media = window.matchMedia("(min-width: 860px)");
+  var tip = document.createElement("div");
+  tip.className = "admin-sidebar-tip";
+  tip.setAttribute("role", "tooltip");
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  function collapsed() { return root.getAttribute("data-admin-sidebar") === "collapsed"; }
+  function hide() { tip.hidden = true; }
+  function icon(id, name) {
+    var el = document.getElementById(id);
+    if (el && window.VTIcon) el.innerHTML = window.VTIcon(name, { size: 18 });
+  }
+  function apply(isCollapsed) {
+    if (isCollapsed) root.setAttribute("data-admin-sidebar", "collapsed");
+    else root.removeAttribute("data-admin-sidebar");
+    var label = isCollapsed ? "Expand sidebar" : "Collapse sidebar";
+    toggle.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+    toggle.setAttribute("aria-label", label);
+    toggle.setAttribute("data-tooltip", label);
+    if (isCollapsed) { toggle.removeAttribute("title"); signout.setAttribute("data-tooltip", "Sign Out"); }
+    else { toggle.setAttribute("title", label); signout.removeAttribute("data-tooltip"); }
+    var text = toggle.querySelector(".admin-nav-label");
+    if (text) text.textContent = label;
+    hide();
+  }
+  icon("adminSidebarToggleIcon", "sidebar-left");
+  icon("adminSignOutIcon", "logout");
+  apply(collapsed());
+  toggle.addEventListener("click", function () {
+    var next = !collapsed();
+    try { localStorage.setItem(KEY, next ? "collapsed" : "expanded"); } catch (e) {}
+    apply(next);
+  });
+  function show(e) {
+    var b = e.target.closest ? e.target.closest("[data-tooltip]") : null;
+    if (!b || !sidebar.contains(b) || !collapsed() || !media.matches) { hide(); return; }
+    var r = b.getBoundingClientRect();
+    tip.textContent = b.getAttribute("data-tooltip");
+    tip.style.left = Math.round(sidebar.getBoundingClientRect().right + 8) + "px";
+    tip.style.top = Math.round(r.top + r.height / 2) + "px";
+    tip.hidden = false;
+  }
+  sidebar.addEventListener("mouseover", show);
+  sidebar.addEventListener("focusin", show);
+  sidebar.addEventListener("mouseleave", hide);
+  sidebar.addEventListener("focusout", hide);
+  sidebar.addEventListener("scroll", hide);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
+  window.addEventListener("resize", hide);
+  window.addEventListener("storage", function (e) {
+    if (e.key === KEY || e.key === null) apply(e.newValue === "collapsed");
+  });
+  // Avoid animating from the default width during the initial page load.
+  var noMotion = document.createElement("style");
+  noMotion.textContent = ".sidebar{transition:none!important}";
+  document.head.appendChild(noMotion);
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () { noMotion.remove(); });
+  });
 })();
 </script>
 </body>
