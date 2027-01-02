@@ -233,6 +233,51 @@ html[data-admin-theme="light"] ::selection{background:rgba(245,165,36,.35);color
 }
 @media(max-width:859px){.admin-sidebar-tip{display:none!important}}
 @media(prefers-reduced-motion:reduce){.sidebar,.sidebar *{transition:none!important}}
+
+/* Admin AI engine chat */
+.ai-chat-history{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow-y:auto;padding:2px;margin-bottom:14px}
+.ai-chat-history[hidden],.ai-chat-attachments[hidden]{display:none}
+.ai-chat-row{display:flex}
+.ai-chat-row.user{justify-content:flex-end}
+.ai-chat-bubble{max-width:85%;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card2);color:var(--text);font-size:13px;overflow-wrap:anywhere}
+.ai-chat-row.user .ai-chat-bubble{background:rgba(245,165,36,.12);border-color:rgba(245,165,36,.4)}
+.ai-chat-bubble.error{color:var(--danger);border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.08)}
+.ai-chat-who{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:3px}
+.ai-chat-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-chat-attachments,.ai-chat-sent-files{display:flex;flex-wrap:wrap;gap:8px}
+.ai-chat-attachments{margin-bottom:10px}
+.ai-chat-sent-files{margin-top:8px;gap:6px}
+.ai-chat-chip,.ai-chat-sent-file{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-width:0;background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:5px 6px;font-size:12px}
+.ai-chat-sent-file{padding:4px 8px}
+.ai-chat-sent-file>span:last-child{overflow-wrap:anywhere;min-width:0}
+.ai-chat-chip img{width:36px;height:36px;object-fit:cover;border-radius:6px;flex:none}
+.ai-chat-sent-file img{width:22px;height:22px;object-fit:cover;border-radius:4px;flex:none}
+.ai-chat-file-icon{display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+.ai-chat-chip .ai-chat-file-icon{width:30px;height:30px;background:var(--card2);border-radius:6px}
+.ai-chat-chip-info{display:flex;flex-direction:column;min-width:0;max-width:190px}
+.ai-chat-chip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ai-chat-chip-size,.ai-chat-hint,.ai-chat-help{color:var(--muted);font-size:11.5px}
+.ai-chat-remove{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;padding:0}
+.ai-chat-remove svg{width:14px;height:14px}
+.ai-chat-remove:hover{background:var(--card2);color:var(--text)}
+.ai-chat-remove:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ai-chat-remove:disabled{opacity:.5;cursor:not-allowed}
+.ai-chat-notice{color:var(--danger);font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-chat-notice:empty{display:none}
+.ai-chat-notice:not(:empty){margin-bottom:8px}
+.ai-chat-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#aiChatFile,#aiChatFile[hidden]{display:none!important}
+#aiChatCard .ai-chat-attach,#aiChatSend{min-height:34px}
+.ai-chat-help{margin-top:8px}
+#aiChatCard.ai-chat-drag{outline:2px dashed #F5A524;outline-offset:-2px;background:rgba(245,165,36,.06)}
+html[data-admin-theme="light"] .ai-chat-row.user .ai-chat-bubble{background:#FFF6E5;border-color:#F0D49F}
+@media(max-width:639px){
+ .ai-chat-bubble{max-width:94%}
+ .ai-chat-history{max-height:440px}
+ .ai-chat-chip-info{max-width:180px}
+ #aiChatCard .ai-chat-attach,#aiChatSend{min-height:38px}
+ .ai-chat-hint{width:100%}
+}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0A0A0B">
@@ -347,7 +392,7 @@ html[data-admin-theme="light"] ::selection{background:rgba(245,165,36,.35);color
 <div id="toast" class="toast hidden"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
-<script src="./hugeicons-inline.js?v=20270102-admin-sidebar"></script>
+<script src="./hugeicons-inline.js?v=20270102-admin-chat"></script>
 <script src="supabase-client.js"></script>
 <script>
 (function () {
@@ -1241,6 +1286,7 @@ html[data-admin-theme="light"] ::selection{background:rgba(245,165,36,.35);color
 
   // ==================== 7. FEEDBACK ====================
   // ==================== AI ENGINE ====================
+  var aiChatState = { history: [], sending: false, reading: 0, historyView: null };
   async function renderAiEngine(root) {
     var res = await sb.from("engine_runs").select("*").order("started_at", { ascending: false }).limit(50);
     if (res.error) throw new Error(res.error.message || "Could not load engine runs");
@@ -1292,47 +1338,320 @@ html[data-admin-theme="light"] ::selection{background:rgba(245,165,36,.35);color
       '<div class="card"><div class="card-h"><h2>Last runs</h2></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Mode</th><th>Status</th><th>Posts</th><th>UI ideas</th><th>Replies</th><th>Duration</th><th>Error</th></tr></thead><tbody>' +
         (runs.length ? rows : '<tr><td colspan="8" class="sub">No runs yet.</td></tr>') +
       '</tbody></table></div></div>' +
-      '<div class="card"><div class="card-h"><h2>Talk to the AI engine</h2></div>' +
-        '<div class="field"><textarea id="aiChatInput" maxlength="4000" placeholder="Ask how the engine writes drafts..."></textarea></div>' +
-        '<div class="toolbar" style="margin-top:8px"><button class="btn btn-amber btn-sm" id="aiChatSend">Send</button></div>' +
-        '<div id="aiChatAnswer" style="margin-top:10px;white-space:pre-wrap" aria-live="polite"></div>' +
+      '<div class="card" id="aiChatCard"><div class="card-h"><h2>Talk to the AI engine</h2></div>' +
+        '<div id="aiChatHistory" class="ai-chat-history" aria-live="polite" hidden></div>' +
+        '<div id="aiChatAttachments" class="ai-chat-attachments" hidden></div>' +
+        '<div id="aiChatNotice" class="ai-chat-notice" role="status"></div>' +
+        '<div class="field"><textarea id="aiChatInput" maxlength="4000" placeholder="Ask how the engine writes drafts..." aria-label="Message to the AI engine"></textarea></div>' +
+        '<div class="ai-chat-controls">' +
+          '<input type="file" id="aiChatFile" multiple hidden accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.md,.csv,.json,image/png,image/jpeg,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json">' +
+          '<button type="button" class="btn btn-sm ai-chat-attach" id="aiChatAttach" aria-label="Attach files" title="Attach files">' + adminIcon("paperclip") + '<span>Attach</span></button>' +
+          '<button type="button" class="btn btn-amber btn-sm" id="aiChatSend" disabled>Send</button>' +
+          '<span class="ai-chat-hint">Enter to send · Shift+Enter for a new line</span>' +
+        '</div>' +
+        '<div class="ai-chat-help">Up to 5 files · 4 MB each · 10 MB total. Images, PDF, TXT, MD, CSV, JSON. You can also drop files or paste images here.</div>' +
       '</div>';
 
-    document.getElementById("aiChatSend").addEventListener("click", async function () {
+    (function bindAiChat() {
+      var card = document.getElementById("aiChatCard");
       var input = document.getElementById("aiChatInput");
-      var out = document.getElementById("aiChatAnswer");
-      var text = (input.value || "").trim();
-      if (!text) return;
-      out.style.color = "";
-      out.textContent = "Thinking...";
-      try {
-        var data;
-        if (sb.functions && typeof sb.functions.invoke === "function") {
-          var r = await sb.functions.invoke("engine-chat", { body: { message: text } });
-          if (r.error) {
-            var msg = r.error.message || "Request failed";
-            try { if (r.error.context && typeof r.error.context.json === "function") { var eb = await r.error.context.json(); if (eb && eb.error) msg = eb.error; } } catch (e2) {}
-            throw new Error(msg);
-          }
-          data = r.data || {};
-        } else {
-          var ses = await VT.getSession();
-          var token = ses ? ses.access_token : "";
-          var resp = await fetch(VT.SUPABASE_URL + "/functions/v1/engine-chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-            body: JSON.stringify({ message: text })
-          });
-          data = await resp.json().catch(function () { return {}; });
-          if (!resp.ok) throw new Error(data.error || ("HTTP " + resp.status));
-        }
-        if (data && data.error) throw new Error(data.error);
-        out.textContent = (data && data.answer) || "";
-      } catch (e) {
-        out.style.color = "var(--danger)";
-        out.textContent = e.message || String(e);
+      var sendBtn = document.getElementById("aiChatSend");
+      var attachBtn = document.getElementById("aiChatAttach");
+      var fileInput = document.getElementById("aiChatFile");
+      var chips = document.getElementById("aiChatAttachments");
+      var notice = document.getElementById("aiChatNotice");
+      var history = document.getElementById("aiChatHistory");
+      var MAX_FILES = 5, MAX_FILE = 4 * 1024 * 1024, MAX_TOTAL = 10 * 1024 * 1024;
+      var types = {
+        png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", pdf: "application/pdf",
+        txt: "text/plain", md: "text/markdown", csv: "text/csv", json: "application/json"
+      };
+      var files = [];
+      var composing = false;
+      var dragDepth = 0;
+
+      function sizeText(n) {
+        if (n < 1024) return n + " B";
+        if (n < 1024 * 1024) return Math.ceil(n / 1024) + " KB";
+        return (n / (1024 * 1024)).toFixed(1) + " MB";
       }
-    });
+      function state() { return aiChatState; }
+      function update() {
+        var busy = state().sending || state().reading > 0;
+        sendBtn.disabled = busy || (!input.value.trim() && !files.length);
+        attachBtn.disabled = !!state().sending;
+        chips.querySelectorAll("button").forEach(function (b) { b.disabled = !!state().sending; });
+      }
+      function renderChips() {
+        chips.textContent = "";
+        chips.hidden = !files.length;
+        files.forEach(function (f) {
+          var chip = document.createElement("div");
+          chip.className = "ai-chat-chip";
+          if (f.mime.indexOf("image/") === 0) {
+            var img = document.createElement("img");
+            img.src = f.preview;
+            img.alt = "";
+            chip.appendChild(img);
+          } else {
+            var icon = document.createElement("span");
+            icon.className = "ai-chat-file-icon";
+            icon.innerHTML = adminIcon("paperclip");
+            chip.appendChild(icon);
+          }
+          var info = document.createElement("span");
+          info.className = "ai-chat-chip-info";
+          var name = document.createElement("span");
+          name.className = "ai-chat-chip-name";
+          name.textContent = f.name;
+          name.title = f.name;
+          var size = document.createElement("span");
+          size.className = "ai-chat-chip-size";
+          size.textContent = sizeText(f.size);
+          info.appendChild(name);
+          info.appendChild(size);
+          chip.appendChild(info);
+          var remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "ai-chat-remove";
+          remove.setAttribute("aria-label", "Remove " + f.name);
+          remove.title = "Remove " + f.name;
+          remove.innerHTML = adminIcon("close");
+          remove.addEventListener("click", function () {
+            if (state().sending) return;
+            files = files.filter(function (x) { return x !== f; });
+            notice.textContent = "";
+            renderChips();
+          });
+          chip.appendChild(remove);
+          chips.appendChild(chip);
+        });
+        update();
+      }
+      function readFile(file, name, mime) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            var result = String(reader.result || "");
+            var comma = result.indexOf(",");
+            if (comma < 0) { reject(new Error("Could not read " + name)); return; }
+            var data = result.slice(comma + 1);
+            resolve({ name: name, mime: mime, size: file.size, data: data, preview: mime.indexOf("image/") === 0 ? "data:" + mime + ";base64," + data : "" });
+          };
+          reader.onerror = function () { reject(new Error("Could not read " + name)); };
+          reader.readAsDataURL(file);
+        });
+      }
+      // Serialize batches so simultaneous drops and selections cannot exceed the limits.
+      function addFiles(list) {
+        var incoming = Array.prototype.slice.call(list || []);
+        if (!incoming.length) return;
+        if (state().sending) { notice.textContent = "Wait for the current message to finish before attaching files."; return; }
+        state().reading++;
+        update();
+        queue = queue.then(async function () {
+          var errors = [];
+          for (var i = 0; i < incoming.length; i++) {
+            var file = incoming[i];
+            var name = file.name || "pasted-image.png";
+            var ext = name.indexOf(".") >= 0 ? name.split(".").pop().toLowerCase() : "";
+            var mime = Object.prototype.hasOwnProperty.call(types, ext) ? types[ext] : "";
+            if (!mime && (!name.includes(".") || !file.name) ) {
+              mime = ["image/png", "image/jpeg", "image/webp"].indexOf(file.type) >= 0 ? file.type : "";
+            }
+            if (!mime) { errors.push(name + ": unsupported file type. Use PNG, JPG, WebP, PDF, TXT, MD, CSV, or JSON."); continue; }
+            if (!file.size) { errors.push(name + ": the file is empty."); continue; }
+            if (file.size > MAX_FILE) { errors.push(name + ": larger than 4 MB."); continue; }
+            if (files.length >= MAX_FILES) { errors.push("You can attach up to 5 files."); continue; }
+            var total = files.reduce(function (sum, f) { return sum + f.size; }, 0);
+            if (total + file.size > MAX_TOTAL) { errors.push(name + ": attachments cannot exceed 10 MB in total."); continue; }
+            try { files.push(await readFile(file, name.slice(0, 200), mime)); }
+            catch (e) { errors.push(e.message || ("Could not read " + name)); }
+          }
+          notice.textContent = errors.filter(function (e, idx) { return errors.indexOf(e) === idx; }).join("\n");
+          renderChips();
+        }).catch(function (e) {
+          notice.textContent = e.message || "Could not attach files.";
+        }).then(function () {
+          state().reading--;
+          update();
+        });
+      }
+      var queue = Promise.resolve();
+
+      function renderHistory() {
+        history.textContent = "";
+        history.hidden = !state().history.length;
+        state().history.forEach(function (entry) {
+          var row = document.createElement("div");
+          row.className = "ai-chat-row " + entry.role;
+          var bubble = document.createElement("div");
+          bubble.className = "ai-chat-bubble" + (entry.error ? " error" : "");
+          var who = document.createElement("div");
+          who.className = "ai-chat-who";
+          who.textContent = entry.role === "user" ? "You" : "AI engine";
+          bubble.appendChild(who);
+          if (entry.text) {
+            var body = document.createElement("div");
+            body.className = "ai-chat-text";
+            body.textContent = entry.text;
+            bubble.appendChild(body);
+          }
+          if (entry.files && entry.files.length) {
+            var list = document.createElement("div");
+            list.className = "ai-chat-sent-files";
+            entry.files.forEach(function (f) {
+              var item = document.createElement("span");
+              item.className = "ai-chat-sent-file";
+              if (f.preview) {
+                var img = document.createElement("img");
+                img.src = f.preview;
+                img.alt = "";
+                item.appendChild(img);
+              } else {
+                var ic = document.createElement("span");
+                ic.className = "ai-chat-file-icon";
+                ic.innerHTML = adminIcon("paperclip");
+                item.appendChild(ic);
+              }
+              var n = document.createElement("span");
+              n.textContent = f.name;
+              item.appendChild(n);
+              list.appendChild(item);
+            });
+            bubble.appendChild(list);
+          }
+          row.appendChild(bubble);
+          history.appendChild(row);
+        });
+        state().historyView = renderHistory;
+      }
+
+      async function send() {
+        if (state().sending || state().reading > 0) return;
+        var text = (input.value || "").trim();
+        if (!text && !files.length) return;
+        if (text.length > 4000) { notice.textContent = "Message is too long (max 4000 characters)."; return; }
+        var message = text || "Please review the attached file(s).";
+        var attached = files.slice();
+        var payload = { message: message };
+        if (attached.length) payload.attachments = attached.map(function (f) { return { name: f.name, mime: f.mime, data: f.data }; });
+        state().sending = true;
+        notice.textContent = "";
+        input.value = "";
+        files = [];
+        renderChips();
+        var reply = { role: "assistant", text: "Thinking..." };
+        state().history.push({ role: "user", text: text, files: attached.map(function (f) { return { name: f.name, preview: f.preview }; }) }, reply);
+        renderHistory();
+        history.scrollTop = history.scrollHeight;
+        try {
+          var data;
+          if (sb.functions && typeof sb.functions.invoke === "function") {
+            var r = await sb.functions.invoke("engine-chat", { body: payload });
+            if (r.error) {
+              var msg = r.error.message || "Request failed";
+              try { if (r.error.context && typeof r.error.context.json === "function") { var eb = await r.error.context.json(); if (eb && eb.error) msg = eb.error; } } catch (e2) {}
+              throw new Error(msg);
+            }
+            data = r.data || {};
+          } else {
+            var ses = await VT.getSession();
+            var token = ses ? ses.access_token : "";
+            var resp = await fetch(VT.SUPABASE_URL + "/functions/v1/engine-chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+              body: JSON.stringify(payload)
+            });
+            data = await resp.json().catch(function () { return {}; });
+            if (!resp.ok) throw new Error(data.error || ("HTTP " + resp.status));
+          }
+          if (data && data.error) throw new Error(data.error);
+          reply.text = (data && data.answer) || "The AI engine returned an empty answer.";
+        } catch (e) {
+          reply.text = e.message || String(e);
+          reply.error = true;
+          if (!input.value && !files.length) {
+            input.value = text;
+            files = attached.slice();
+          }
+        } finally {
+          state().sending = false;
+          if (state().historyView && state().historyView !== renderHistory && !document.body.contains(history)) state().historyView();
+          else renderHistory();
+          history.scrollTop = history.scrollHeight;
+          renderChips();
+        }
+      }
+
+      sendBtn.addEventListener("click", send);
+      input.addEventListener("input", update);
+      input.addEventListener("compositionstart", function () { composing = true; });
+      input.addEventListener("compositionend", function () {
+        setTimeout(function () { composing = false; }, 0);
+        update();
+      });
+      input.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        if (composing || e.isComposing || e.keyCode === 229) return;
+        if (e.shiftKey) return;
+        e.preventDefault();
+        if (!e.repeat) send();
+      });
+      attachBtn.addEventListener("click", function () { fileInput.click(); });
+      fileInput.addEventListener("change", function () {
+        addFiles(fileInput.files);
+        fileInput.value = "";
+      });
+      input.addEventListener("paste", function (e) {
+        var cd = e.clipboardData;
+        if (!cd) return;
+        var images = [];
+        if (cd.items) {
+          Array.prototype.forEach.call(cd.items, function (item) {
+            if (item.kind === "file" && item.type.indexOf("image/") === 0) {
+              var f = item.getAsFile();
+              if (f) images.push(f);
+            }
+          });
+        }
+        if (!images.length && cd.files) {
+          images = Array.prototype.filter.call(cd.files, function (f) { return f.type.indexOf("image/") === 0; });
+        }
+        if (images.length) {
+          e.preventDefault();
+          addFiles(images);
+        }
+      });
+      function hasFiles(e) {
+        return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0;
+      }
+      card.addEventListener("dragenter", function (e) {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        dragDepth++;
+        card.classList.add("ai-chat-drag");
+      });
+      card.addEventListener("dragover", function (e) {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = state().sending ? "none" : "copy";
+      });
+      card.addEventListener("dragleave", function (e) {
+        if (!hasFiles(e)) return;
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (!dragDepth) card.classList.remove("ai-chat-drag");
+      });
+      card.addEventListener("drop", function (e) {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        dragDepth = 0;
+        card.classList.remove("ai-chat-drag");
+        addFiles(e.dataTransfer.files);
+      });
+      renderChips();
+      renderHistory();
+    })();
   }
 
   // ==================== REVIEW REQUESTS ====================
