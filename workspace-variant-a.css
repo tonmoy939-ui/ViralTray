@@ -1,6 +1,6 @@
 /* ==========================================================================
    ViralTray — Workspace Variant A Redesign
-   Includes: Sidebar shell, 2-col tray, For later box, Bottom Tip Snackbar,
+   Includes: Sidebar shell, 2-col tray, For later box, Tips Overlay,
    4 Creator Pro themes (White, Green, Metallic, Silver), Working Brightness
    ========================================================================== */
 
@@ -1078,172 +1078,442 @@ body.vt-va-body #vaLegacyHost > .vt-workspace-wrap > #workspacePanel {
   margin-top: 0;
 }
 
-/* ==================== BOTTOM TIP SNACKBAR ==================== */
-.vt-tip-snackbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  margin: 0 auto;
-  width: calc(100% - 32px);
-  max-width: 480px;
-  min-height: 48px;
-  padding: 6px 8px 6px 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  box-sizing: border-box;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #111113;
-  color: #F5F5F2;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
-  z-index: 120;
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-  font-family: Inter, system-ui, sans-serif;
-}
-.vt-tip-snackbar.has-bottom-nav {
-  bottom: calc(16px + var(--vt-tip-nav-offset, 0px));
-}
-.vt-tip-snackbar.is-visible {
-  visibility: visible;
-  opacity: 1;
-  pointer-events: auto;
-  transform: none;
-  animation: vt-tip-enter 450ms cubic-bezier(.34, 1.56, .64, 1) both;
-}
-.vt-tip-snackbar.is-leaving {
-  visibility: visible;
-  pointer-events: none;
-  animation: vt-tip-exit 250ms ease-in both;
-}
-@keyframes vt-tip-enter {
-  from { opacity: 0; transform: translateY(24px) scale(.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes vt-tip-exit {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(24px); }
-}
-@keyframes vt-tip-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes vt-tip-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-.vt-tip-snackbar-icon {
-  display: inline-flex;
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-  color: #F5A524;
-}
-.vt-tip-snackbar-icon svg { width: 18px; height: 18px; }
-.vt-tip-snackbar-text {
-  flex: 1;
-  min-width: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  text-overflow: ellipsis;
-  font-family: Inter, system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
-}
-.vt-tip-snackbar .vt-tip-snackbar-next,
-.vt-tip-snackbar .vt-tip-snackbar-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  border-radius: 8px;
-  cursor: pointer;
-  height: 32px;
-  padding: 0;
-}
-.vt-tip-snackbar .vt-tip-snackbar-next {
-  padding: 0 4px;
-  color: #F5A524;
-  font-family: Inter, system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.vt-tip-snackbar .vt-tip-snackbar-close {
-  width: 32px;
-  flex-basis: 32px;
-  margin-left: -6px;
-  color: inherit;
-  font-size: 22px;
-  line-height: 1;
-}
-.vt-tip-snackbar button:hover { background: rgba(127, 127, 127, .16); }
-.vt-tip-snackbar button:focus-visible,
+/* ==================== TIPS OVERLAY ==================== */
+#vaTipHeaderBtn { flex: 0 0 auto; color: #F5A524; }
 #vaTipHeaderBtn:focus-visible {
   outline: 2px solid #F5A524;
   outline-offset: 2px;
 }
-html:not([data-theme="light"]) .vt-tip-snackbar {
-  background: #F5F5F2;
-  color: #111113;
-  border-color: rgba(17, 17, 19, .12);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+#vaTipHeaderBtn[aria-expanded="true"] {
+  background: #F5A524;
+  border-color: #F5A524;
+  color: #17130B;
 }
-html[data-pro-theme="white"] .vt-tip-snackbar,
-html[data-pro-theme="metallic"] .vt-tip-snackbar,
-html[data-pro-theme="silver"] .vt-tip-snackbar {
-  background: #111113;
-  color: #F5F5F2;
-  border-color: rgba(255, 255, 255, .12);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .16);
+html.vt-tips-open,
+body.vt-tips-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
 }
-html[data-pro-theme="green"] .vt-tip-snackbar {
-  background: #F5F5F2;
-  color: #111113;
-  border-color: rgba(17, 17, 19, .12);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+#vaTipsOverlay {
+  --tips-surface: #17181E;
+  --tips-border: rgba(255, 255, 255, .10);
+  --tips-text: #F4F4F6;
+  --tips-muted: #ABAAB3;
+  --tips-accent-ink: #F5B84D;
+  --tips-soft: rgba(245, 165, 36, .13);
+  --tips-highlight: linear-gradient(120deg, #242018 0%, #19191D 65%);
+  --tips-close-bg: rgba(24, 24, 28, .92);
+  --tips-close-border: rgba(255, 255, 255, .22);
+  --tips-close-text: #FFFFFF;
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(0, 0, 0, .60);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  color: var(--tips-text);
+  font-family: Inter, system-ui, sans-serif;
+  letter-spacing: -.01em;
+  animation: vt-tips-enter 180ms ease both;
 }
-html:not([data-theme="light"]) .vt-tip-snackbar .vt-tip-snackbar-next,
-html[data-pro-theme="green"] .vt-tip-snackbar .vt-tip-snackbar-next {
-  color: #925500;
+html[data-theme="light"] #vaTipsOverlay,
+html[data-pro-theme="white"] #vaTipsOverlay,
+html[data-pro-theme="metallic"] #vaTipsOverlay,
+html[data-pro-theme="silver"] #vaTipsOverlay {
+  --tips-surface: #FAF9F7;
+  --tips-border: #E7E3DC;
+  --tips-text: #171614;
+  --tips-muted: #66615A;
+  --tips-accent-ink: #955800;
+  --tips-soft: #FCEFD7;
+  --tips-highlight: linear-gradient(120deg, #FFF4DF 0%, #FAF9F7 70%);
+  --tips-close-bg: #FAF9F7;
+  --tips-close-border: rgba(255, 255, 255, .8);
+  --tips-close-text: #171614;
 }
-html[data-pro-theme="white"] .vt-tip-snackbar .vt-tip-snackbar-next,
-html[data-pro-theme="metallic"] .vt-tip-snackbar .vt-tip-snackbar-next,
-html[data-pro-theme="silver"] .vt-tip-snackbar .vt-tip-snackbar-next {
-  color: #F5A524;
+html[data-pro-theme="green"] #vaTipsOverlay {
+  --tips-surface: #17181E;
+  --tips-border: rgba(255, 255, 255, .10);
+  --tips-text: #F4F4F6;
+  --tips-muted: #ABAAB3;
+  --tips-accent-ink: #F5B84D;
+  --tips-soft: rgba(245, 165, 36, .13);
+  --tips-highlight: linear-gradient(120deg, #242018 0%, #19191D 65%);
+  --tips-close-bg: rgba(24, 24, 28, .92);
+  --tips-close-border: rgba(255, 255, 255, .22);
+  --tips-close-text: #FFFFFF;
 }
-html[lang="bn"] .vt-tip-snackbar .vt-tip-snackbar-text,
-html[lang="bn"] .vt-tip-snackbar .vt-tip-snackbar-next {
-  font-family: Inter, "Hind Siliguri", system-ui, sans-serif;
+#vaTipsOverlay *,
+#vaTipsOverlay *::before,
+#vaTipsOverlay *::after { box-sizing: border-box; }
+#vaTipsOverlay svg { display: block; flex-shrink: 0; }
+#vaTipsOverlay button {
+  font-family: inherit;
+  cursor: pointer;
+  margin: 0;
 }
-#vaTipHeaderBtn { flex: 0 0 auto; color: #F5A524; }
-body.vt-va-body.vt-tip-snackbar-visible .vt-va-main {
-  padding-bottom: calc(64px + var(--vt-tip-space, 84px) + env(safe-area-inset-bottom, 0px));
+#vaTipsOverlay :focus-visible {
+  outline: 2px solid #F5A524;
+  outline-offset: 3px;
 }
-body.vt-tip-snackbar-visible #vt-install,
-body.vt-tip-snackbar-visible .vt-toast {
-  bottom: var(--vt-tip-floating-bottom, 100px) !important;
+#vaTipsOverlay .vt-tips-dialog {
+  flex: 0 0 auto;
+  width: min(720px, calc(100% - 64px));
+  margin: auto;
+  padding: 0;
+  color: var(--tips-text);
 }
-@media (max-width: 1023px) {
-  body.vt-va-body.vt-tip-snackbar-visible .vt-va-main {
-    padding-bottom: calc(48px + var(--vt-tip-space, 84px) + env(safe-area-inset-bottom, 0px));
-  }
-  body:has(.vt-va-backdrop.open) .vt-tip-snackbar {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+#vaTipsOverlay .vt-tips-dialog { margin-top: auto; margin-bottom: auto; }
+#vaTipsOverlay::before,
+#vaTipsOverlay::after {
+  content: "";
+  flex: 0 0 auto;
+  height: calc(36px + env(safe-area-inset-top, 0px));
+  pointer-events: none;
+}
+#vaTipsOverlay::after { height: calc(28px + env(safe-area-inset-bottom, 0px)); }
+#vaTipsOverlay .vt-tips-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 26px;
+  color: #FFFFFF;
+}
+#vaTipsOverlay .vt-tips-title-row { display: flex; align-items: center; gap: 16px; min-width: 0; }
+#vaTipsOverlay .vt-tips-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: #F5A524;
+  color: #17130B;
+}
+#vaTipsOverlay h2 {
+  margin: 0;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 42px;
+  line-height: 1.08;
+  font-weight: 650;
+  letter-spacing: -.045em;
+}
+#vaTipsOverlay .vt-tips-head p {
+  margin: 9px 0 0;
+  color: #E1DFDA;
+  font-size: 16px;
+  line-height: 1.5;
+}
+#vaTipsOverlay .vt-tips-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--tips-close-border);
+  border-radius: 50%;
+  background: var(--tips-close-bg);
+  color: var(--tips-close-text);
+}
+#vaTipsOverlay .vt-tips-cards { display: flex; flex-direction: column; gap: 14px; }
+#vaTipsOverlay .vt-tips-card {
+  padding: 22px 28px 24px;
+  background: var(--tips-surface);
+  border: 1px solid var(--tips-border);
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .2);
+}
+#vaTipsOverlay .vt-tips-card.is-active {
+  border-color: rgba(245, 165, 36, .42);
+  background: var(--tips-highlight);
+}
+#vaTipsOverlay .vt-tips-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+#vaTipsOverlay .vt-tips-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--tips-accent-ink);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: .025em;
+  text-transform: uppercase;
+}
+#vaTipsOverlay .vt-tips-num { font-size: 11px; font-weight: 500; color: var(--tips-muted); }
+#vaTipsOverlay .vt-tips-text {
+  display: block;
+  margin: 0;
+  color: var(--tips-text);
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+}
+#vaTipsOverlay .vt-tips-card .vt-tips-text {
+  font-size: 20px;
+  line-height: 29px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+  overflow-wrap: break-word;
+}
+#vaTipsOverlay .vt-tips-footer {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 20px;
+}
+#vaTipsOverlay .vt-tips-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 220px;
+  min-height: 50px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 14px;
+  background: #F5A524;
+  color: #17130B;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+#vaTipsOverlay .vt-tips-primary:hover { background: #FFBA45; }
+#vaTipsOverlay .vt-tips-dismiss {
+  justify-self: end;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(13, 14, 18, .72);
+  color: #F4F4F6;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#vaTipsOverlay kbd {
+  font: inherit;
+  font-size: 11px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+#vaTipsOverlay .vt-tips-mobile {
+  width: 100%;
+  padding: 0 20px;
+}
+#vaTipsOverlay .vt-tips-mobile .vt-tips-head {
+  align-items: flex-start;
+  padding: 0 2px;
+  margin-bottom: 18px;
+}
+#vaTipsOverlay .vt-tips-mobile h2 { font-size: 34px; }
+#vaTipsOverlay .vt-tips-mobile .vt-tips-head p { font-size: 14px; }
+#vaTipsOverlay .vt-tips-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #F5B84D;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+#vaTipsOverlay .vt-tips-track {
+  --tips-peek: 54px;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0 -20px;
+  padding: 3px 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 16px;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+}
+#vaTipsOverlay .vt-tips-track::-webkit-scrollbar { display: none; }
+#vaTipsOverlay .vt-tips-track::after {
+  content: "";
+  flex: 0 0 42px;
+}
+#vaTipsOverlay .vt-tips-slide {
+  flex: 0 0 calc(100% - 22px);
+  min-width: 0;
+  min-height: 230px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 30px;
+  border: 1px solid var(--tips-border);
+  border-radius: 24px;
+  background: var(--tips-surface);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .25);
+  position: relative;
+  overflow: hidden;
+}
+#vaTipsOverlay .vt-tips-slide.is-active {
+  background: var(--tips-highlight);
+  border-color: rgba(245, 165, 36, .45);
+}
+#vaTipsOverlay .vt-tips-slide-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+#vaTipsOverlay .vt-tips-big {
+  font-size: 44px;
+  line-height: .9;
+  font-weight: 500;
+  letter-spacing: -.07em;
+  color: var(--tips-accent-ink);
+}
+#vaTipsOverlay .vt-tips-slide-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tips-soft);
+  color: var(--tips-accent-ink);
+}
+#vaTipsOverlay .vt-tips-slide .vt-tips-category { margin-bottom: 12px; align-self: flex-start; }
+#vaTipsOverlay .vt-tips-slide .vt-tips-text {
+  font-size: 21px;
+  line-height: 27px;
+  font-weight: 550;
+  letter-spacing: -.035em;
+}
+#vaTipsOverlay .vt-tips-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0 0;
+  color: #FFFFFF;
+}
+#vaTipsOverlay .vt-tips-position { font-size: 12px; color: #E5E2DC; }
+#vaTipsOverlay .vt-tips-dots { display: flex; gap: 3px; align-items: center; }
+#vaTipsOverlay .vt-tips-dot {
+  width: 28px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#vaTipsOverlay .vt-tips-dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .55);
+}
+#vaTipsOverlay .vt-tips-dot.is-active::before { width: 18px; background: #F5A524; }
+#vaTipsOverlay .vt-tips-arrows { display: flex; gap: 8px; }
+#vaTipsOverlay .vt-tips-arrow {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: rgba(20, 20, 24, .8);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#vaTipsOverlay .vt-tips-other {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+#vaTipsOverlay .vt-tips-mini {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid var(--tips-border);
+  border-radius: 16px;
+  background: var(--tips-surface);
+  color: var(--tips-text);
+}
+#vaTipsOverlay .vt-tips-mini-num {
+  flex: none;
+  width: 20px;
+  font-size: 13px;
+  line-height: 21px;
+  font-weight: 650;
+  color: var(--tips-accent-ink);
+}
+#vaTipsOverlay .vt-tips-mini .vt-tips-text { font-size: 14px; line-height: 20px; font-weight: 450; }
+#vaTipsOverlay .vt-tips-mobile .vt-tips-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 14px;
+}
+#vaTipsOverlay .vt-tips-mobile .vt-tips-primary { width: 100%; }
+#vaTipsOverlay .vt-tips-mobile .vt-tips-dismiss { align-self: center; }
+
+html[lang="bn"] #vaTipsOverlay { font-family: Inter, "Hind Siliguri", system-ui, sans-serif; }
+html[lang="bn"] #vaTipsOverlay h2,
+html[lang="bn"] #vaTipsOverlay .vt-tips-text,
+html[lang="bn"] #vaTipsOverlay .vt-tips-category,
+html[lang="bn"] #vaTipsOverlay .vt-tips-kicker {
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+@media (max-height: 500px) and (max-width: 780px) {
+  #vaTipsOverlay .vt-tips-slide { min-height: 180px; }
+}
+@media (max-width: 360px) {
+  #vaTipsOverlay .vt-tips-mobile { padding-left: 16px; padding-right: 16px; }
+  #vaTipsOverlay .vt-tips-track { margin-left: -16px; margin-right: -16px; }
+  #vaTipsOverlay .vt-tips-mobile h2 { font-size: 28px; }
+  #vaTipsOverlay .vt-tips-slide .vt-tips-text { font-size: 19px; line-height: 25px; }
+}
+@keyframes vt-tips-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @media (max-width: 780px) {
   #vaTopbar { position: relative; }
@@ -1255,17 +1525,9 @@ body.vt-tip-snackbar-visible .vt-toast {
     width: 32px;
     height: 32px;
   }
-  .vt-tip-snackbar { gap: 8px; padding-left: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .vt-tip-snackbar.is-visible {
-    animation: vt-tip-fade-in 150ms ease both;
-    transform: none;
-  }
-  .vt-tip-snackbar.is-leaving {
-    animation: vt-tip-fade-out 150ms ease both;
-    transform: none;
-  }
+  #vaTipsOverlay { animation: none; }
 }
 
 /* ==================== EXPERT REVIEW REQUESTS ==================== */

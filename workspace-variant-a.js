@@ -23,6 +23,32 @@
     { n: 16, cat: "From this week's research", text: "Keep a pinned post that shows clearly what you post about so every profile visit converts to a follow." }
   ];
 
+  const TIPS_UI = {
+    "show": "Show tips",
+    "close": "Close tips",
+    "title": "Tips for today",
+    "subtitle": "Three ideas to help you create and connect.",
+    "kicker": "ViralTray tips",
+    "mobile_title": "A little inspiration.",
+    "swipe": "Swipe to read each tip.",
+    "more": "Show 3 more",
+    "shuffle": "Shuffle tips",
+    "tap_close": "Tap outside to close",
+    "desktop_close_before": "Click outside or press",
+    "desktop_close_after": "to close",
+    "previous": "Previous tip",
+    "next": "Next tip",
+    "position1": "Tip 1 of 3",
+    "position2": "Tip 2 of 3",
+    "position3": "Tip 3 of 3",
+    "show1": "Show tip 1",
+    "show2": "Show tip 2",
+    "show3": "Show tip 3",
+    "morning": "Morning playbook",
+    "night": "Night playbook",
+    "research": "From this week's research"
+  };
+
   const PRO_THEMES = [
     { key: "white", name: "White", desc: "Premium light glass" },
     { key: "green", name: "Green", desc: "Premium dark glass" },
@@ -106,7 +132,6 @@
       this.applySavedProThemeAndBrightness();
       this.bindGlobalEvents();
       this.renderSidebarForLater();
-      this.renderTipBar();
       this.renderMain();
       this.syncForLaterFromCloud();
     },
@@ -362,7 +387,7 @@
                 '<button type="button" class="vt-va-subtab" data-va-sub="showcases">' + hi("bulb", 14) + '<span>UI Ideas</span></button>' +
                 '<button type="button" class="vt-va-subtab" data-va-sub="replies">' + hi("replies", 14) + '<span>Replies</span></button>' +
               '</div>' +
-              '<button type="button" class="vt-va-icon-btn" id="vaTipHeaderBtn" aria-label="Show next tip" title="Show next tip" aria-controls="vaTipSnackbar">' + hi("bulb", 18) + '</button>' +
+              '<button type="button" class="vt-va-icon-btn" id="vaTipHeaderBtn" aria-label="Show tips" title="Show tips" aria-controls="vaTipsOverlay" aria-haspopup="dialog" aria-expanded="false">' + hi("bulb", 18) + '</button>' +
               '<button type="button" class="vt-va-icon-btn" id="vaQuickThemeBtn" aria-label="Toggle dark or light mode" title="Toggle Dark / Light"></button>' +
               '<button type="button" class="vt-va-profile-chip" id="vaProfileChip" title="Account & profiles">' + hi("user", 15) + '<span id="vaProfileHandle">@zimgrids</span></button>' +
             '</div>' +
@@ -396,250 +421,283 @@
       if (lbl && topLbl) lbl.textContent = topLbl.textContent || "@zimgrids";
     },
 
-    renderTipBar() {
-      if (document.getElementById("vaTipSnackbar")) return;
-      const el = document.createElement("div");
-      el.id = "vaTipSnackbar";
-      el.className = "vt-tip-snackbar";
-      el.setAttribute("role", "status");
-      el.setAttribute("aria-live", "polite");
-      el.setAttribute("aria-atomic", "false");
-      el.innerHTML =
-        '<span class="vt-tip-snackbar-icon" aria-hidden="true">' + hi("bulb", 18) + '</span>' +
-        '<span class="vt-tip-snackbar-text" id="vaTipText" aria-atomic="true"></span>' +
-        '<button type="button" class="vt-tip-snackbar-next" id="vaTipNext" aria-label="Next tip">Next</button>' +
-        '<button type="button" class="vt-tip-snackbar-close" id="vaTipsClose" aria-label="Close tip"><span aria-hidden="true">×</span></button>';
-      el.inert = true;
-      el.setAttribute("aria-hidden", "true");
-      document.body.appendChild(el);
-
-      const controller = this;
-      const s = this.tipSnack = {
-        el: el, visible: false, timer: null, exitTimer: null,
-        started: 0, remaining: 9000, hover: false, touch: false, focus: false,
-        layoutTimer: null
-      };
-
-      el.addEventListener("click", (e) => {
-        if (e.target.closest("#vaTipNext")) {
-          controller.advanceTip();
-        } else if (e.target.closest("#vaTipsClose")) {
-          controller.hideTipSnackbar();
-        }
-      });
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          e.stopPropagation();
-          controller.hideTipSnackbar();
-        }
-      });
-      el.addEventListener("pointerenter", (e) => {
-        if (e.pointerType === "mouse") { s.hover = true; controller.syncTipTimer(); }
-      });
-      el.addEventListener("pointermove", (e) => {
-        if (e.pointerType === "mouse" && !s.hover && s.visible) { s.hover = true; controller.syncTipTimer(); }
-      });
-      el.addEventListener("pointerleave", (e) => {
-        if (e.pointerType === "mouse") { s.hover = false; controller.syncTipTimer(); }
-      });
-      el.addEventListener("touchstart", () => { s.touch = true; controller.syncTipTimer(); }, { passive: true });
-      const endTouch = (e) => {
-        if (!e.touches || e.touches.length === 0) {
-          s.touch = false;
-          controller.syncTipTimer();
-        }
-      };
-      el.addEventListener("touchend", endTouch, { passive: true });
-      el.addEventListener("touchcancel", endTouch, { passive: true });
-      el.addEventListener("focusin", (e) => {
-        let keyboard = false;
-        try { keyboard = e.target.matches(":focus-visible"); } catch (err) {}
-        s.focus = keyboard;
-        controller.syncTipTimer();
-      });
-      el.addEventListener("focusout", () => {
-        setTimeout(() => {
-          s.focus = el.contains(document.activeElement) && s.focus;
-          if (el.contains(document.activeElement)) {
-            try { s.focus = document.activeElement.matches(":focus-visible"); } catch (err) {}
-          }
-          controller.syncTipTimer();
-        }, 0);
-      });
-      window.addEventListener("resize", () => { if (s.visible) controller.layoutTipSnackbar(); });
-      if (window.ResizeObserver) {
-        new ResizeObserver(() => { if (s.visible) controller.layoutTipSnackbar(); }).observe(el);
-      }
-      if (window.ViralTrayI18n) window.ViralTrayI18n.apply(el);
-    },
-
-    tipProfileDate() {
-      let tz = "Asia/Dhaka";
-      try {
-        tz = (this.api && this.api.getTimezone && this.api.getTimezone()) ||
-          Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka";
-      } catch (e) {}
-      const format = (zone) => {
-        const parts = new Intl.DateTimeFormat("en-US", {
-          timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit"
-        }).formatToParts(new Date());
-        const get = (t) => parts.find(p => p.type === t).value;
-        return get("year") + "-" + get("month") + "-" + get("day");
-      };
-      try { return format(tz); }
-      catch (e) { return format(undefined); }
-    },
-
-    markTipSession() {
-      this.tipSeenInMemory = true;
-      try { sessionStorage.setItem("viraltray-tip-snackbar-session", "1"); } catch (e) {}
-    },
-
-    scheduleTipSnackbar() {
-      if (this.tipScheduled) return;
-      this.tipScheduled = true;
-      const user = this.api && this.api.getUser && this.api.getUser();
-      if (!user) return;
-      this.tipStartTimer = setTimeout(() => {
-        this.tipStartTimer = null;
-        let seen = !!this.tipSeenInMemory;
-        try { seen = seen || sessionStorage.getItem("viraltray-tip-snackbar-session") === "1"; } catch (e) {}
-        if (seen) return;
-        const key = "viraltray-tip-snackbar-" + this.tipProfileDate();
-        let count = 0;
-        try { count = parseInt(localStorage.getItem(key) || "0", 10) || 0; } catch (e) {}
-        if (count >= 3) return;
-        this.markTipSession();
-        try { localStorage.setItem(key, String(count + 1)); } catch (e) {}
-        this.showTipSnackbar();
-      }, 2500);
-    },
-
-    renderTipText() {
-      const text = document.getElementById("vaTipText");
-      if (!text) return;
-      const cur = TIPS[this.tipIdx % TIPS.length];
-      text.textContent = cur.text;
-      text.setAttribute("title", cur.text);
-      if (window.ViralTrayI18n) window.ViralTrayI18n.apply(text);
-    },
-
-    layoutTipSnackbar() {
-      const s = this.tipSnack;
-      if (!s || !s.visible) return;
-      let offset = 0;
-      if (window.innerWidth <= 1023) {
-        const navs = document.querySelectorAll('nav, [role="navigation"], .bottom-nav, .mobile-bottom-nav, .vt-bottom-nav, #bottom-nav');
-        navs.forEach(nav => {
-          const cs = getComputedStyle(nav);
-          if (cs.position !== "fixed" && cs.position !== "sticky") return;
-          if (cs.display === "none" || cs.visibility === "hidden") return;
-          const r = nav.getBoundingClientRect();
-          if (r.width > 0 && r.height > 0 && r.height < window.innerHeight / 3 &&
-              r.top > window.innerHeight / 2 && r.bottom >= window.innerHeight - 32) {
-            offset = Math.max(offset, Math.ceil(window.innerHeight - r.top));
-          }
-        });
-      }
-      s.el.style.setProperty("--vt-tip-nav-offset", offset + "px");
-      s.el.classList.toggle("has-bottom-nav", offset > 0);
-      const space = Math.ceil(s.el.offsetHeight + 32 + offset);
-      document.body.style.setProperty("--vt-tip-space", space + "px");
-      const bottom = parseFloat(getComputedStyle(s.el).bottom) || 16;
-      document.body.style.setProperty("--vt-tip-floating-bottom", Math.ceil(bottom + s.el.offsetHeight + 8) + "px");
-    },
-
-    showTipSnackbar() {
-      this.renderTipBar();
-      const s = this.tipSnack;
-      if (!s) return;
-      clearTimeout(s.exitTimer);
-      const reopening = !s.visible;
-      this.renderTipText();
-      if (reopening) {
-        s.visible = true;
-        s.el.classList.remove("is-leaving", "is-visible");
-        s.el.inert = false;
-        s.el.removeAttribute("aria-hidden");
-        void s.el.offsetWidth;
-        s.el.classList.add("is-visible");
-        document.body.classList.add("vt-tip-snackbar-visible");
-      }
-      this.layoutTipSnackbar();
-      if (s.layoutTimer) clearInterval(s.layoutTimer);
-      s.layoutTimer = window.innerWidth <= 1023 ? setInterval(() => this.layoutTipSnackbar(), 500) : null;
-      this.resetTipTimer();
-    },
-
-    advanceTip() {
-      this.tipIdx = (this.tipIdx + 1) % TIPS.length;
-      if (this.tipSnack && this.tipSnack.visible) {
-        this.renderTipText();
-        this.layoutTipSnackbar();
-        this.resetTipTimer();
-      }
+    tipsGroup() {
+      return [0, 1, 2].map(i => TIPS[(this.tipIdx + i) % TIPS.length]);
     },
 
     openTipFromHeader() {
-      clearTimeout(this.tipStartTimer);
-      this.tipStartTimer = null;
-      this.tipScheduled = true;
-      this.markTipSession();
-      this.tipIdx = (this.tipIdx + 1) % TIPS.length;
-      this.showTipSnackbar();
-    },
-
-    syncTipTimer() {
-      const s = this.tipSnack;
-      if (!s || !s.visible) return;
-      const paused = s.hover || s.touch || s.focus;
-      if (paused && s.timer) {
-        clearTimeout(s.timer);
-        s.timer = null;
-        s.remaining = Math.max(0, s.remaining - (Date.now() - s.started));
-      } else if (!paused && !s.timer) {
-        s.started = Date.now();
-        s.timer = setTimeout(() => {
-          s.timer = null;
-          this.hideTipSnackbar();
-        }, s.remaining);
+      if (this.tipsOpen) return;
+      const controller = this;
+      if (!this.tipsContent) {
+        this.tipsContent = this.tipsGroup();
+        this.tipsCursor = this.tipIdx;
       }
-    },
+      this.tipsSlide = 0;
+      const overlay = document.createElement("div");
+      overlay.id = "vaTipsOverlay";
+      overlay.className = "vt-tips-overlay";
+      const media = window.matchMedia("(max-width: 780px)");
+      let slideTimer = null;
+      let pointerTarget = null;
 
-    resetTipTimer() {
-      const s = this.tipSnack;
-      if (!s) return;
-      clearTimeout(s.timer);
-      s.timer = null;
-      s.remaining = 9000;
-      this.syncTipTimer();
-    },
+      const tr = key => {
+        const full = "tips_overlay_" + key;
+        if (window.ViralTrayI18n && window.ViralTrayTranslations && window.ViralTrayTranslations.en[full]) {
+          return window.ViralTrayI18n.t(full);
+        }
+        return TIPS_UI[key] || "";
+      };
+      const tipText = tip => window.ViralTrayI18n ? (window.ViralTrayI18n.t("tip_snackbar_" + tip.n) || tip.text) : tip.text;
+      const number = n => {
+        const s = String(n).padStart(2, "0");
+        return isBangla() ? s.replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[Number(d)]) : s;
+      };
+      const isBangla = () => !!window.ViralTrayI18n && window.ViralTrayI18n.getLanguage() === "bn";
+      const category = tip => {
+        const key = tip.cat === "Morning playbook" ? "morning" : tip.cat === "Night playbook" ? "night" : "research";
+        const name = key === "morning" ? "sun" : key === "night" ? "moon" : "book";
+        return '<span class="vt-tips-category">' + hi(name, 14) + '<span>' + esc(window.ViralTrayI18n ? (window.ViralTrayI18n.t("tips_overlay_" + key) || tip.cat) : tip.cat) + '</span></span>';
+      };
+      const closeButton = () => '<button type="button" class="vt-tips-close" data-tips-action="close" aria-label="' + esc(tr("close")) + '" title="' + esc(tr("close")) + '">' + hi("close", 20) + '</button>';
 
-    hideTipSnackbar() {
-      const s = this.tipSnack;
-      if (!s || !s.visible) return;
-      const hadFocus = s.el.contains(document.activeElement);
-      s.visible = false;
-      clearTimeout(s.timer);
-      clearTimeout(s.exitTimer);
-      clearInterval(s.layoutTimer);
-      s.timer = null;
-      s.layoutTimer = null;
-      s.hover = false;
-      s.touch = false;
-      s.focus = false;
-      if (hadFocus) {
-        const header = document.getElementById("vaTipHeaderBtn");
-        if (header) header.focus({ preventScroll: true });
+      function updateSlide(i) {
+        controller.tipsSlide = i;
+        const other = overlay.querySelector(".vt-tips-other");
+        if (!other) return;
+        overlay.querySelectorAll(".vt-tips-slide").forEach((el, idx) => {
+          el.classList.toggle("is-active", idx === i);
+          el.setAttribute("aria-hidden", idx === i ? "false" : "true");
+        });
+        overlay.querySelectorAll(".vt-tips-dot").forEach((el, idx) => {
+          el.classList.toggle("is-active", idx === i);
+          el.setAttribute("aria-current", idx === i ? "true" : "false");
+        });
+        overlay.querySelector(".vt-tips-position").textContent = tr("position" + (i + 1));
+        other.innerHTML = controller.tipsContent.map((tip, idx) => idx === i ? "" :
+          '<button type="button" class="vt-tips-mini" data-tips-slide="' + idx + '" data-tip="' + tip.n + '" aria-label="' + esc(tr("show" + (idx + 1)) + ": " + tipText(tip)) + '"><span class="vt-tips-mini-num">' + number(idx + 1) + '</span><span class="vt-tips-text">' + esc(tipText(tip)) + '</span></button>'
+        ).join("");
       }
-      s.el.inert = true;
-      s.el.setAttribute("aria-hidden", "true");
-      s.el.classList.remove("is-visible");
-      s.el.classList.add("is-leaving");
-      document.body.classList.remove("vt-tip-snackbar-visible");
-      s.exitTimer = setTimeout(() => {
-        s.el.classList.remove("is-leaving");
-      }, 250);
+
+      function goToSlide(i, animate) {
+        const track = overlay.querySelector(".vt-tips-track");
+        if (!track) return;
+        i = (i + 3) % 3;
+        const slides = track.querySelectorAll(".vt-tips-slide");
+        const target = slides[i];
+        const left = target.offsetLeft - slides[0].offsetLeft;
+        clearTimeout(slideTimer);
+        updateSlide(i);
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        // Jump directly when wrapping so the carousel does not animate across every card.
+        track.scrollTo({ left: left, behavior: animate && !reduced ? "smooth" : "instant" });
+      }
+
+      function render(focusKey) {
+        clearTimeout(slideTimer);
+        const mobile = media.matches;
+        const title = mobile ? tr("mobile_title") : tr("title");
+        let body;
+        if (mobile) {
+          body =
+            '<div class="vt-tips-head"><div><div class="vt-tips-kicker">' + hi("bulb", 16) + '<span>' + esc(tr("kicker")) + '</span></div><h2 id="vaTipsTitle">' + esc(title) + '</h2><p>' + esc(tr("swipe")) + '</p></div>' + closeButton() + '</div>' +
+            '<div class="vt-tips-track" role="region" aria-label="' + esc(tr("kicker")) + '" tabindex="0" data-tips-focus="track">' +
+              controller.tipsContent.map((tip, i) =>
+                '<article class="vt-tips-slide" role="group" aria-label="' + esc(tr("position" + (i + 1))) + '" data-tip="' + tip.n + '"><div class="vt-tips-slide-top"><span class="vt-tips-big" aria-hidden="true">' + number(i + 1) + '</span><span class="vt-tips-slide-icon">' + hi("bulb", 23) + '</span></div>' + category(tip) + '<p class="vt-tips-text">' + esc(tipText(tip)) + '</p></article>'
+              ).join("") +
+            '</div>' +
+            '<div class="vt-tips-controls"><span class="vt-tips-position" aria-live="polite"></span><div class="vt-tips-dots">' +
+              controller.tipsContent.map((tip, i) => '<button type="button" class="vt-tips-dot" data-tips-slide="' + i + '" aria-label="' + esc(tr("show" + (i + 1))) + '"></button>').join("") +
+            '</div><div class="vt-tips-arrows"><button type="button" class="vt-tips-arrow" data-tips-action="prev" aria-label="' + esc(tr("previous")) + '">' + hi("arrow-left", 17) + '</button><button type="button" class="vt-tips-arrow" data-tips-action="next" aria-label="' + esc(tr("next")) + '">' + hi("arrow-right", 17) + '</button></div></div>' +
+            '<div class="vt-tips-other"></div>' +
+            '<div class="vt-tips-footer"><button type="button" class="vt-tips-primary" data-tips-action="shuffle">' + hi("refresh", 18) + '<span>' + esc(tr("shuffle")) + '</span></button><p class="vt-tips-dismiss">' + esc(tr("tap_close")) + '</p></div>';
+        } else {
+          body =
+            '<div class="vt-tips-head"><div class="vt-tips-title-row"><div class="vt-tips-icon">' + hi("bulb", 24) + '</div><div><h2 id="vaTipsTitle">' + esc(title) + '</h2><p>' + esc(tr("subtitle")) + '</p></div></div>' + closeButton() + '</div>' +
+            '<div class="vt-tips-cards" aria-live="polite">' +
+              controller.tipsContent.map((tip, i) => '<article class="vt-tips-card' + (i === 0 ? ' is-active' : '') + '" data-tip="' + tip.n + '"><div class="vt-tips-card-meta">' + category(tip) + '<span class="vt-tips-num">' + number(i + 1) + '</span></div><p class="vt-tips-text">' + esc(tipText(tip)) + '</p></article>').join("") +
+            '</div>' +
+            '<div class="vt-tips-footer"><button type="button" class="vt-tips-primary" data-tips-action="more">' + hi("refresh", 18) + '<span>' + esc(tr("more")) + '</span></button><p class="vt-tips-dismiss"><span>' + esc(tr("desktop_close_before")) + '</span> <kbd>Esc</kbd> <span>' + esc(tr("desktop_close_after")) + '</span></p></div>';
+        }
+        const scroll = overlay.scrollTop;
+        overlay.innerHTML = '<section class="vt-tips-dialog ' + (mobile ? 'vt-tips-mobile' : 'vt-tips-desktop') + '" role="dialog" aria-modal="true" aria-labelledby="vaTipsTitle" tabindex="-1">' + body + '</section>';
+        overlay.scrollTop = scroll;
+        if (mobile) {
+          updateSlide(controller.tipsSlide || 0);
+          goToSlide(controller.tipsSlide || 0, false);
+          const track = overlay.querySelector(".vt-tips-track");
+          track.addEventListener("scroll", () => {
+            clearTimeout(slideTimer);
+            slideTimer = setTimeout(() => {
+              if (!track.isConnected) return;
+              const slides = Array.from(track.querySelectorAll(".vt-tips-slide"));
+              let best = 0;
+              let distance = Infinity;
+              slides.forEach((slide, i) => {
+                const d = Math.abs(slide.offsetLeft - slides[0].offsetLeft - track.scrollLeft);
+                if (d < distance) { distance = d; best = i; }
+              });
+              if (best !== controller.tipsSlide) {
+                const focused = document.activeElement;
+                updateSlide(best);
+                if (focused && !focused.isConnected) track.focus({ preventScroll: true });
+              }
+            }, 100);
+          }, { passive: true });
+        }
+        if (focusKey) {
+          let target = overlay.querySelector('[data-tips-action="' + focusKey + '"]') || overlay.querySelector(".vt-tips-close");
+          target.focus({ preventScroll: true });
+        }
+      }
+
+      function focusable() {
+        return Array.from(overlay.querySelectorAll('button:not([disabled]), [href], input, select, textarea, [tabindex="0"]'))
+          .filter(el => el.getClientRects().length > 0);
+      }
+
+      overlay.addEventListener("pointerdown", e => { pointerTarget = e.target; });
+      overlay.addEventListener("click", e => {
+        const target = e.target instanceof Element ? e.target : null;
+        if (!target) return;
+        const close = target.closest('[data-tips-action="close"]');
+        if (close) { controller.closeTips(); return; }
+        const outside = target === overlay || target.matches(".vt-tips-dialog, .vt-tips-footer");
+        if (outside) {
+          if (!pointerTarget || pointerTarget === target) controller.closeTips();
+          return;
+        }
+        const actionEl = target.closest("[data-tips-action]");
+        const slideEl = target.closest("[data-tips-slide]");
+        if (slideEl) {
+          const fromMini = slideEl.matches(".vt-tips-mini");
+          const i = Number(slideEl.getAttribute("data-tips-slide"));
+          const wrap = Math.abs(i - controller.tipsSlide) > 1;
+          goToSlide(i, !wrap);
+          if (fromMini) overlay.querySelector(".vt-tips-track").focus({ preventScroll: true });
+          return;
+        }
+        if (!actionEl) return;
+        const action = actionEl.getAttribute("data-tips-action");
+        if (action === "prev" || action === "next") {
+          const step = action === "next" ? 1 : -1;
+          const next = (controller.tipsSlide + step + 3) % 3;
+          goToSlide(next, Math.abs(next - controller.tipsSlide) === 1);
+        } else if (action === "more" || action === "shuffle") {
+          if (action === "more") {
+            const cursor = controller.tipsCursor || 0;
+            const next = (cursor + 3) % TIPS.length;
+            controller.tipsCursor = next;
+            controller.tipIdx = next;
+            controller.tipsContent = [0, 1, 2].map(i => TIPS[(next + i) % TIPS.length]);
+          } else {
+            const previous = new Set(controller.tipsContent.map(t => t.n));
+            const pool = TIPS.filter(t => !previous.has(t.n));
+            for (let i = pool.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            controller.tipsContent = pool.slice(0, 3);
+          }
+          controller.tipsSlide = 0;
+          render(action);
+          overlay.scrollTop = 0;
+        }
+      });
+
+      function onKey(e) {
+        if (!controller.tipsOpen) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          controller.closeTips();
+          return;
+        }
+        if (e.key === "Tab") {
+          const items = focusable();
+          const first = items[0], last = items[items.length - 1];
+          if (!overlay.contains(document.activeElement)) {
+            e.preventDefault();
+            (e.shiftKey ? last : first).focus();
+          } else if (e.shiftKey && (document.activeElement === first || !items.includes(document.activeElement))) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && (document.activeElement === last || !items.includes(document.activeElement))) {
+            e.preventDefault();
+            first.focus();
+          }
+          e.stopPropagation();
+          return;
+        }
+        if (media.matches && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+          e.preventDefault();
+          const next = (controller.tipsSlide + (e.key === "ArrowRight" ? 1 : 2)) % 3;
+          goToSlide(next, Math.abs(next - controller.tipsSlide) === 1);
+        }
+      }
+
+      function onFocus(e) {
+        if (controller.tipsOpen && !overlay.contains(e.target)) {
+          const first = overlay.querySelector(".vt-tips-close");
+          if (first) first.focus({ preventScroll: true });
+        }
+      }
+
+      function rerender() {
+        const active = document.activeElement;
+        const key = active && overlay.contains(active) ? active.getAttribute("data-tips-action") : null;
+        render(key || "close");
+      }
+
+      const inerted = [];
+      function makeInert(el) {
+        if (el === overlay || el.id === "tz-auth-gate" || el.matches("script, style, link")) return;
+        if (inerted.some(item => item.el === el)) return;
+        inerted.push({ el: el, inert: el.inert });
+        el.inert = true;
+      }
+
+      this.tipsOpen = true;
+      document.body.appendChild(overlay);
+      Array.from(document.body.children).forEach(makeInert);
+      const observer = new MutationObserver(records => {
+        records.forEach(record => record.addedNodes.forEach(node => {
+          if (node.nodeType === 1 && node.parentNode === document.body) makeInert(node);
+        }));
+      });
+      observer.observe(document.body, { childList: true });
+      document.documentElement.classList.add("vt-tips-open");
+      document.body.classList.add("vt-tips-open");
+      window.addEventListener("keydown", onKey, true);
+      document.addEventListener("focusin", onFocus);
+      window.addEventListener("viraltray:language", rerender);
+      media.addEventListener("change", rerender);
+      const header = document.getElementById("vaTipHeaderBtn");
+      if (header) header.setAttribute("aria-expanded", "true");
+      render("close");
+
+      this._closeTips = () => {
+        clearTimeout(slideTimer);
+        observer.disconnect();
+        window.removeEventListener("keydown", onKey, true);
+        document.removeEventListener("focusin", onFocus);
+        window.removeEventListener("viraltray:language", rerender);
+        media.removeEventListener("change", rerender);
+        overlay.remove();
+        inerted.forEach(item => { item.el.inert = item.inert; });
+        document.documentElement.classList.remove("vt-tips-open");
+        document.body.classList.remove("vt-tips-open");
+        controller.tipsOpen = false;
+        controller._closeTips = null;
+        const trigger = document.getElementById("vaTipHeaderBtn");
+        if (trigger) {
+          trigger.setAttribute("aria-expanded", "false");
+          trigger.focus({ preventScroll: true });
+        }
+      };
+    },
+
+    closeTips() {
+      if (this.tipsOpen && this._closeTips) this._closeTips();
     },
 
     renderSidebarForLater() {
@@ -676,7 +734,6 @@
       const legacyHost = document.getElementById("vaLegacyHost");
       document.querySelectorAll("[data-va-nav]").forEach(b => b.classList.toggle("active", b.getAttribute("data-va-nav") === this.nav));
       document.querySelectorAll("[data-va-sub]").forEach(b => b.classList.toggle("active", b.getAttribute("data-va-sub") === this.subtab));
-      this.renderTipBar();
       this.syncProfileChip();
       if (this.nav === "tray") {
         if (titleEl) titleEl.textContent = "Today's tray";

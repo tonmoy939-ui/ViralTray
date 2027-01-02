@@ -7567,25 +7567,11 @@ html[data-theme="light"] .vt-canvas-stage {
         await loadCloudDrafts(activeProfileId);
         await loadExpertReviews();
         renderWorkspace();
-        scheduleWorkspaceTips();
         return;
       }
     }
 
     window.ViralTrayRequireLogin.redirect();
-  }
-
-  function scheduleWorkspaceTips() {
-    const start = () => {
-      const run = () => {
-        if (!window.VTVariantA) return;
-        if (!window.VTVariantA.initialized) initOrRefreshVariantA();
-        window.VTVariantA.scheduleTipSnackbar();
-      };
-      setTimeout(run, 0);
-    };
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start, { once: true });
   }
 
   // Initial render
@@ -7623,7 +7609,6 @@ html[data-theme="light"] .vt-canvas-stage {
           if (fbMarks[k]) delete fbMarks[opp];
           saveFbMarks();
         },
-        getTimezone: () => (profile && profile.timezone) || dayFilterTz || BROWSER_TIMEZONE || "Asia/Dhaka",
         getDayFilter: () => dayFilterChoice,
         setDayFilter: (choice) => {
           if (["today", "yesterday", "all"].includes(choice)) setDayFilter(choice);
