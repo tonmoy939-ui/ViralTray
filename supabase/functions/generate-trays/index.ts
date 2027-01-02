@@ -143,7 +143,7 @@ type TrayCounts = Record<PartKey, number>;
 
 function trayCounts(p: Pick<Profile, "plan" | "is_admin"> | null | undefined): TrayCounts {
   if (p && (p.is_admin === true || p.plan === "creator_pro")) {
-    return { posts: 10, ui_ideas: 10, replies: 15 };
+    return { posts: 15, ui_ideas: 15, replies: 15 };
   }
   return { posts: 10, ui_ideas: 5, replies: 8 };
 }
