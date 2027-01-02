@@ -5800,12 +5800,86 @@ html[data-theme="light"] .vt-canvas-stage {
   /* ------------------------------------------------------------------------
      12. TAB 2 RENDERER — UI SHOWCASES (6 CARDS WITH ZOOM & 1200x900 PNG EXPORT)
      ------------------------------------------------------------------------ */
+
+  function vtSlotOneDefaultMode() {
+    const dayNum = Math.floor(Date.now() / 86400000);
+    return dayNum % 2 === 0 ? "inspired" : "redesign";
+  }
+
+  function renderA2CompareStage(slot, activeSlide, zoomVal) {
+    const mode = wsState.slotOneModeOverride || slot.inspiration_mode || slot.mode || vtSlotOneDefaultMode();
+    const isRedesign = mode === "redesign";
+    const tomorrowMode = isRedesign ? "Inspired by" : "Before / after";
+    const handle = slot.source_handle || "@designer";
+    const remakeMarkup = renderSlideMarkup(activeSlide);
+    const originalMarkup = `
+      <div class="vt-a2-orig-mock">
+        <div class="vt-a2-orig-top">
+          <span class="vt-a2-orig-dot"></span><span class="vt-a2-orig-dot"></span><span class="vt-a2-orig-dot"></span>
+          <span class="vt-a2-orig-src">Reference · ${escapeHtml(handle)}</span>
+        </div>
+        <div class="vt-a2-orig-card">
+          <div class="vt-a2-orig-line w60"></div>
+          <div class="vt-a2-orig-line w90"></div>
+          <div class="vt-a2-orig-row">
+            <div class="vt-a2-orig-box"></div>
+            <div class="vt-a2-orig-box"></div>
+            <div class="vt-a2-orig-box"></div>
+          </div>
+          <div class="vt-a2-orig-btn">Original layout</div>
+        </div>
+      </div>`;
+
+    return `
+      <div class="vt-a2-bar">
+        <span class="vt-a2-mode-pill ${isRedesign ? "is-redesign" : "is-inspired"}">
+          ${isRedesign ? "Before / after redesign" : "Inspired by day"}
+        </span>
+        <span class="vt-a2-tomorrow">Tomorrow: ${tomorrowMode}</span>
+        <button type="button" class="vt-a2-switch" data-action="toggle-a2-mode" title="Switch today's mode">Switch mode</button>
+      </div>
+      <div class="vt-a2-compare" style="height:${Math.max(230, zoomVal)}px;--split:50%;" data-a2-slider>
+        <div class="vt-a2-layer vt-a2-before">
+          <span class="vt-a2-tag is-left">Original (${escapeHtml(handle)})</span>
+          ${originalMarkup}
+        </div>
+        <div class="vt-a2-layer vt-a2-after">
+          <span class="vt-a2-tag is-right">${isRedesign ? "Redesign" : "Inspired remake"}</span>
+          ${remakeMarkup}
+        </div>
+        <div class="vt-a2-divider" aria-hidden="true">
+          <span class="vt-a2-knob">↔</span>
+        </div>
+        <input type="range" class="vt-a2-range" min="5" max="95" value="50" aria-label="Compare original and remake" data-a2-range>
+      </div>
+      ${isRedesign && slot.before_after_caption ? `
+        <div class="vt-a2-ba-bar">
+          <span>${escapeHtml(slot.before_after_caption)}</span>
+          <button type="button" class="vt-credit-copy" data-info-copy="${escapeHtml(slot.before_after_caption)}" data-info-id="${escapeHtml(slot.id)}" data-info-tab="ui_ideas">Copy</button>
+        </div>` : ""}`;
+  }
+
+
+  document.addEventListener("input", (e) => {
+    const r = e.target && e.target.closest ? e.target.closest("[data-a2-range]") : null;
+    if (!r) return;
+    const wrap = r.closest("[data-a2-slider]");
+    if (wrap) wrap.style.setProperty("--split", r.value + "%");
+  });
+  document.addEventListener("click", (e) => {
+    const sw = e.target && e.target.closest ? e.target.closest('[data-action="toggle-a2-mode"]') : null;
+    if (!sw) return;
+    const cur = wsState.slotOneModeOverride || (UI_SHOWCASES_DATA[0] && (UI_SHOWCASES_DATA[0].inspiration_mode || UI_SHOWCASES_DATA[0].mode)) || vtSlotOneDefaultMode();
+    wsState.slotOneModeOverride = cur === "redesign" ? "inspired" : "redesign";
+    renderShowcasesTab();
+  });
+
   function renderShowcasesTab() {
     const zoomVal = Math.min(280, Math.max(150, Number(wsState.uiZoom) || 210));
 
     workspacePanel.innerHTML = `
       <div class="vt-ui-grid">
-        ${UI_SHOWCASES_DATA.filter(item => matchesDayFilter(item, "ui")).map(slot => {
+        ${UI_SHOWCASES_DATA.filter(item => matchesDayFilter(item, "ui")).map((slot, slotIdx) => {
           const slideIdx = Math.min(slot.slides.length - 1, Math.max(0, wsState.activeSlides[slot.id] || 0));
           const activeSlide = slot.slides[slideIdx];
           const infoOpen = Boolean(wsState.openInfoIds[slot.id]);
@@ -5830,7 +5904,7 @@ html[data-theme="light"] .vt-canvas-stage {
                 </div>
               </div>
 
-              <div
+              ${slotIdx === 0 ? renderA2CompareStage(slot, activeSlide, zoomVal) : `<div
                 class="vt-mockup-stage"
                 style="height:${zoomVal}px;cursor:pointer;"
                 role="button"
@@ -5841,7 +5915,7 @@ html[data-theme="light"] .vt-canvas-stage {
                 aria-label="Download ${escapeHtml(slot.title)} ${escapeHtml(activeSlide.label)} as 1200 by 900 PNG"
               >
                 ${renderSlideMarkup(activeSlide)}
-              </div>
+              </div>`}
 
               <div class="vt-ui-actions">
                 <button
