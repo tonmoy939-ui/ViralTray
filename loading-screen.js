@@ -1,6 +1,7 @@
 /* ViralTray loading screen "Shimmer Reveal" */
 (function () {
-  var CAP_MS = 1200;
+  var CAP_MS = 2200;
+  var MIN_MS = 1100;
   var started = performance.now();
   var finished = false;
   var loaded = document.readyState === "complete";
@@ -28,11 +29,14 @@
     setTimeout(function () {
       el.hidden = true;
       remove(el);
-    }, reduced() ? 120 : 180);
+    }, reduced() ? 120 : 350);
   }
   function check() {
     if (finished) return;
-    if (loaded && !authPending()) fadeOut();
+    if (loaded && !authPending()) {
+      var wait = reduced() ? 0 : MIN_MS - (performance.now() - started);
+      if (wait > 0) setTimeout(fadeOut, wait); else fadeOut();
+    }
   }
 
   window.addEventListener("load", function () { loaded = true; check(); });
