@@ -1268,8 +1268,37 @@ body.vt-tip-snackbar-visible .vt-toast {
   cursor: pointer;
   white-space: nowrap;
 }
+.vt-va-actions > .vt-review-btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+  width: auto;
+  max-width: 100%;
+  gap: 0;
+}
+.vt-va-actions > .vt-review-btn,
 .vt-footer-actions .vt-review-btn {
-  height: 34px;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  gap: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  height: auto;
+  min-height: 38px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.vt-review-btn > span { white-space: pre-wrap; }
+.vt-footer-actions:has(.vt-review-btn) {
+  max-width: 100%;
+  min-width: 0;
+}
+.vt-footer-actions .vt-review-btn {
+  height: auto;
+  min-height: 34px;
+  padding-top: 4px;
+  padding-bottom: 4px;
   border-radius: 9px;
 }
 .vt-review-btn:hover:not(:disabled) { border-color: #F5A524; }
