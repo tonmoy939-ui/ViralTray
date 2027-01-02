@@ -291,7 +291,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#F59E0B}
       document.getElementById("kPosted").textContent = counts.posted;
       document.getElementById("kCopied").textContent = counts.copied;
       document.getElementById("kEdited").textContent = counts.edited;
-      var tabLabels = { post_drafts: "Post Drafts", ui_ideas: "UI Ideas", reply_drafts: "Replies" };
+      var tabLabels = { post_drafts: "Post Drafts", ui_ideas: "Inspirations", reply_drafts: "Replies" };
       var chips = Object.keys(tabLikes).sort(function (a, b) { return tabLikes[b] - tabLikes[a]; })
         .map(function (t) { return '<span class="chip">' + (tabLabels[t] || t) + ': ' + tabLikes[t] + ' positive</span>'; });
       if (counts.dislike > 0) chips.push('<span class="chip">' + counts.dislike + ' marked not for me</span>');

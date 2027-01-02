@@ -2,7 +2,7 @@
   "id": "./",
   "name": "ViralTray",
   "short_name": "ViralTray",
-  "description": "Your daily tray of posts, UI ideas and replies, tuned to your taste.",
+  "description": "Your daily tray of posts, inspirations and replies, tuned to your taste.",
   "start_url": "./workspace.html",
   "scope": "./",
   "display": "standalone",

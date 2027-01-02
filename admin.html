@@ -1002,7 +1002,7 @@ html[data-admin-theme="light"] .ai-chat-row.user .ai-chat-bubble{background:#FFF
     var keys = [
       { k: "global_rules", label: "Global Rules" },
       { k: "posts_instructions", label: "Posts Instructions" },
-      { k: "ui_ideas_instructions", label: "UI Ideas Instructions" },
+      { k: "ui_ideas_instructions", label: "Inspirations Instructions" },
       { k: "replies_instructions", label: "Replies Instructions" }
     ];
 
@@ -1304,7 +1304,7 @@ html[data-admin-theme="light"] .ai-chat-row.user .ai-chat-bubble{background:#FFF
       ["Targets", "Creator Pro and admin accounts can have extra creator profiles. Each profile is a separate tray target."],
       ["Engine context", "It loads engine settings, feature flags, recent quality flags, and the active A/B experiment."],
       ["Knowledge and taste", "It loads niche knowledge, optional UI reference images, and the user's learned taste."],
-      ["Prompt", "It builds one prompt per part: posts, UI ideas, and replies, using the plan's daily counts."],
+      ["Prompt", "It builds one prompt per part: posts, inspirations, and replies, using the plan's daily counts."],
       ["Gemini", "It calls Gemini with a JSON schema. It retries once for invalid JSON, no usable rows, HTTP 429, or HTTP 5xx."],
       ["Save drafts", "It inserts the generated rows into drafts, unless that part of today's tray already exists and the run is not a force."],
       ["Run log", "It writes one engine_runs row with mode, status, counts, error, duration, tokens, and model."]
@@ -1835,7 +1835,7 @@ html[data-admin-theme="light"] .ai-chat-row.user .ai-chat-bubble{background:#FFF
     var tpls = {
       welcome: { s: "Welcome to ViralTray!", b: "Hey there,\n\nYour daily X content tray is ready. Drop into your workspace to like, edit, and post your favourites.\n\n— Tanzim" },
       announce: { s: "New in ViralTray", b: "Hey,\n\nWe just shipped a fresh update to ViralTray.\n\n— Tanzim" },
-      checkin: { s: "How is your daily tray working?", b: "Hey,\n\nQuick check-in — are the post drafts and UI ideas hitting the mark for your niche? Reply and let me know.\n\n— Tanzim" }
+      checkin: { s: "How is your daily tray working?", b: "Hey,\n\nQuick check-in — are the post drafts and inspirations hitting the mark for your niche? Reply and let me know.\n\n— Tanzim" }
     };
     root.querySelectorAll("[data-tpl]").forEach(function (b) {
       b.addEventListener("click", function () {

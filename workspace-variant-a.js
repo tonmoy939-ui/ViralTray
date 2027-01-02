@@ -107,6 +107,267 @@
     return clean.length > 42 ? clean.slice(0, 41) + "…" : clean;
   }
 
+
+  const BULB_PRIORITY = ["red", "coral", "white", "blue", "purple", "cyan", "green", "pink", "amber"];
+  const BULB_TYPES = {
+    red:    { key: "tip_bulb_alert",     label: "Account alert",   accent: "#EF4444" },
+    coral:  { key: "tip_bulb_important", label: "Important tip",   accent: "#FB7185" },
+    white:  { key: "tip_bulb_task",      label: "Task reminder",   accent: "#94A3B8" },
+    blue:   { key: "tip_bulb_insight",   label: "Post insights",   accent: "#3B82F6" },
+    purple: { key: "tip_bulb_ai",        label: "AI suggestion",   accent: "#A855F7" },
+    cyan:   { key: "tip_bulb_trend",     label: "Trend alert",     accent: "#06B6D4" },
+    green:  { key: "tip_bulb_feature",   label: "Feature tip",     accent: "#22C55E" },
+    pink:   { key: "tip_bulb_milestone", label: "Milestone",       accent: "#EC4899" },
+    amber:  { key: "tip_bulb_new",       label: "New tip",         accent: "#F5A524" }
+  };
+
+  function bulbTr(key, fallback) {
+    try {
+      if (window.ViralTrayI18n && window.ViralTrayTranslations && window.ViralTrayTranslations.en[key]) {
+        return window.ViralTrayI18n.t(key) || fallback;
+      }
+    } catch (e) {}
+    return fallback;
+  }
+
+  const VTBulbHelper = {
+    messages: [
+      {
+        id: "tip-2027-01-02-visual-card",
+        type: "amber",
+        priority: 9,
+        publishedAt: "2027-01-02T06:00:00+06:00",
+        title: "Add a screenshot to your design post",
+        body: "Visual posts with a clean UI crop or before/after comparison get 2.4x more bookmarks than text-only drafts.",
+        target: "first-card"
+      },
+      {
+        id: "tip-2027-01-02-feature-forlater",
+        type: "green",
+        priority: 7,
+        publishedAt: "2027-01-02T06:00:00+06:00",
+        title: "Did you know you can queue drafts for another day?",
+        body: "Keep your best backup posts ready without losing them when tomorrow's tray refreshes.",
+        steps: [
+          "Tap the bookmark icon on any post card to save it to For later.",
+          "Open For later in the left sidebar and drag cards into your preferred order.",
+          "Pick a target date so you always know what goes out next."
+        ]
+      }
+    ],
+    extraProviders: [],
+    animatedThisVisit: false,
+
+    registerProvider(fn) {
+      if (typeof fn === "function") this.extraProviders.push(fn);
+    },
+
+    registerMessages(list) {
+      if (!Array.isArray(list)) return;
+      list.forEach(msg => {
+        if (!msg || !msg.id) return;
+        const idx = this.messages.findIndex(m => m.id === msg.id);
+        if (idx >= 0) this.messages[idx] = msg;
+        else this.messages.push(msg);
+      });
+    },
+
+    getUserId() {
+      try {
+        const u = window.VTVariantA && window.VTVariantA.api && window.VTVariantA.api.getUser && window.VTVariantA.api.getUser();
+        if (u && u.id) return String(u.id);
+      } catch (e) {}
+      return "anon";
+    },
+
+    seenKey() { return "viraltray-bulb-seen-" + this.getUserId(); },
+
+    glowDayKey() {
+      const d = (window.VTVariantA && window.VTVariantA.tipProfileDate) ? window.VTVariantA.tipProfileDate() : new Date().toISOString().slice(0, 10);
+      return "viraltray-bulb-glows-" + this.getUserId() + "-" + d;
+    },
+
+    ensureBaselineSeen() {
+      const key = this.seenKey();
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) return JSON.parse(raw);
+        const baseline = {};
+        for (let i = 1; i <= TIPS.length; i++) baseline["baseline-tip-" + i] = true;
+        localStorage.setItem(key, JSON.stringify(baseline));
+        return baseline;
+      } catch (e) { return {}; }
+    },
+
+    getSeenMap() { return this.ensureBaselineSeen(); },
+
+    markSeen(ids) {
+      const map = this.getSeenMap();
+      (ids || []).forEach(id => { map[id] = true; });
+      try { localStorage.setItem(this.seenKey(), JSON.stringify(map)); } catch (e) {}
+    },
+
+    getAllMessages() {
+      const out = this.messages.slice();
+      this.extraProviders.forEach(fn => {
+        try {
+          const items = fn();
+          if (Array.isArray(items)) items.forEach(m => { if (m && m.id) out.push(m); });
+        } catch (e) {}
+      });
+      return out.sort((a, b) => {
+        const pa = BULB_PRIORITY.indexOf(a.type);
+        const pb = BULB_PRIORITY.indexOf(b.type);
+        return (pa === -1 ? 99 : pa) - (pb === -1 ? 99 : pb);
+      });
+    },
+
+    getUnseenMessages() {
+      const seen = this.getSeenMap();
+      return this.getAllMessages().filter(m => !seen[m.id]);
+    },
+
+    canGlowToday() {
+      try {
+        const rec = JSON.parse(localStorage.getItem(this.glowDayKey()) || '{"count":0,"ids":[]}');
+        return rec;
+      } catch (e) { return { count: 0, ids: [] }; }
+    },
+
+    recordGlow(msgId) {
+      try {
+        const rec = this.canGlowToday();
+        if (!rec.ids.includes(msgId)) {
+          rec.ids.push(msgId);
+          rec.count = rec.ids.length;
+          localStorage.setItem(this.glowDayKey(), JSON.stringify(rec));
+        }
+      } catch (e) {}
+    },
+
+    clearLightSpill(fade) {
+      const btn = document.getElementById("vaTipHeaderBtn");
+      if (btn) {
+        btn.classList.remove("vt-bulb-glowing", "vt-bulb-animate");
+        btn.removeAttribute("data-bulb-color");
+        const badge = btn.querySelector(".vt-bulb-count");
+        if (badge) badge.remove();
+      }
+      document.querySelectorAll(".vt-bulb-spill").forEach(el => {
+        if (fade) { el.classList.add("is-fading"); setTimeout(() => el.remove(), 260); }
+        else el.remove();
+      });
+      document.querySelectorAll(".vt-card-bulb-glow").forEach(el => {
+        el.classList.remove("vt-card-bulb-glow", "vt-card-bulb-pulse");
+        el.removeAttribute("data-bulb-color");
+        const tag = el.querySelector(".vt-card-bulb-badge");
+        if (tag) tag.remove();
+      });
+      document.querySelectorAll(".vt-sidebar-bulb-glow").forEach(el => {
+        el.classList.remove("vt-sidebar-bulb-glow");
+        el.removeAttribute("data-bulb-color");
+      });
+    },
+
+    applyBulbGlow() {
+      this.clearLightSpill(false);
+      const btn = document.getElementById("vaTipHeaderBtn");
+      if (!btn) return;
+      const unseen = this.getUnseenMessages();
+      if (!unseen.length) return;
+      const top = unseen[0];
+      const rec = this.canGlowToday();
+      const urgent = top.type === "red" || top.type === "coral" || top.type === "white";
+      if (!urgent && rec.count >= 2 && !rec.ids.includes(top.id)) return;
+      this.recordGlow(top.id);
+
+      const color = BULB_TYPES[top.type] ? top.type : "amber";
+      btn.setAttribute("data-bulb-color", color);
+      btn.classList.add("vt-bulb-glowing");
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!this.animatedThisVisit && !reduced) {
+        btn.classList.add("vt-bulb-animate");
+        this.animatedThisVisit = true;
+      }
+      if (unseen.length > 1) {
+        const b = document.createElement("span");
+        b.className = "vt-bulb-count";
+        b.textContent = String(unseen.length > 9 ? "9+" : unseen.length);
+        btn.appendChild(b);
+      }
+
+      // Concept 6 radial light spill anchored to topbar bulb
+      const main = document.querySelector(".vt-va-main");
+      if (main) {
+        const spill = document.createElement("div");
+        spill.className = "vt-bulb-spill" + (reduced ? "" : " is-animating");
+        spill.setAttribute("data-bulb-color", color);
+        spill.setAttribute("aria-hidden", "true");
+        main.appendChild(spill);
+      }
+
+      // Optional target highlight (card or sidebar item)
+      if (top.target === "first-card") {
+        const card = document.querySelector("#vaContent .vt-va-card");
+        if (card) {
+          card.classList.add("vt-card-bulb-glow");
+          if (!reduced) card.classList.add("vt-card-bulb-pulse");
+          card.setAttribute("data-bulb-color", color);
+          if (!card.querySelector(".vt-card-bulb-badge")) {
+            const tag = document.createElement("div");
+            tag.className = "vt-card-bulb-badge";
+            tag.innerHTML = hi("bulb", 13) + "<span>" + esc(bulbTr("tip_bulb_for_post", "Tip for this post")) + "</span>";
+            card.insertBefore(tag, card.firstChild);
+          }
+        }
+      } else if (typeof top.target === "string" && top.target.startsWith("selector:")) {
+        const sel = top.target.slice(9);
+        document.querySelectorAll(sel).forEach(el => {
+          el.classList.add("vt-sidebar-bulb-glow");
+          el.setAttribute("data-bulb-color", color);
+        });
+      }
+    },
+
+    renderHelperGroupsHtml() {
+      const msgs = this.getAllMessages();
+      if (!msgs.length) return "";
+      const groups = {};
+      msgs.forEach(m => {
+        const t = BULB_TYPES[m.type] ? m.type : "amber";
+        (groups[t] ||= []).push(m);
+      });
+      const orderedKeys = BULB_PRIORITY.filter(k => groups[k] && groups[k].length);
+      if (!orderedKeys.length) return "";
+
+      let html = '<div class="vt-tips-helper-wrap">';
+      html += '<div class="vt-tips-helper-head"><span>' + esc(bulbTr("tip_bulb_helper_title", "For you right now")) + '</span></div>';
+      orderedKeys.forEach(type => {
+        const meta = BULB_TYPES[type];
+        const items = groups[type];
+        html += '<div class="vt-bulb-group" data-bulb-color="' + type + '">';
+        html += '<div class="vt-bulb-group-pill"><span class="vt-bulb-dot"></span><span>' + esc(bulbTr(meta.key, meta.label)) + '</span></div>';
+        items.forEach(m => {
+          html += '<article class="vt-bulb-msg" data-bulb-msg="' + esc(m.id) + '">';
+          html += '<h4>' + esc(m.title) + '</h4>';
+          if (m.body) html += '<p>' + esc(m.body) + '</p>';
+          if (Array.isArray(m.steps) && m.steps.length) {
+            html += '<ol class="vt-bulb-steps">' + m.steps.map(st => '<li>' + esc(st) + '</li>').join("") + '</ol>';
+          }
+          if (m.extraHtml) html += m.extraHtml;
+          if (m.cta && m.cta.label) {
+            html += '<button type="button" class="vt-bulb-cta" data-bulb-cta="' + esc(m.id) + '">' + esc(m.cta.label) + '</button>';
+          }
+          html += '</article>';
+        });
+        html += '</div>';
+      });
+      html += '</div>';
+      return html;
+    }
+  };
+  window.VTBulbHelper = VTBulbHelper;
+
   window.VTVariantA = {
     initialized: false,
     api: null,
@@ -134,6 +395,7 @@
       this.renderSidebarForLater();
       this.renderMain();
       this.syncForLaterFromCloud();
+      this.scheduleTipSnackbar();
     },
 
     isProOrAdmin() {
@@ -384,7 +646,7 @@
             '<div class="vt-va-topbar-right">' +
               '<div class="vt-va-subtabs" id="vaSubtabs" role="tablist" aria-label="Tray categories">' +
                 '<button type="button" class="vt-va-subtab active" data-va-sub="drafts">' + hi("home", 14) + '<span>Posts</span></button>' +
-                '<button type="button" class="vt-va-subtab" data-va-sub="showcases">' + hi("bulb", 14) + '<span>UI Ideas</span></button>' +
+                '<button type="button" class="vt-va-subtab" data-va-sub="showcases">' + hi("bulb", 14) + '<span>Inspirations</span></button>' +
                 '<button type="button" class="vt-va-subtab" data-va-sub="replies">' + hi("replies", 14) + '<span>Replies</span></button>' +
               '</div>' +
               '<button type="button" class="vt-va-icon-btn" id="vaTipHeaderBtn" aria-label="Show tips" title="Show tips" aria-controls="vaTipsOverlay" aria-haspopup="dialog" aria-expanded="false">' + hi("bulb", 18) + '</button>' +
@@ -421,12 +683,172 @@
       if (lbl && topLbl) lbl.textContent = topLbl.textContent || "@zimgrids";
     },
 
+
+    renderTipBar() {
+      if (document.getElementById("vaTipSnackbar")) return;
+      const el = document.createElement("div");
+      el.id = "vaTipSnackbar";
+      el.className = "vt-tip-snackbar";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      el.setAttribute("aria-atomic", "false");
+      el.innerHTML =
+        '<span class="vt-tip-snackbar-icon" aria-hidden="true">' + hi("bulb", 18) + '</span>' +
+        '<span class="vt-tip-snackbar-text" id="vaTipText" aria-atomic="true"></span>' +
+        '<button type="button" class="vt-tip-snackbar-next" id="vaTipNext" aria-label="Next tip">Next</button>' +
+        '<button type="button" class="vt-tip-snackbar-close" id="vaTipsClose" aria-label="Close tip"><span aria-hidden="true">×</span></button>';
+      el.inert = true;
+      el.setAttribute("aria-hidden", "true");
+      document.body.appendChild(el);
+
+      const controller = this;
+      const s = this.tipSnack = {
+        el: el, visible: false, timer: null, exitTimer: null,
+        started: 0, remaining: 9000, hover: false, touch: false, focus: false,
+        layoutTimer: null
+      };
+
+      el.addEventListener("click", (e) => {
+        if (e.target.closest("#vaTipNext")) {
+          controller.advanceTip();
+        } else if (e.target.closest("#vaTipsClose")) {
+          controller.hideTipSnackbar();
+        } else {
+          controller.hideTipSnackbar();
+          controller.openTipFromHeader();
+        }
+      });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { e.stopPropagation(); controller.hideTipSnackbar(); }
+      });
+      el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { s.hover = true; controller.syncTipTimer(); } });
+      el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { s.hover = false; controller.syncTipTimer(); } });
+      el.addEventListener("touchstart", () => { s.touch = true; controller.syncTipTimer(); }, { passive: true });
+      const endTouch = (e) => { if (!e.touches || e.touches.length === 0) { s.touch = false; controller.syncTipTimer(); } };
+      el.addEventListener("touchend", endTouch, { passive: true });
+      el.addEventListener("touchcancel", endTouch, { passive: true });
+      if (window.ViralTrayI18n) window.ViralTrayI18n.apply(el);
+    },
+
+    tipProfileDate() {
+      let tz = "Asia/Dhaka";
+      try { tz = (this.api && this.api.getTimezone && this.api.getTimezone()) || Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka"; } catch (e) {}
+      try {
+        const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+        const get = (t) => parts.find(p => p.type === t).value;
+        return get("year") + "-" + get("month") + "-" + get("day");
+      } catch (e) { return new Date().toISOString().slice(0, 10); }
+    },
+
+    markTipSession() {
+      this.tipSeenInMemory = true;
+      try { sessionStorage.setItem("viraltray-tip-snackbar-session", "1"); } catch (e) {}
+    },
+
+    scheduleTipSnackbar() {
+      if (this.tipScheduled) return;
+      this.tipScheduled = true;
+      this.tipStartTimer = setTimeout(() => {
+        this.tipStartTimer = null;
+        let seen = !!this.tipSeenInMemory;
+        try { seen = seen || sessionStorage.getItem("viraltray-tip-snackbar-session") === "1"; } catch (e) {}
+        if (seen) return;
+        const key = "viraltray-tip-snackbar-" + this.tipProfileDate();
+        let count = 0;
+        try { count = parseInt(localStorage.getItem(key) || "0", 10) || 0; } catch (e) {}
+        if (count >= 3) return;
+        this.markTipSession();
+        try { localStorage.setItem(key, String(count + 1)); } catch (e) {}
+        this.showTipSnackbar();
+      }, 2500);
+    },
+
+    renderTipText() {
+      const text = document.getElementById("vaTipText");
+      if (!text) return;
+      const cur = TIPS[this.tipIdx % TIPS.length];
+      const localized = window.ViralTrayI18n ? (window.ViralTrayI18n.t("tip_snackbar_" + cur.n) || cur.text) : cur.text;
+      text.textContent = localized;
+      text.setAttribute("title", localized);
+    },
+
+    showTipSnackbar() {
+      this.renderTipBar();
+      const s = this.tipSnack;
+      if (!s) return;
+      clearTimeout(s.exitTimer);
+      const reopening = !s.visible;
+      this.renderTipText();
+      if (reopening) {
+        s.visible = true;
+        s.el.classList.remove("is-leaving", "is-visible");
+        s.el.inert = false;
+        s.el.removeAttribute("aria-hidden");
+        void s.el.offsetWidth;
+        s.el.classList.add("is-visible");
+        document.body.classList.add("vt-tip-snackbar-visible");
+      }
+      this.resetTipTimer();
+    },
+
+    advanceTip() {
+      this.tipIdx = (this.tipIdx + 1) % TIPS.length;
+      if (this.tipSnack && this.tipSnack.visible) {
+        this.renderTipText();
+        this.resetTipTimer();
+      }
+    },
+
+    syncTipTimer() {
+      const s = this.tipSnack;
+      if (!s || !s.visible) return;
+      const paused = s.hover || s.touch || s.focus;
+      if (paused && s.timer) {
+        clearTimeout(s.timer);
+        s.timer = null;
+        s.remaining = Math.max(0, s.remaining - (Date.now() - s.started));
+      } else if (!paused && !s.timer) {
+        s.started = Date.now();
+        s.timer = setTimeout(() => { s.timer = null; this.hideTipSnackbar(); }, s.remaining);
+      }
+    },
+
+    resetTipTimer() {
+      const s = this.tipSnack;
+      if (!s) return;
+      clearTimeout(s.timer);
+      s.timer = null;
+      s.remaining = 9000;
+      this.syncTipTimer();
+    },
+
+    hideTipSnackbar() {
+      const s = this.tipSnack;
+      if (!s || !s.visible) return;
+      s.visible = false;
+      clearTimeout(s.timer);
+      clearTimeout(s.exitTimer);
+      s.timer = null;
+      s.el.inert = true;
+      s.el.setAttribute("aria-hidden", "true");
+      s.el.classList.remove("is-visible");
+      s.el.classList.add("is-leaving");
+      document.body.classList.remove("vt-tip-snackbar-visible");
+      s.exitTimer = setTimeout(() => { s.el.classList.remove("is-leaving"); }, 260);
+    },
+
     tipsGroup() {
       return [0, 1, 2].map(i => TIPS[(this.tipIdx + i) % TIPS.length]);
     },
 
     openTipFromHeader() {
       if (this.tipsOpen) return;
+      this.hideTipSnackbar();
+      if (window.VTBulbHelper) {
+        const unseenIds = window.VTBulbHelper.getUnseenMessages().map(m => m.id);
+        window.VTBulbHelper.markSeen(unseenIds);
+        window.VTBulbHelper.clearLightSpill(true);
+      }
       const controller = this;
       if (!this.tipsContent) {
         this.tipsContent = this.tipsGroup();
@@ -519,7 +941,8 @@
             '<div class="vt-tips-footer"><button type="button" class="vt-tips-primary" data-tips-action="more">' + hi("refresh", 18) + '<span>' + esc(tr("more")) + '</span></button><p class="vt-tips-dismiss"><span>' + esc(tr("desktop_close_before")) + '</span> <kbd>Esc</kbd> <span>' + esc(tr("desktop_close_after")) + '</span></p></div>';
         }
         const scroll = overlay.scrollTop;
-        overlay.innerHTML = '<section class="vt-tips-dialog ' + (mobile ? 'vt-tips-mobile' : 'vt-tips-desktop') + '" role="dialog" aria-modal="true" aria-labelledby="vaTipsTitle" tabindex="-1">' + body + '</section>';
+        const helperHtml = window.VTBulbHelper ? window.VTBulbHelper.renderHelperGroupsHtml() : "";
+        overlay.innerHTML = '<section class="vt-tips-dialog ' + (mobile ? 'vt-tips-mobile' : 'vt-tips-desktop') + '" role="dialog" aria-modal="true" aria-labelledby="vaTipsTitle" tabindex="-1">' + body + helperHtml + '</section>';
         overlay.scrollTop = scroll;
         if (mobile) {
           updateSlide(controller.tipsSlide || 0);
@@ -583,7 +1006,14 @@
           const next = (controller.tipsSlide + step + 3) % 3;
           goToSlide(next, Math.abs(next - controller.tipsSlide) === 1);
         } else if (action === "more" || action === "shuffle") {
-          if (action === "more") {
+          const ctaBtn = e.target.closest("[data-bulb-cta]");
+        if (ctaBtn && window.VTBulbHelper) {
+          const mid = ctaBtn.getAttribute("data-bulb-cta");
+          const msg = window.VTBulbHelper.getAllMessages().find(m => m.id === mid);
+          if (msg && msg.cta && typeof msg.cta.onClick === "function") { close(); msg.cta.onClick(); }
+          return;
+        }
+        if (action === "more") {
             const cursor = controller.tipsCursor || 0;
             const next = (cursor + 3) % TIPS.length;
             controller.tipsCursor = next;
@@ -748,6 +1178,7 @@
           if (legacyHost) legacyHost.hidden = false;
           if (this.api && this.api.selectLegacyTab) this.api.selectLegacyTab(this.subtab);
         }
+        if (window.VTBulbHelper) requestAnimationFrame(() => window.VTBulbHelper.applyBulbGlow());
         return;
       }
       if (legacyHost) legacyHost.hidden = true;
@@ -757,6 +1188,7 @@
       if (this.nav === "forlater") { if (titleEl) titleEl.textContent = "For later"; this.renderForLaterFull(content); }
       else if (this.nav === "canvas") { if (titleEl) titleEl.textContent = "Canvas"; this.renderCanvasView(content); }
       else if (this.nav === "settings") { if (titleEl) titleEl.textContent = "Settings"; this.renderSettingsView(content); }
+      if (window.VTBulbHelper) requestAnimationFrame(() => window.VTBulbHelper.applyBulbGlow());
     },
 
     renderTrayPosts(container) {
