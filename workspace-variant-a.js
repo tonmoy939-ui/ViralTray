@@ -485,6 +485,7 @@
       this.applySavedProThemeAndBrightness();
       this.bindGlobalEvents();
       if (window.VTScheduler) window.VTScheduler.init();
+      if (window.VTBulbExtras) window.VTBulbExtras.init();
       this.renderSidebarForLater();
       if (window.VTScheduler) window.VTScheduler.renderSidebarWidget();
       this.renderMain();

@@ -2,7 +2,29 @@
 <html data-vt-auth="pending" lang="en">
 <head>
 <style>html[data-vt-auth="pending"] { background: #0A0A0B; }
-html[data-vt-auth="pending"] body, html[data-vt-auth="pending"] body * { visibility: hidden !important; pointer-events: none !important; }</style>
+html[data-vt-auth="pending"] body, html[data-vt-auth="pending"] body * { visibility: hidden !important; pointer-events: none !important; }
+/* Phase 5: Tier-based Canvas (#20) */
+.vt-tier-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 10px; border-radius: 999px;
+  background: rgba(245, 165, 36, 0.16); color: #F5A524;
+  font-size: 11.5px; font-weight: 700; white-space: nowrap; text-decoration: none;
+}
+.vt-tier-pill.is-pro { background: rgba(34, 197, 94, 0.16); color: #4ADE80; }
+.frame.is-tier-locked { position: relative; overflow: hidden; }
+.frame.is-tier-locked img { filter: blur(10px) brightness(0.45); transform: scale(1.06); pointer-events: none; }
+.vt-lock-overlay {
+  position: absolute; inset: 0; z-index: 6;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: rgba(13, 14, 18, 0.56); color: #F5F5F2; text-align: center; padding: 14px;
+}
+.vt-lock-overlay strong { font-size: 13px; }
+.vt-lock-overlay a {
+  padding: 6px 12px; border-radius: 8px; background: #F5A524; color: #111113;
+  font-size: 12px; font-weight: 700; text-decoration: none;
+}
+
+</style>
 <script src="./require-login.js"></script>
 <script src="./loading-screen.js?v=20270102-release"></script>
 <link rel="stylesheet" href="./loading-screen.css?v=20270102-release">
@@ -459,6 +481,7 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
   var L = { FW: 480, FH: 300, GAP: 36, PAIR_GAP: 20, SW: 170, SGAP: 22, ROW_GAP: 78, COL_GAP: 150, LABEL_H: 26 };
 
   function frameEl(f) {
+  var __locked = !!(f && f.locked);
     var d = document.createElement("div");
     d.className = "frame";
     d.style.left = f.x + "px"; d.style.top = f.y + "px"; d.style.width = f.w + "px"; d.style.height = f.h + "px";
@@ -475,6 +498,13 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
     img.decoding = "async";
     img.draggable = false;
     d.appendChild(lab); d.appendChild(img);
+  if (__locked) {
+    d.classList.add("is-tier-locked");
+    var ov = document.createElement("div");
+    ov.className = "vt-lock-overlay";
+    ov.innerHTML = "<strong>Creator Pro Canvas</strong><a href=\"pricing.html\">Upgrade to unlock</a>";
+    d.appendChild(ov);
+  }
     ["tl", "tr", "bl", "br"].forEach(function (c) { var h = document.createElement("span"); h.className = "handle " + c; d.appendChild(h); });
     d.__frame = f;
     if (f.item && slidesOf(f.item).length > 1) markTitle(lab, f.item);
@@ -498,7 +528,36 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
     return [{ src: it.src || it.url || it.image, title: "", index: 1 }];
   }
 
-  function layout() {
+  
+function getCanvasTier() {
+  try {
+    const p = JSON.parse(localStorage.getItem("viraltray-profile") || "null") || {};
+    const raw = String(p.plan || p.rawPlan || "").toLowerCase();
+    if (p.is_admin === true || raw === "creator_pro" || raw === "pro") {
+      return { key: "creator_pro", label: "Creator Pro · Full access", limitPerCat: Infinity };
+    }
+    if (raw === "early_bird" || raw === "early-bird") {
+      return { key: "early_bird", label: "Early Bird · 10 / folder · Upgrade", limitPerCat: 10 };
+    }
+  } catch (e) {}
+  return { key: "free", label: "Free / Trial · 4 / folder · Upgrade", limitPerCat: 4 };
+}
+function renderTierPill() {
+  const tb = document.getElementById("toolbar");
+  if (!tb || document.getElementById("vtCanvasTierPill")) return;
+  const tier = getCanvasTier();
+  const a = document.createElement("a");
+  a.id = "vtCanvasTierPill";
+  a.className = "vt-tier-pill" + (tier.key === "creator_pro" ? " is-pro" : "");
+  a.href = "pricing.html";
+  a.textContent = tier.label;
+  a.title = tier.key === "creator_pro" ? "All Canvas folders unlocked" : "Upgrade to Creator Pro to unlock all Canvas content";
+  tb.appendChild(a);
+}
+
+function layout() {
+  renderTierPill();
+  var __canvasTier = getCanvasTier();
     world.innerHTML = "";
     frames = []; columns = {};
     var visible = items.filter(function (it) { return dateFilter === "all" || it.__date === dateFilter; });
@@ -526,7 +585,8 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
       var lastDate = null;
       var multiDay = list.some(function (it) { return it.__date !== list[0].__date; });
 
-      list.forEach(function (it) {
+      list.forEach(function (it, __itemIdx) {
+    it.__tierLocked = (__itemIdx >= __canvasTier.limitPerCat);
         if (multiDay && it.__date !== lastDate) {
           text("day-label", shortDate(it.__date) + ", " + it.__date.slice(0, 4), x, y, 18);
           y += 40;
@@ -546,7 +606,7 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
           if (palette) { sw = 78; sh = Math.round(78 * 4800 / 500); }
           var gradient = slides.some(function (s) { return /gradient-post/.test(s.src || ""); });
           if (gradient) { sw = 112; sh = Math.round(112 * 4096 / 744); }
-          slides.forEach(function (s, i) {
+          slides.forEach(function (s, i) { if (it.__tierLocked) s.locked = true;
             frameEl({ x: x + i * (sw + L.SGAP), y: y + L.LABEL_H, w: sw, h: sh, tall: true, src: s.src, item: it,
               label: String(s.index).padStart(2, "0") + (s.title ? " · " + s.title.replace(/^Slide \d+ · /, "") : ""),
               name: base + " · Slide " + String(s.index).padStart(2, "0") });
@@ -554,7 +614,7 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
           colW = Math.max(colW, slides.length * sw + (slides.length - 1) * L.SGAP);
           y += L.LABEL_H + sh + L.ROW_GAP;
         } else if (slides.length > 1) {
-          slides.forEach(function (s, i) {
+          slides.forEach(function (s, i) { if (it.__tierLocked) s.locked = true;
             var st = String(s.title || "").replace(/^Slide \d+ · /, "");
             frameEl({ x: x + i * (L.FW + L.PAIR_GAP), y: y + L.LABEL_H, w: L.FW, h: L.FH, src: s.src, item: it,
               label: base + (st ? " · " + st : " · Slide " + s.index),
