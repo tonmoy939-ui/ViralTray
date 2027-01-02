@@ -177,11 +177,15 @@ body.vt-va-body {
   color: var(--va-text) !important;
   min-height: 100vh;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 .vt-va-shell {
   display: flex;
   min-height: 100vh;
   width: 100%;
+}
+/* A filter on the shell would make it the containing block for fixed mobile navigation. */
+.vt-va-shell > * {
   filter: var(--va-bright-filter, brightness(1));
   transition: filter 0.12s ease;
 }
@@ -207,7 +211,9 @@ body.vt-va-body > .vt-workspace-wrap > .vt-header {
   gap: 14px;
   position: sticky;
   top: 0;
+  align-self: flex-start;
   height: 100vh;
+  height: 100dvh;
   overflow-y: auto;
   z-index: 40;
 }
