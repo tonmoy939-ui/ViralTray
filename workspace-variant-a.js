@@ -1501,6 +1501,35 @@
           }
           return;
         }
+        const infoCopyBtn = t.closest("[data-info-copy]");
+        if (infoCopyBtn) {
+          const clip = infoCopyBtn.getAttribute("data-info-copy") || "";
+          const cid = infoCopyBtn.getAttribute("data-info-id") || "";
+          const ctab = infoCopyBtn.getAttribute("data-info-tab") || "post_drafts";
+          if (clip && navigator.clipboard) navigator.clipboard.writeText(clip).catch(() => {});
+          this.logSignal("copied", { id: cid }, { tab: ctab, text: clip });
+          const orig = infoCopyBtn.textContent;
+          infoCopyBtn.textContent = bulbTr("copied", "Copied");
+          setTimeout(() => { infoCopyBtn.textContent = orig; }, 1300);
+          return;
+        }
+        const infoVoteBtn = t.closest("[data-info-vote]");
+        if (infoVoteBtn) {
+          const vote = infoVoteBtn.getAttribute("data-info-vote");
+          const vid = infoVoteBtn.getAttribute("data-info-id") || "";
+          const vtab = infoVoteBtn.getAttribute("data-info-tab") || "post_drafts";
+          if (this.api && this.api.toggleFbMark) this.api.toggleFbMark(vtab, vid, vote);
+          this.logSignal(vote, { id: vid }, { tab: vtab });
+          const fbBox = infoVoteBtn.closest(".vt-source-fb-btns");
+          if (fbBox) {
+            const marks = (this.api && this.api.getFbMarks) ? this.api.getFbMarks(vtab, vid) : {};
+            const lb = fbBox.querySelector('[data-info-vote="like"]');
+            const db = fbBox.querySelector('[data-info-vote="dislike"]');
+            if (lb) { lb.classList.toggle("is-like", !!marks.like); lb.setAttribute("aria-pressed", String(!!marks.like)); }
+            if (db) { db.classList.toggle("is-dislike", !!marks.dislike); db.setAttribute("aria-pressed", String(!!marks.dislike)); }
+          }
+          return;
+        }
         const wrap = t.closest(".vt-info-wrap");
         closeWhyPopovers(wrap ? wrap.querySelector("[data-va-info]") : null);
       });
