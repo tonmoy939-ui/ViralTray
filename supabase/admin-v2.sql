@@ -53,12 +53,12 @@ begin
     end if;
     if client_role then
       new.plan := 'free';
-      new.trial_ends_at := now() + interval '3 days';
+      new.trial_ends_at := now() + interval '7 days';
       new.is_admin := false;
       new.suspended := false;
       new.plan_set_manually := false;
     else
-      if new.trial_ends_at is null then new.trial_ends_at := now() + interval '3 days'; end if;
+      if new.trial_ends_at is null then new.trial_ends_at := now() + interval '7 days'; end if;
       if new.is_admin is null then new.is_admin := false; end if;
       if new.suspended is null then new.suspended := false; end if;
       if new.plan_set_manually is null then new.plan_set_manually := false; end if;
