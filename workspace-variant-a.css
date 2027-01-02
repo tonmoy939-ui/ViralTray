@@ -1516,16 +1516,133 @@ html[lang="bn"] #vaTipsOverlay .vt-tips-kicker {
   to { opacity: 1; }
 }
 @media (max-width: 780px) {
-  #vaTopbar { position: relative; }
-  #vaTopbar .vt-va-page-title { max-width: calc(100% - 94px); }
-  #vaTopbar #vaTipHeaderBtn {
-    position: absolute;
-    top: 3px;
-    right: 0;
-    width: 32px;
-    height: 32px;
+  /* Mobile header: every control stays in normal flow. */
+  #vaTopbar {
+    --va-h: 36px;
+    --va-gap: 8px;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--va-gap);
+    overflow: visible;
   }
+  #vaTopbar > .vt-va-topbar-right { display: none; }
+  #vaTopbar > .vt-va-topbar-right:has(> #vaSubtabs:not([hidden])) {
+    display: flex;
+    order: 10;
+    flex: 0 0 100%;
+    margin: 10px 0 0;
+  }
+  #vaTopbar #vaHeaderRow {
+    order: 1;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--va-gap);
+  }
+  #vaTopbar #vaMobileMenuBtn,
+  #vaTopbar #vaQuickThemeBtn,
+  #vaTopbar #vaTipHeaderBtn {
+    flex: 0 0 var(--va-h);
+    width: var(--va-h);
+    height: var(--va-h);
+    min-width: 0;
+    padding: 0;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+  }
+  #vaTopbar #vaMobileMenuBtn { order: 1; }
+  #vaTopbar .vt-va-page-title {
+    order: 2;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 22px;
+    line-height: 36px;
+  }
+  html[lang="bn"] #vaTopbar .vt-va-page-title { letter-spacing: 0; }
+  #vaTopbar #vaQuickThemeBtn { order: 4; margin-left: auto; }
+  #vaTopbar #vaTipHeaderBtn {
+    order: 5;
+    position: relative;
+    inset: auto;
+    z-index: 2;
+  }
+  #vaTopbar #vaProfileChip {
+    order: 6;
+    box-sizing: border-box;
+    min-width: 0;
+    height: var(--va-h);
+    flex: 0 1000 auto;
+    min-width: 58px;
+    max-width: 150px;
+    gap: 5px;
+    padding: 0 10px 0 9px;
+  }
+  #vaTopbar #vaProfileChip svg { flex: 0 0 auto; }
+  #vaTopbar #vaProfileHandle {
+    display: block;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #vaTopbar #vaDayPills {
+    order: 8;
+    flex: 0 0 auto;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 12px 0 0;
+  }
+  #vaTopbar #vaSubtabs {
+    order: 10;
+    flex: 0 0 auto;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 10px 0 0;
+  }
+  #vaTopbar #vaProfileChip { display: none; }
+  #vaSidebar #vaSidebarProfile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    bottom: -16px;
+    flex: 0 0 auto;
+    margin-top: auto;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid var(--va-border);
+    border-radius: 14px;
+    background: var(--va-surface);
+    color: var(--va-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    z-index: 3;
+  }
+  #vaSidebarProfile span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #vaSidebarProfile svg { flex: 0 0 auto; }
+  body:has(#vaSidebar.open) #vaTipSnackbar { visibility: hidden; }
 }
+@media (max-width: 360px) {
+  #vaTopbar { --va-h: 34px; --va-gap: 6px; }
+  #vaTopbar .vt-va-page-title { font-size: 20px; }
+  #vaTopbar #vaDayPills .vt-va-day-pill { padding-left: 10px; padding-right: 10px; }
+  #vaTopbar #vaSubtabs .vt-va-subtab { padding-left: 8px; padding-right: 8px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #vaTipsOverlay { animation: none; }
 }

@@ -774,10 +774,71 @@
       btn.innerHTML = isLight ? hi("moon", 16) : hi("sun", 16);
     },
 
+    syncMobileHeader() {
+      const top = document.getElementById("vaTopbar");
+      if (!top) return;
+      if (!this._mobileHeaderMQ) {
+        this._mobileHeaderMQ = window.matchMedia("(max-width: 780px)");
+        this._mobileHeaderMQ.addEventListener("change", () => this.syncMobileHeader());
+        window.addEventListener("viraltray:language", () => this.syncMobileHeader());
+      }
+      const mobile = this._mobileHeaderMQ.matches;
+      const right = top.querySelector(".vt-va-topbar-right");
+      const bulb = document.getElementById("vaTipHeaderBtn");
+      const theme = document.getElementById("vaQuickThemeBtn");
+      const chip = document.getElementById("vaProfileChip");
+      const label = document.getElementById("vaProfileHandle");
+      const handle = label ? (label.textContent || "@zimgrids") : "@zimgrids";
+      const bn = document.documentElement.lang === "bn";
+      const account = (bn ? "অ্যাকাউন্ট ও প্রোফাইল" : "Account & profiles") + ": " + handle;
+      if (chip) chip.title = mobile ? account : "Account & profiles";
+      let row = document.getElementById("vaHeaderRow");
+      const wasFocused = top.contains(document.activeElement) ? document.activeElement : null;
+      if (mobile && !row) {
+        this._headerOriginal = {
+          top: Array.from(top.childNodes),
+          right: Array.from(right.childNodes)
+        };
+        row = document.createElement("div");
+        row.id = "vaHeaderRow";
+        top.prepend(row);
+        const ids = ["vaMobileMenuBtn", "vaPageTitle", "vaQuickThemeBtn", "vaTipHeaderBtn", "vaProfileChip"];
+        row.append(...ids.map(id => document.getElementById(id)));
+      } else if (!mobile && row) {
+        this._headerOriginal.right.forEach(node => right.appendChild(node));
+        this._headerOriginal.top.forEach(node => top.appendChild(node));
+        row.remove();
+        this._headerOriginal = null;
+      }
+      if (wasFocused && document.activeElement !== wasFocused) wasFocused.focus({ preventScroll: true });
+      const side = document.getElementById("vaSidebar");
+      let profile = document.getElementById("vaSidebarProfile");
+      if (mobile && side) {
+        if (!profile) {
+          profile = document.createElement("button");
+          profile.type = "button";
+          profile.id = "vaSidebarProfile";
+          profile.innerHTML = hi("user", 18) + "<span></span>";
+          profile.addEventListener("click", () => {
+            side.classList.remove("open");
+            const backdrop = document.getElementById("vaBackdrop");
+            if (backdrop) backdrop.classList.remove("open");
+            const open = document.getElementById("drawerOpenBtn");
+            if (open) open.click();
+          });
+          side.appendChild(profile);
+        }
+        profile.querySelector("span").textContent = handle;
+        profile.title = account;
+        profile.setAttribute("aria-label", account);
+      } else if (profile) profile.remove();
+    },
+
     syncProfileChip() {
       const lbl = document.getElementById("vaProfileHandle");
       const topLbl = document.getElementById("topHandleLabel");
       if (lbl && topLbl) lbl.textContent = topLbl.textContent || "@zimgrids";
+      this.syncMobileHeader();
     },
 
 
