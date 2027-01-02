@@ -481,7 +481,7 @@ html[data-pro-theme="silver"] #toolbar { background: linear-gradient(180deg,#eef
   var L = { FW: 480, FH: 300, GAP: 36, PAIR_GAP: 20, SW: 170, SGAP: 22, ROW_GAP: 78, COL_GAP: 150, LABEL_H: 26 };
 
   function frameEl(f) {
-  var __locked = !!(f && f.locked);
+  var __locked = !!(f && (f.locked || (f.item && f.item.__tierLocked)));
     var d = document.createElement("div");
     d.className = "frame";
     d.style.left = f.x + "px"; d.style.top = f.y + "px"; d.style.width = f.w + "px"; d.style.height = f.h + "px";
@@ -1164,6 +1164,7 @@ function layout() {
     if (i < 0 || i >= frames.length) return;
     lbIndex = i;
     var f = frames[i].__frame;
+    if (f && (f.locked || (f.item && f.item.__tierLocked))) return;
     var img = document.getElementById("lbImg");
     var dl = document.getElementById("lbDownload");
     if (f.insp) {
