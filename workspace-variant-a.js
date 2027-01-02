@@ -484,7 +484,9 @@
       this.loadForLaterLocal();
       this.applySavedProThemeAndBrightness();
       this.bindGlobalEvents();
+      if (window.VTScheduler) window.VTScheduler.init();
       this.renderSidebarForLater();
+      if (window.VTScheduler) window.VTScheduler.renderSidebarWidget();
       this.renderMain();
       this.syncForLaterFromCloud();
       this.scheduleTipSnackbar();
@@ -715,11 +717,13 @@
           '</div>' +
           '<nav class="vt-va-nav" aria-label="Main navigation">' +
             '<button type="button" class="vt-va-nav-item active" data-va-nav="tray">' + hi("home", 18) + '<span>Today\'s tray</span></button>' +
+            '<button type="button" class="vt-va-nav-item" data-va-nav="scheduler">' + hi("calendar", 18) + '<span>Scheduler</span><span class="vt-va-nav-badge" id="vaNavSchedCount">0</span></button>' +
             '<button type="button" class="vt-va-nav-item" data-va-nav="forlater">' + hi("bookmark", 18) + '<span>For later</span><span class="vt-va-nav-badge" id="vaNavFlCount">0</span></button>' +
             '<button type="button" class="vt-va-nav-item" data-va-nav="canvas">' + hi("canvas", 18) + '<span>Canvas</span></button>' +
             '<button type="button" class="vt-va-nav-item" data-va-nav="settings">' + hi("settings", 18) + '<span>Settings</span></button>' +
             '<a class="vt-va-nav-item vt-va-admin-link" id="vaAdminPanelLink" href="admin.html" hidden>' + hi("shield", 18) + '<span>Admin panel</span></a>' +
           '</nav>' +
+          '<section class="vt-sched-mini-card" id="vaSidebarSchedCard" data-va-nav="scheduler" role="button" tabindex="0" aria-label="Next in rotation"></section>' +
           '<section class="vt-forlater-box" aria-label="For later saved drafts">' +
             '<div class="vt-fl-head">' + hi("bookmark", 16) + '<span>For later</span><span class="vt-fl-count" id="vaBoxFlCount">0</span></div>' +
             '<div class="vt-fl-list" id="vaSidebarFlList"></div>' +
@@ -1277,7 +1281,8 @@
       content.hidden = false;
       if (dayPills) dayPills.hidden = true;
       if (subtabs) subtabs.hidden = true;
-      if (this.nav === "forlater") { if (titleEl) titleEl.textContent = "For later"; this.renderForLaterFull(content); }
+      if (this.nav === "scheduler") { if (titleEl) titleEl.textContent = "Scheduler"; if (window.VTScheduler) window.VTScheduler.renderView(content); }
+      else if (this.nav === "forlater") { if (titleEl) titleEl.textContent = "For later"; this.renderForLaterFull(content); }
       else if (this.nav === "canvas") { if (titleEl) titleEl.textContent = "Canvas"; this.renderCanvasView(content); }
       else if (this.nav === "settings") { if (titleEl) titleEl.textContent = "Settings"; this.renderSettingsView(content); }
       if (window.VTBulbHelper) requestAnimationFrame(() => window.VTBulbHelper.applyBulbGlow());
@@ -1289,7 +1294,8 @@
         container.innerHTML = '<div class="vt-va-card" style="text-align:center;padding:38px 20px;"><p style="margin:0 0 12px;color:var(--va-text-2);">No drafts for this day filter yet.</p><button type="button" class="vt-act-btn" style="max-width:160px;margin:0 auto;" data-va-day="all">Show all drafts</button></div>';
         return;
       }
-      container.innerHTML = '<div class="vt-va-grid" id="vaDraftsGrid">' + posts.map((item, idx) => {
+      const rotBanner = window.VTScheduler ? window.VTScheduler.renderTrayBannerHtml() : "";
+      container.innerHTML = rotBanner + '<div class="vt-va-grid" id="vaDraftsGrid">' + posts.map((item, idx) => {
         const state = this.api.getState();
         const activeV = state.selectedVariants[item.id] || "V1";
         const vObj = (item.variants && (item.variants[activeV] || item.variants.V1)) || { text: "", score: "" };
@@ -1546,6 +1552,22 @@
         if (t.closest("#vaProfileChip") || t.closest("#vaOpenProfilesBtn")) { const b = document.getElementById("drawerOpenBtn"); if (b) b.click(); return; }
         if (t.closest("#vaOpenDropTimeBtn")) { if (this.api && this.api.openDropTime) this.api.openDropTime(t.closest("#vaOpenDropTimeBtn")); return; }
         if (t.closest("#vaTipHeaderBtn")) { this.openTipFromHeader(); return; }
+        if (t.closest("[data-sched-tray-copy]")) {
+          const due = window.VTScheduler && window.VTScheduler.getTodayRotationItem();
+          if (due && navigator.clipboard) navigator.clipboard.writeText(due.text).catch(() => {});
+          if (window.VTScheduler) window.VTScheduler.markServedAction("copied");
+          const btn = t.closest("[data-sched-tray-copy]");
+          if (btn) { const sp = btn.querySelector("span"); if (sp) { const o = sp.textContent; sp.textContent = "Copied"; setTimeout(() => { sp.textContent = o; }, 1200); } }
+          return;
+        }
+        if (t.closest("[data-sched-tray-postx]")) {
+          if (window.VTScheduler) window.VTScheduler.markServedAction("posted");
+          return;
+        }
+        if (t.closest("[data-sched-tray-skip]")) {
+          if (window.VTScheduler) window.VTScheduler.markServedAction("skipped");
+          return;
+        }
         const menuBtn = t.closest("[data-va-menu-btn]");
         if (menuBtn) { const id = menuBtn.getAttribute("data-va-menu-btn"); this.openMenuId = this.openMenuId === id ? null : id; this.renderMain(); return; }
         const voteBtn = t.closest("[data-va-vote]");

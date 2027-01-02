@@ -2196,3 +2196,104 @@ html:not([data-theme="light"]) .vt-credit-copy { color: #F5A524; }
 .vt-info-vote-btn.is-dislike { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.45); color: #DC2626; }
 html:not([data-theme="light"]) .vt-info-vote-btn.is-like { color: #4ADE80; }
 html:not([data-theme="light"]) .vt-info-vote-btn.is-dislike { color: #F87171; }
+
+
+/* ===== Phase 3: Scheduler (Desktop Rotation Queue + Mobile Calendar Week + From Your Rotation) ===== */
+.vt-sched-mini-card {
+  margin: 10px 12px 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 165, 36, 0.28);
+  background: rgba(245, 165, 36, 0.08);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.vt-sched-mini-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 11px; font-weight: 700; color: #D97706;
+}
+html:not([data-theme="light"]) .vt-sched-mini-head { color: #F5A524; }
+.vt-sched-mini-when { font-weight: 600; opacity: 0.85; }
+.vt-sched-mini-title { font-size: 12.5px; font-weight: 500; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vt-sched-mini-empty { margin: 0; font-size: 11.5px; opacity: 0.72; line-height: 1.35; }
+
+.vt-rot-banner {
+  margin-bottom: 16px;
+  border: 1px solid rgba(245, 165, 36, 0.42) !important;
+  background: linear-gradient(135deg, rgba(245, 165, 36, 0.09), transparent 65%);
+}
+.vt-rot-banner-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.vt-rot-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(245, 165, 36, 0.18); color: #B45309; font-size: 11.5px; font-weight: 700;
+}
+html:not([data-theme="light"]) .vt-rot-pill { color: #F5A524; }
+.vt-rot-time { font-size: 12px; opacity: 0.75; font-weight: 600; }
+.vt-rot-text { font-size: 14px; line-height: 1.55; white-space: pre-wrap; margin-bottom: 12px; }
+.vt-rot-imgs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.vt-rot-imgs img { width: 88px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(127,127,127,.2); }
+.vt-rot-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.vt-sched-wrap { display: flex; flex-direction: column; gap: 16px; max-width: 960px; }
+.vt-sched-settings { display: flex; flex-direction: column; gap: 12px; }
+.vt-sched-set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.vt-sched-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: rgba(127,127,127,.12); gap: 3px; }
+.vt-sched-seg-btn { border: 0; background: transparent; color: inherit; padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.vt-sched-seg-btn.active { background: #F5A524; color: #111113; }
+.vt-sched-n-wrap { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.vt-sched-n-wrap input { width: 58px; padding: 5px 8px; border-radius: 8px; border: 1px solid rgba(127,127,127,.3); background: transparent; color: inherit; text-align: center; }
+.vt-sched-days { display: flex; gap: 5px; flex-wrap: wrap; }
+.vt-sched-day-btn { border: 1px solid rgba(127,127,127,.28); background: transparent; color: inherit; padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.vt-sched-day-btn.active { background: #F5A524; border-color: #F5A524; color: #111113; }
+.vt-sched-toggles { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; }
+.vt-sched-chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+.vt-sched-composer h3, .vt-sched-q-head h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+.vt-sched-composer textarea {
+  width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 10px;
+  border: 1px solid rgba(127,127,127,.26); background: transparent; color: inherit;
+  font-family: inherit; font-size: 13.5px; line-height: 1.5; resize: vertical;
+}
+.vt-sched-comp-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.vt-sched-upload-lbl { cursor: pointer; }
+.vt-sched-select { padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(127,127,127,.26); background: transparent; color: inherit; font-size: 12.5px; max-width: 220px; }
+.vt-sched-previews { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.vt-sched-prev { position: relative; width: 76px; height: 56px; border-radius: 8px; overflow: hidden; }
+.vt-sched-prev img { width: 100%; height: 100%; object-fit: cover; }
+.vt-sched-prev button { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border: 0; border-radius: 999px; background: rgba(0,0,0,.7); color: #fff; cursor: pointer; }
+
+.vt-sched-q-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.vt-sched-q-head h3 { margin: 0; }
+.vt-sched-q-head span { font-size: 12px; opacity: 0.65; }
+.vt-sched-queue { display: flex; flex-direction: column; gap: 10px; }
+.vt-sched-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; cursor: grab; }
+.vt-sched-item.is-paused { opacity: 0.55; }
+.vt-sched-item-left { display: flex; gap: 10px; align-items: flex-start; flex: 1; min-width: 0; }
+.vt-sched-num { font-size: 12px; font-weight: 700; color: #F5A524; padding-top: 2px; flex: 0 0 auto; }
+.vt-sched-item-body { flex: 1; min-width: 0; }
+.vt-sched-item-body p { margin: 0; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; }
+.vt-sched-thumbs { display: flex; gap: 6px; margin-top: 8px; }
+.vt-sched-thumbs img { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; }
+.vt-sched-item-acts { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+.vt-sched-mini-btn { border: 1px solid rgba(127,127,127,.26); background: transparent; color: inherit; border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
+.vt-sched-mini-btn.is-danger { color: #EF4444; border-color: rgba(239,68,68,.35); }
+.vt-sched-empty { text-align: center; opacity: 0.7; font-size: 13px; padding: 18px; }
+
+/* Mobile Calendar Week Strip */
+.vt-sched-cal-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 12px; }
+.vt-sched-cal-day {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 8px 4px; border-radius: 10px; border: 1px solid rgba(127,127,127,.22);
+  background: transparent; color: inherit; cursor: pointer;
+}
+.vt-sched-cal-day.active { background: #F5A524; border-color: #F5A524; color: #111113; font-weight: 700; }
+.vt-cal-dow { font-size: 11px; }
+.vt-cal-dot { width: 6px; height: 6px; border-radius: 999px; background: transparent; }
+.vt-cal-dot.has-item { background: #F5A524; }
+.vt-sched-cal-day.active .vt-cal-dot.has-item { background: #111113; }
+.vt-sched-cal-slot { padding: 10px 12px; border-radius: 10px; background: rgba(127,127,127,.08); }
+.vt-sched-cal-slot-meta { font-size: 11.5px; font-weight: 700; color: #F5A524; margin-bottom: 6px; }
+.vt-sched-cal-slot p { margin: 0; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; }
