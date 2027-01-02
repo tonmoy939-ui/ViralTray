@@ -1366,6 +1366,13 @@ function layout() {
     img.dataset.src = xMedium(f.src);
     img.addEventListener("error", function () { if (!img.dataset.full) { img.dataset.full = "1"; img.src = f.src; } });
     d.appendChild(lab); d.appendChild(img);
+    if (f && f.locked) {
+      d.classList.add("is-tier-locked");
+      var ov = document.createElement("div");
+      ov.className = "vt-lock-overlay";
+      ov.innerHTML = "<strong>Creator Pro Canvas</strong><a href=\"pricing.html\">Upgrade to unlock</a>";
+      d.appendChild(ov);
+    }
     if (p.images.length > 1) {
       var b = document.createElement("span"); b.className = "img-badge"; b.textContent = "+" + (p.images.length - 1);
       b.title = p.images.length + " images in this post";
@@ -1431,7 +1438,7 @@ function layout() {
         row.forEach(function (p, j) {
           var src = p.images[0].url;
           inspFrameEl({ x: x + j * (FW + GAP), y: y + LABEL_H, w: FW, h: sizes[j], src: src, image: p.images[0],
-            post: p, item: p, insp: true, imgIndex: 0,
+            post: p, item: p, insp: true, imgIndex: 0, locked: (i + j) >= getCanvasTier().limitPerCat,
             label: "@" + p.author_username, name: "@" + p.author_username });
         });
         y += LABEL_H + Math.max.apply(null, sizes) + ROW_GAP;
@@ -1489,7 +1496,7 @@ function layout() {
         var rowH = Math.max.apply(null, sizes);
         row.forEach(function (p, j) {
           inspFrameEl({ x: x + j * (FW + GAP), y: y + LABEL_H, w: FW, h: sizes[j], src: p.images[0].url, image: p.images[0],
-            post: p, item: p, insp: true, imgIndex: 0,
+            post: p, item: p, insp: true, imgIndex: 0, locked: (i + j) >= getCanvasTier().limitPerCat,
             label: "@" + p.author_username, name: "@" + p.author_username });
         });
         y += LABEL_H + rowH + ROW_GAP;
