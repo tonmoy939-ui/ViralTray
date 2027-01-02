@@ -6927,7 +6927,7 @@ html[data-theme="light"] .vt-canvas-stage {
     } else if (remaining <= 0) {
       label = "No reviews left this month"; disabled = true; state = "none";
     } else {
-      label = '<span>Request expert review</span><span> · </span><span>' + remaining + '</span><span> left</span>';
+      label = '<span>Request expert review</span>';
     }
     if (!rowId) disabled = true;
     return '<button type="button" class="vt-review-btn" data-review-request="' + escapeHtml(localId) + '" data-review-type="' + itemType + '" data-review-state="' + state + '"' + (itemType === "reply_drafts" ? ' data-action="expert-review" data-id="' + escapeHtml(localId) + '"' : "") + (disabled ? " disabled" : "") + '>' + label + '</button>';
@@ -6957,13 +6957,14 @@ html[data-theme="light"] .vt-canvas-stage {
   }
 
   async function loadExpertReviews() {
-    if (!cloudUser || !sb) return;
+    if (!cloudUser || !sb) return false;
     try {
       const res = await sb.from("review_requests").select("*").eq("user_id", cloudUser.id).order("created_at", { ascending: false });
-      if (res.error) { console.warn("[ViralTray] review requests", res.error.message); return; }
+      if (res.error) { console.warn("[ViralTray] review requests", res.error.message); return false; }
       expertReview.rows = res.data || [];
       expertReview.loaded = true;
-    } catch (e) {}
+      return true;
+    } catch (e) { return false; }
   }
 
   function refreshExpertReviewViews() {
@@ -6971,18 +6972,70 @@ html[data-theme="light"] .vt-canvas-stage {
     if (wsState.activeTab === "replies") renderRepliesTab();
   }
 
+  function findExpertReviewAnchor(localId) {
+    const buttons = [...document.querySelectorAll("[data-review-request]")].filter(el => el.getAttribute("data-review-request") === String(localId));
+    for (const button of buttons) {
+      if (button.getClientRects().length) return button;
+      const card = button.closest(".vt-va-card");
+      const more = card && card.querySelector("[data-va-menu-btn]");
+      if (more && more.getClientRects().length) return more;
+    }
+    return null;
+  }
+
+  function showExpertReviewLeft(remaining, anchorRect) {
+    const old = document.getElementById("vtReviewLeftToast");
+    if (old) old.remove();
+    const toast = document.createElement("div");
+    toast.id = "vtReviewLeftToast";
+    toast.className = "vt-review-left-toast";
+    toast.setAttribute("role", "status");
+    toast.textContent = remaining + " left";
+    document.body.appendChild(toast);
+    expertReviewApplyI18n(toast);
+    const w = toast.offsetWidth, h = toast.offsetHeight;
+    let left = (window.innerWidth - w) / 2, top = window.innerHeight - h - 20;
+    if (anchorRect && (anchorRect.width || anchorRect.height)) {
+      left = anchorRect.left + anchorRect.width / 2 - w / 2;
+      top = anchorRect.top - h - 8;
+      if (top < 8) top = anchorRect.bottom + 8;
+    }
+    toast.style.left = Math.max(8, Math.min(left, window.innerWidth - w - 8)) + "px";
+    toast.style.top = Math.max(8, Math.min(top, window.innerHeight - h - 8)) + "px";
+    setTimeout(() => {
+      toast.classList.add("is-fading");
+      setTimeout(() => toast.remove(), 250);
+    }, 800);
+  }
+
   async function submitExpertReview(localId, itemType, text) {
     const rowId = draftRowIds[localId];
     if (!rowId || !sb) return;
+    const initialAnchor = findExpertReviewAnchor(localId);
+    const initialRect = initialAnchor ? initialAnchor.getBoundingClientRect() : null;
+    let succeeded = false, returned = null;
     try {
       const res = await sb.rpc("request_expert_review", { p_draft_id: rowId, p_item_type: itemType, p_original_text: text });
       if (res.error) expertReview.status[localId] = res.error.message || "Could not request a review.";
-      else expertReview.status[localId] = "Review requested";
+      else {
+        expertReview.status[localId] = "Review requested";
+        succeeded = true;
+        returned = Array.isArray(res.data) ? res.data[0] : res.data;
+      }
     } catch (e) {
       expertReview.status[localId] = "Could not request a review.";
     }
-    await loadExpertReviews();
+    let loaded = await loadExpertReviews();
+    // request_expert_review returns the created row, not a remaining count.
+    if (succeeded && !loaded && returned && returned.id) {
+      if (!expertReview.rows.some(r => r.id === returned.id)) expertReview.rows.unshift(returned);
+      loaded = true;
+    }
     refreshExpertReviewViews();
+    if (succeeded && loaded) {
+      const anchor = findExpertReviewAnchor(localId);
+      showExpertReviewLeft(Math.max(0, 5 - expertReviewUsedThisMonth()), anchor ? anchor.getBoundingClientRect() : initialRect);
+    }
   }
 
   function openExpertReviewResult(localId) {
