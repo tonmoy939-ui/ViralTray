@@ -145,7 +145,7 @@ const PARTS: { key: PartKey; tab: string; settingKey: string; schema: unknown }[
 type TrayCounts = Record<PartKey, number>;
 
 function trayCounts(p: Pick<Profile, "plan" | "is_admin"> | null | undefined): TrayCounts {
-  if (p && (p.is_admin === true || p.plan === "creator_pro")) {
+  if (p && (p.is_admin === true || p.plan === "creator_pro" || p.plan === "pro")) {
     return { posts: 15, ui_ideas: 15, replies: 15 };
   }
   return { posts: 10, ui_ideas: 5, replies: 8 };
@@ -404,14 +404,13 @@ async function loadAndRefreshTaste(sb: SupabaseClient, userId: string, learnEnab
     disliked: -4,
     liked: 3,
     opened_in_x: 3,
-    skipped: -1,
   };
 
   const [newFbRes, styleRes, newSigRes, sigStyleRes] = await Promise.all([
     sb.from("draft_feedback").select("action, tab, variant, text_snapshot, created_at").eq("user_id", userId).gt("created_at", since).order("created_at", { ascending: false }).limit(40),
-    sb.from("draft_feedback").select("action, tab, text_snapshot").eq("user_id", userId).in("action", ["edited", "posted", "like"]).not("text_snapshot", "is", null).order("created_at", { ascending: false }).limit(5),
+    sb.from("draft_feedback").select("action, tab, text_snapshot").eq("user_id", userId).in("action", ["edited", "posted", "like", "liked"]).not("text_snapshot", "is", null).order("created_at", { ascending: false }).limit(5),
     sb.from("draft_signals").select("signal, tab, variant, text_snapshot, created_at").eq("user_id", userId).gt("created_at", since).order("created_at", { ascending: false }).limit(60),
-    sb.from("draft_signals").select("signal, tab, text_snapshot").eq("user_id", userId).in("signal", ["posted", "edited", "saved_for_later", "like"]).not("text_snapshot", "is", null).order("created_at", { ascending: false }).limit(5),
+    sb.from("draft_signals").select("signal, tab, text_snapshot").eq("user_id", userId).in("signal", ["posted", "edited", "saved_for_later", "like", "liked"]).not("text_snapshot", "is", null).order("created_at", { ascending: false }).limit(5),
   ]);
 
   let tasteUpdated = false;
@@ -503,7 +502,8 @@ function cleanSourceUrl(raw: unknown): string | null {
   if (!t || t.toLowerCase() === "none" || t.toLowerCase() === "null") return null;
   try {
     const u = new URL(t);
-    if (u.protocol === "https:") return u.href;
+    const host = u.hostname.toLowerCase();
+    if (u.protocol === "https:" && host && !/(^|\.)(example\.com|example\.org|example\.net|localhost|placeholder\.com)$/.test(host)) return u.href;
   } catch {}
   return null;
 }
