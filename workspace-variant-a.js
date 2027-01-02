@@ -743,7 +743,7 @@
             '<div class="vt-va-topbar-right">' +
               '<div class="vt-va-subtabs" id="vaSubtabs" role="tablist" aria-label="Tray categories">' +
                 '<button type="button" class="vt-va-subtab active" data-va-sub="drafts">' + hi("home", 14) + '<span>Posts</span></button>' +
-                '<button type="button" class="vt-va-subtab" data-va-sub="showcases">' + hi("bulb", 14) + '<span>Inspirations</span></button>' +
+                '<button type="button" class="vt-va-subtab" data-va-sub="showcases">' + hi("bulb", 14) + '<span data-i18n="Inspirations">Inspirations</span></button>' +
                 '<button type="button" class="vt-va-subtab" data-va-sub="replies">' + hi("replies", 14) + '<span>Replies</span></button>' +
               '</div>' +
               '<button type="button" class="vt-va-icon-btn" id="vaTipHeaderBtn" aria-label="Show tips" title="Show tips" aria-controls="vaTipsOverlay" aria-haspopup="dialog" aria-expanded="false">' + hi("bulb", 18) + '</button>' +
@@ -1522,11 +1522,12 @@
           this.logSignal(vote, { id: vid }, { tab: vtab });
           const fbBox = infoVoteBtn.closest(".vt-source-fb-btns");
           if (fbBox) {
-            const marks = (this.api && this.api.getFbMarks) ? this.api.getFbMarks(vtab, vid) : {};
+            const isLiked = !!(this.api && this.api.fbActive && this.api.fbActive(vtab, vid, "like"));
+            const isDisliked = !!(this.api && this.api.fbActive && this.api.fbActive(vtab, vid, "dislike"));
             const lb = fbBox.querySelector('[data-info-vote="like"]');
             const db = fbBox.querySelector('[data-info-vote="dislike"]');
-            if (lb) { lb.classList.toggle("is-like", !!marks.like); lb.setAttribute("aria-pressed", String(!!marks.like)); }
-            if (db) { db.classList.toggle("is-dislike", !!marks.dislike); db.setAttribute("aria-pressed", String(!!marks.dislike)); }
+            if (lb) { lb.classList.toggle("is-like", isLiked); lb.setAttribute("aria-pressed", String(isLiked)); }
+            if (db) { db.classList.toggle("is-dislike", isDisliked); db.setAttribute("aria-pressed", String(isDisliked)); }
           }
           return;
         }
